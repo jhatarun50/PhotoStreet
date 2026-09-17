@@ -1,0 +1,300 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+
+  width: 100%;
+  height: 82px;
+  padding: 0 5%;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: rgba(10, 10, 10, 0.28);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border: none;
+
+  transition:
+    height 0.35s ease,
+    background 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.navbar-scrolled {
+  height: 68px;
+  background: rgba(10, 10, 10, 0.38);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.18);
+}
+
+/* LOGO */
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.navbar-logo img {
+  width: 92px;
+  display: block;
+  transition:
+    transform 0.3s ease,
+    width 0.3s ease;
+}
+
+.navbar-logo:hover img {
+  transform: scale(1.05);
+}
+
+.navbar-scrolled .navbar-logo img {
+  width: 82px;
+}
+
+/* NAVIGATION */
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.navbar-links a {
+  position: relative;
+
+  color: #999;
+  text-decoration: none;
+
+  padding: 12px 16px;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  border-radius: 8px;
+
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.navbar-links a::after {
+  content: "";
+
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+
+  width: 0;
+  height: 2px;
+
+  background: #f5c400;
+  border-radius: 10px;
+
+  transform: translateX(-50%);
+
+  transition: width 0.3s ease;
+}
+
+.navbar-links a:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.navbar-links a:hover::after {
+  width: 22px;
+}
+
+.navbar-links a.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.navbar-links a.active::after {
+  width: 28px;
+}
+
+/* RIGHT SIDE */
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.notification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  color: #ddd;
+  text-decoration: none;
+
+  border-radius: 50%;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.notification:hover {
+  background: rgba(245, 196, 0, 0.1);
+  color: #f5c400;
+  transform: translateY(-2px);
+}
+
+/* MOBILE MENU BUTTON */
+
+.menu-toggle {
+  display: none;
+
+  background: transparent;
+  border: none;
+
+  color: #ffffff;
+
+  font-size: 22px;
+  line-height: 1;
+
+  cursor: pointer;
+
+  padding: 8px;
+
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.menu-toggle:hover {
+  color: #f5c400;
+  transform: scale(1.08);
+}
+
+/* TABLET / MOBILE */
+
+@media (max-width: 950px) {
+  .navbar {
+    height: 72px;
+    padding: 0 5%;
+  }
+
+  .navbar-links {
+    display: none;
+
+    position: absolute;
+
+    top: calc(100% + 10px);
+    left: 4%;
+
+    width: 92%;
+
+    margin: 0;
+    padding: 12px;
+
+    box-sizing: border-box;
+
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+
+    background: rgba(12, 12, 12, 0.72);
+
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+
+    border: none;
+    border-radius: 18px;
+
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  }
+
+  .navbar-links.mobile-open {
+    display: flex;
+    animation: menuSlide 0.25s ease;
+  }
+
+  .navbar-links a {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 14px 16px;
+
+    text-align: left;
+    border-radius: 10px;
+  }
+
+  .navbar-links a::after {
+    left: 16px;
+    bottom: 8px;
+    transform: none;
+  }
+
+  .navbar-links a:hover::after,
+  .navbar-links a.active::after {
+    width: 25px;
+  }
+
+  .menu-toggle {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 500px) {
+  .navbar {
+    height: 66px;
+    padding: 0 18px;
+  }
+
+  .navbar-logo img {
+    width: 76px;
+  }
+
+  .navbar-scrolled .navbar-logo img {
+    width: 70px;
+  }
+
+  .navbar-user {
+    gap: 4px;
+  }
+
+  .notification {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+  }
+
+  .menu-toggle {
+    font-size: 20px;
+  }
+}
+
+/* MOBILE MENU ANIMATION */
+
+@keyframes menuSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

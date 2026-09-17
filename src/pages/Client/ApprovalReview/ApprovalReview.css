@@ -1,0 +1,407 @@
+.approval-review-page {
+  min-height: 100vh;
+  background: #0b0b0b;
+  color: white;
+  padding: 130px 7% 70px;
+}
+
+.approval-review-container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* Back Link */
+
+.review-back-link {
+  display: inline-flex;
+  align-items: center;
+  color: #888;
+  text-decoration: none;
+  font-size: 13px;
+  transition: 0.25s ease;
+}
+
+.review-back-link:hover {
+  color: #f5c400;
+  transform: translateX(-2px);
+}
+
+/* Header */
+
+.review-header {
+  margin-top: 35px;
+}
+
+.review-header h1 {
+  margin: 0;
+  max-width: 800px;
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+  color: #f5c400;
+}
+
+.review-project {
+  margin: 14px 0 0;
+  color: #888;
+  font-size: 15px;
+}
+
+/* Workspace */
+
+.review-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.8fr);
+  gap: 30px;
+  margin-top: 45px;
+  align-items: stretch;
+}
+
+/* Preview */
+
+.review-image-placeholder {
+  min-height: 560px;
+  background:
+    linear-gradient(
+      135deg,
+      #353535,
+      #111
+    );
+  border: 1px solid #292929;
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.review-image-placeholder::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(245, 196, 0, 0.08),
+      transparent 50%
+    );
+}
+
+.preview-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.preview-overlay > span {
+  position: relative;
+  color: #999;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.preview-overlay small {
+  position: relative;
+  color: #666;
+  font-size: 12px;
+}
+
+.preview-controls {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.preview-controls button {
+  padding: 10px 16px;
+  background: rgba(11, 11, 11, 0.8);
+  border: 1px solid #333;
+  border-radius: 10px;
+  color: #ddd;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.preview-controls button:hover:not(:disabled) {
+  border-color: #f5c400;
+  color: #f5c400;
+}
+
+.preview-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Review Information */
+
+.review-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 15px 5px;
+}
+
+.review-info-label {
+  margin: 0 0 10px;
+  color: #777;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.review-info h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.review-info > p:not(.review-info-label):not(.approval-success) {
+  margin: 14px 0 0;
+  color: #888;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Review Actions */
+
+.review-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.review-approve-btn,
+.review-rework-btn,
+.review-cancel-btn {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  padding: 12px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+/* Primary */
+
+.review-approve-btn {
+  background: #f5c400;
+  border: 1px solid #f5c400;
+  color: #111;
+}
+
+.review-approve-btn:hover {
+  background: #ffd21a;
+  border-color: #ffd21a;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(245, 196, 0, 0.16);
+}
+
+/* Secondary */
+
+.review-rework-btn {
+  background: transparent;
+  border: 1px solid #3a3a3a;
+  color: #ddd;
+}
+
+.review-rework-btn:hover {
+  background: rgba(245, 196, 0, 0.06);
+  border-color: #f5c400;
+  color: #f5c400;
+  transform: translateY(-2px);
+}
+
+/* Navigation */
+
+.review-cancel-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #777;
+}
+
+.review-cancel-btn:hover {
+  color: #ddd;
+}
+
+/* Success */
+
+.approval-success {
+  margin-top: 30px;
+  padding: 18px;
+  background: rgba(245, 196, 0, 0.07);
+  border: 1px solid rgba(245, 196, 0, 0.25);
+  border-radius: 13px;
+  color: #f5c400;
+}
+
+.approval-success strong {
+  display: block;
+  font-size: 14px;
+}
+
+.approval-success p {
+  margin: 7px 0 0;
+  color: #999;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Feedback Form */
+
+.feedback-form {
+  margin-top: 25px;
+  padding: 20px;
+  background: #101010;
+  border: 1px solid #292929;
+  border-radius: 15px;
+}
+
+.feedback-form label {
+  display: block;
+  margin-bottom: 10px;
+  color: #ddd;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.feedback-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 125px;
+  padding: 13px;
+  background: #0b0b0b;
+  color: white;
+  border: 1px solid #333;
+  border-radius: 10px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  transition: border-color 0.25s ease;
+}
+
+.feedback-form textarea:focus {
+  border-color: #f5c400;
+}
+
+.feedback-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.submit-feedback-btn,
+.cancel-feedback-btn {
+  min-height: 42px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+/* Submit */
+
+.submit-feedback-btn {
+  background: #f5c400;
+  border: 1px solid #f5c400;
+  color: #111;
+}
+
+.submit-feedback-btn:hover:not(:disabled) {
+  background: #ffd21a;
+  border-color: #ffd21a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(245, 196, 0, 0.18);
+}
+
+.submit-feedback-btn:disabled {
+  background: #2a2a2a;
+  border-color: #333;
+  color: #666;
+  cursor: not-allowed;
+}
+
+/* Cancel */
+
+.cancel-feedback-btn {
+  background: transparent;
+  border: 1px solid #3a3a3a;
+  color: #aaa;
+}
+
+.cancel-feedback-btn:hover {
+  border-color: #777;
+  color: white;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .review-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .review-image-placeholder {
+    min-height: 480px;
+  }
+
+  .review-info {
+    padding: 0;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .approval-review-page {
+    padding: 105px 22px 50px;
+  }
+
+  .review-header {
+    margin-top: 28px;
+  }
+
+  .review-header h1 {
+    font-size: 38px;
+    letter-spacing: -1.5px;
+  }
+
+  .review-workspace {
+    margin-top: 32px;
+    gap: 25px;
+  }
+
+  .review-image-placeholder {
+    min-height: 360px;
+    border-radius: 18px;
+  }
+
+  .review-info h2 {
+    font-size: 26px;
+  }
+
+  .feedback-actions {
+    flex-direction: column;
+  }
+
+  .submit-feedback-btn,
+  .cancel-feedback-btn {
+    width: 100%;
+  }
+}

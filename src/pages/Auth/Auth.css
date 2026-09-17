@@ -1,0 +1,88 @@
+.auth-page {
+  min-height: 100vh;
+  background: #0b0b0b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  color: white;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 45px;
+  background: rgba(25, 25, 25, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.auth-logo {
+  width: 130px;
+  display: block;
+  margin: 0 auto 25px;
+}
+
+.auth-card h1 {
+  text-align: center;
+  margin: 0;
+  font-size: 32px;
+}
+
+.auth-subtitle {
+  text-align: center;
+  color: #999;
+  margin: 10px 0 30px;
+}
+
+.auth-card label {
+  display: block;
+  margin: 18px 0 8px;
+  color: #ddd;
+  font-size: 14px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 14px 16px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 12px;
+  color: white;
+  outline: none;
+  font-size: 15px;
+}
+
+.auth-card input:focus {
+  border-color: #f5c400;
+}
+
+.auth-button {
+  width: 100%;
+  margin-top: 28px;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  background: #f5c400;
+  color: #111;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.auth-button:hover {
+  transform: translateY(-2px);
+}
+
+.signup-text {
+  text-align: center;
+  margin-top: 25px;
+  color: #888;
+  font-size: 14px;
+}
+
+.signup-text span {
+  color: #f5c400;
+  cursor: pointer;
+}

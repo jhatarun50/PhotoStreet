@@ -1,0 +1,135 @@
+.new-project-page {
+  min-height: 100vh;
+  background: #0b0b0b;
+  color: white;
+  padding: 140px 7% 70px;
+}
+
+.new-project-container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.back-link {
+  color: #999;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.back-link:hover {
+  color: #f5c400;
+}
+
+.new-project-header {
+  margin: 45px 0 35px;
+}
+
+.new-project-header p {
+  color: #f5c400;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.new-project-header h1 {
+  margin: 0;
+  color: #f5c400;
+  font-size: clamp(38px, 5vw, 58px);
+  letter-spacing: -2px;
+}
+
+.new-project-header span {
+  display: block;
+  margin-top: 15px;
+  color: #999;
+  font-size: 16px;
+}
+
+.new-project-card {
+  padding: 35px;
+  background: #151515;
+  border: 1px solid #292929;
+  border-radius: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  color: #ddd;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  background: #0d0d0d;
+  color: white;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  outline: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.form-group input[type="date"] {
+  color-scheme: dark;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #f5c400;
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.create-project-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #f5c400;
+  color: #111;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.create-project-btn:hover {
+  transform: translateY(-2px);
+  background: #ffd21a;
+}
+
+@media (max-width: 600px) {
+  .new-project-page {
+    padding: 105px 22px 50px;
+  }
+
+  .new-project-card {
+    padding: 22px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

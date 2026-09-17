@@ -1,0 +1,24 @@
+import { Link } from "react-router-dom";
+import "./Welcome.css";
+
+function Welcome() {
+  return (
+    <div className="welcome-page">
+      <img
+        src="/logo/photostreets.png"
+        alt="PhotoStreets Logo"
+        className="welcome-logo"
+      />
+
+      <h1>PHOTO STREETS</h1>
+
+      <p>Welcome to PhotoStreets</p>
+
+      <Link to="/login" className="enter-button">
+        ENTER PORTAL
+      </Link>
+    </div>
+  );
+}
+
+export default Welcome;

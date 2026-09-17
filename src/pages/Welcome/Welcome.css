@@ -1,0 +1,53 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b0b0b;
+  color: white;
+}
+
+.welcome-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: #0b0b0b;
+}
+
+.welcome-logo {
+  width: 180px;
+  margin-bottom: 25px;
+}
+
+.welcome-page h1 {
+  font-size: 48px;
+  margin: 10px 0;
+  letter-spacing: 3px;
+}
+
+.welcome-page p {
+  color: #aaa;
+  font-size: 18px;
+  margin-bottom: 30px;
+}
+
+.enter-button {
+  background: #f5c400;
+  color: #111;
+  border: none;
+  padding: 14px 30px;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+   text-decoration: none;
+}
+
+.enter-button:hover {
+  transform: scale(1.05);
+}
