@@ -4,6 +4,7 @@ import "./Welcome.css";
 function Welcome() {
   return (
     <div className="welcome-page">
+
       <img
         src="/logo/photostreets.png"
         alt="PhotoStreets Logo"
@@ -14,9 +15,13 @@ function Welcome() {
 
       <p>Welcome to PhotoStreets</p>
 
-      <Link to="/login" className="enter-button">
+      <Link
+        to="/application"
+        className="enter-button"
+      >
         ENTER PORTAL
       </Link>
+
     </div>
   );
 }

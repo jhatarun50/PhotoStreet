@@ -11,6 +11,7 @@ function NewProject() {
     navigate("/projects");
   };
 
+  
   return (
     <>
       <Navbar />

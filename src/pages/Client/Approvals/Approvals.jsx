@@ -64,22 +64,20 @@ function Approvals() {
     if (!confirmed) {
       return;
     }
-  
     try {
       setProcessingId(approvalId);
       setError("");
-  
+
       await clientApiFetch(
         `/client/approvals/${approvalId}/approve`,
         {
           method: "PUT",
           body: JSON.stringify({
-            comment:
-              "Approved from client portal.",
+            comment: "Approved from client portal.",
           }),
         }
       );
-  
+
       setApprovals((previousApprovals) =>
         previousApprovals.map((approval) =>
           approval._id === approvalId
@@ -95,14 +93,14 @@ function Approvals() {
         "Approve approval error:",
         error
       );
-  
+
       setError(
         error.message ||
           "Failed to approve"
       );
     } finally {
       setProcessingId(null);
-    }
+    } 
   };
   // ======================================================
   // REQUEST CHANGES

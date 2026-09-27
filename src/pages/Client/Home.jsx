@@ -24,6 +24,7 @@ function Home() {
               <p>Active projects</p>
             </Link>
 
+
             <Link to="/approvals" className="home-card">
               <span>APPROVALS</span>
               <strong>2</strong>

@@ -441,6 +441,7 @@ function Moodboard() {
       return;
     }
 
+    
     setProductForm(
       (current) => ({
         ...current,

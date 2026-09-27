@@ -19,9 +19,6 @@ function Messages() {
 
   const messagesEndRef = useRef(null);
 
-  // =====================================================
-  // LOAD CLIENT PROJECTS
-  // =====================================================
 
   useEffect(() => {
     const loadProjects = async () => {

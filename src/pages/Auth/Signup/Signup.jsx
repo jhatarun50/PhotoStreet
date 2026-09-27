@@ -10,6 +10,7 @@ function Signup() {
     confirmPassword: "",
   });
 
+  
   const [message, setMessage] = useState("");
 
   const handleChange = (event) => {
