@@ -1,8 +1,16 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+// ======================================================
+// PUBLIC / AUTH
+// ======================================================
+
 import Welcome from "./pages/Welcome/Welcome";
 import Login from "./pages/Auth/Login";
 import Signup from "./pages/Auth/Signup/Signup";
+
+// ======================================================
+// CLIENT PORTAL
+// ======================================================
 
 import Home from "./pages/Client/Home";
 
@@ -12,6 +20,7 @@ import UpcomingProjects from "./pages/Client/Projects/UpcomingProjects/UpcomingP
 import CompletedProjects from "./pages/Client/Projects/CompletedProjects/CompletedProjects";
 
 import ProjectDetails from "./pages/Client/ProjectDetails/ProjectDetails";
+
 import Moodboard from "./pages/Client/Moodboard/Moodboard";
 import Approvals from "./pages/Client/Approvals/Approvals";
 import ApprovalReview from "./pages/Client/ApprovalReview/ApprovalReview";
@@ -26,9 +35,19 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* ==================================================
+            PUBLIC / AUTH
+        ================================================== */}
+
         <Route path="/" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+
+
+        {/* ==================================================
+            CLIENT PORTAL - MAIN ROUTES
+        ================================================== */}
 
         <Route path="/home" element={<Home />} />
 
@@ -45,12 +64,77 @@ function App() {
         <Route path="/approval-review/:id" element={<ApprovalReview />} />
 
         <Route path="/deliverables" element={<Deliverables />} />
+
         <Route path="/messages" element={<Messages />} />
+
         <Route path="/notifications" element={<Notifications />} />
+
         <Route path="/invoices" element={<Invoices />} />
+
         <Route path="/profile" element={<Profile />} />
 
         <Route path="/new-project" element={<NewProject />} />
+
+
+        {/* ==================================================
+            CLIENT PREFIX ROUTES
+            These support /client/... URLs
+        ================================================== */}
+
+        <Route path="/client/home" element={<Home />} />
+
+        <Route path="/client/projects" element={<Projects />} />
+
+        <Route
+          path="/client/projects/:id"
+          element={<ProjectDetails />}
+        />
+
+        <Route
+          path="/client/active-projects"
+          element={<ActiveProjects />}
+        />
+
+        <Route
+          path="/client/upcoming-projects"
+          element={<UpcomingProjects />}
+        />
+
+        <Route
+          path="/client/completed-projects"
+          element={<CompletedProjects />}
+        />
+
+        <Route path="/client/moodboard" element={<Moodboard />} />
+
+        <Route path="/client/approvals" element={<Approvals />} />
+
+        <Route
+          path="/client/approval-review/:id"
+          element={<ApprovalReview />}
+        />
+
+        <Route
+          path="/client/deliverables"
+          element={<Deliverables />}
+        />
+
+        <Route path="/client/messages" element={<Messages />} />
+
+        <Route
+          path="/client/notifications"
+          element={<Notifications />}
+        />
+
+        <Route path="/client/invoices" element={<Invoices />} />
+
+        <Route path="/client/profile" element={<Profile />} />
+
+        <Route
+          path="/client/new-project"
+          element={<NewProject />}
+        />
+
       </Routes>
     </BrowserRouter>
   );

@@ -1,232 +1,923 @@
+/* =====================================================
+   PROJECT DETAILS PAGE
+===================================================== */
+
 .project-details-page {
   min-height: 100vh;
-  background: #0b0b0b;
-  color: white;
-  padding: 130px 7% 70px;
+
+  background: #050505;
+
+  color: #ffffff;
+
+  padding: 110px 0 80px;
 }
 
 .project-details-container {
-  max-width: 1200px;
-  margin: auto;
+  width: min(
+    1500px,
+    calc(100% - 80px)
+  );
+
+  margin: 0 auto;
 }
 
+/* =====================================================
+   BACK LINK
+===================================================== */
+
 .back-link {
-  color: #888;
+  display: inline-flex;
+
+  align-items: center;
+
+  color: #d4d4d4;
+
   text-decoration: none;
-  font-size: 14px;
+
+  font-size: 16px;
+
+  margin-bottom: 50px;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .back-link:hover {
-  color: #f5c400;
+  color: #ffc400;
+
+  transform: translateX(-2px);
 }
 
-.project-details-header {
-  margin-top: 35px;
+/* =====================================================
+   HEADER
+===================================================== */
+
+.project-header {
+  margin-bottom: 55px;
 }
 
-.project-details-label {
-  color: #f5c400;
-  font-size: 11px;
-  letter-spacing: 3px;
-  font-weight: 700;
-}
+.project-header-label,
+.section-label {
+  color: #8b8b8b;
 
-.project-details-header h1 {
-  font-size: clamp(40px, 6vw, 68px);
-  letter-spacing: -3px;
-  margin: 12px 0;
-  color: #f5c400;
-  font-size: 38px;
-}
-
-.project-details-description {
-  color: #888;
-  max-width: 650px;
-  line-height: 1.7;
-  margin-top: 24px;
-
-}
-
-.project-meta {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-  margin-top: 40px;
-}
-
-.meta-card {
-  background: #151515;
-  border: 1px solid #292929;
-  border-radius: 18px;
-  padding: 22px;
-}
-
-.meta-card span {
-  display: block;
-  color: #777;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  margin-bottom: 10px;
-}
-
-.meta-card strong {
-  font-size: 15px;
-}
-
-.project-content {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
-  margin-top: 35px;
-}
-
-.details-card {
-  background: #151515;
-  border: 1px solid #292929;
-  border-radius: 22px;
-  padding: 28px;
-}
-
-.details-card h2 {
-  margin-top: 0;
-  font-size: 22px;
-}
-
-.timeline-item {
-  display: flex;
-  gap: 18px;
-  padding: 18px 0;
-  border-bottom: 1px solid #292929;
-}
-
-.timeline-item:last-child {
-  border-bottom: none;
-}
-
-.timeline-dot {
-  width: 10px;
-  height: 10px;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: #f5c400;
-  flex-shrink: 0;
-}
-
-.timeline-item h3 {
-  margin: 0 0 5px;
-  font-size: 15px;
-}
-
-.timeline-item p {
-  margin: 0;
-  color: #777;
   font-size: 13px;
+
+  font-weight: 700;
+
+  letter-spacing: 4px;
+
+  margin: 0 0 14px;
 }
 
-.action-list {
+.project-header h1 {
+  margin: 0;
+
+  color: #ffc400;
+
+  font-size: clamp(
+    38px,
+    5vw,
+    72px
+  );
+
+  line-height: 1.05;
+
+  font-weight: 800;
+
+  letter-spacing: -2px;
+}
+
+.project-number {
+  margin: 12px 0 25px;
+
+  color: #a5a5a5;
+
+  font-size: 20px;
+}
+
+.project-header-meta {
   display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 35px;
+}
+
+.project-header-meta > span {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: #ffffff;
+
+  font-size: 16px;
+}
+
+.project-header-meta strong {
+  color: #8d8d8d;
+
+  font-size: 13px;
+
+  letter-spacing: 1px;
+}
+
+/* =====================================================
+   PROJECT STATUS
+===================================================== */
+
+.header-status-item {
+  align-items: center;
+}
+
+.project-status-badge {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 7px 13px;
+
+  border-radius: 999px;
+
+  font-size: 14px !important;
+
+  font-weight: 600;
+
+  border: 1px solid #3a3a3a;
+
+  background: #151515;
+
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #888888;
+}
+
+/* Created */
+
+.status-created {
+  color: #bdbdbd;
+
+  border-color: #3a3a3a;
+}
+
+.status-created .status-dot {
+  background: #888888;
+}
+
+/* Planning */
+
+.status-planning {
+  color: #b8c7ff;
+
+  border-color: #303a60;
+}
+
+.status-planning .status-dot {
+  background: #7d8cff;
+}
+
+/* In Progress */
+
+.status-in_progress {
+  color: #ffc400;
+
+  border-color: #5a4800;
+}
+
+.status-in_progress .status-dot {
+  background: #ffc400;
+}
+
+/* Review */
+
+.status-review {
+  color: #ffc400;
+
+  border-color: #5a4800;
+}
+
+.status-review .status-dot {
+  background: #ffc400;
+}
+
+/* Client Approval */
+
+.status-client_approval {
+  color: #d7b8ff;
+
+  border-color: #4a3565;
+}
+
+.status-client_approval .status-dot {
+  background: #a56cff;
+}
+
+/* Delivery */
+
+.status-delivery {
+  color: #8ee6c1;
+
+  border-color: #285844;
+}
+
+.status-delivery .status-dot {
+  background: #45d49a;
+}
+
+/* Completed */
+
+.status-completed {
+  color: #72e6a8;
+
+  border-color: #28563d;
+}
+
+.status-completed .status-dot {
+  background: #35c978;
+}
+
+/* Cancelled */
+
+.status-cancelled {
+  color: #ff8c8c;
+
+  border-color: #5c2e2e;
+}
+
+.status-cancelled .status-dot {
+  background: #ff5555;
+}
+
+/* Default */
+
+.status-default {
+  color: #aaaaaa;
+}
+
+/* =====================================================
+   SUMMARY CARDS
+===================================================== */
+
+.project-summary-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 24px;
+
+  margin-bottom: 40px;
+}
+
+.summary-card {
+  min-height: 160px;
+
+  padding: 40px 36px;
+
+  border: 1px solid #292929;
+
+  border-radius: 24px;
+
+  background: #111111;
+
+  display: flex;
+
   flex-direction: column;
+
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.summary-card span,
+.task-stat span,
+.information-card span,
+.timeline-card span {
+  color: #858585;
+
+  font-size: 13px;
+
+  font-weight: 700;
+
+  letter-spacing: 3px;
+}
+
+.summary-card strong {
+  color: #f4f4f4;
+
+  font-size: 27px;
+
+  line-height: 1.15;
+}
+
+/* =====================================================
+   GENERAL SECTION
+===================================================== */
+
+.project-section {
+  margin-bottom: 40px;
+
+  padding: 45px;
+
+  background: #111111;
+
+  border: 1px solid #292929;
+
+  border-radius: 26px;
+}
+
+.project-section h2 {
+  margin: 0 0 35px;
+
+  font-size: 38px;
+
+  line-height: 1.2;
+}
+
+/* =====================================================
+   PROGRESS
+===================================================== */
+
+.progress-section {
+  padding: 50px;
+}
+
+.progress-header {
+  display: flex;
+
+  align-items: flex-end;
+
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.progress-header h2 {
+  margin-bottom: 35px;
+}
+
+.progress-header strong {
+  color: #ffc400;
+
+  font-size: 34px;
+
+  line-height: 1;
+
+  margin-bottom: 35px;
+}
+
+/* =====================================================
+   PROGRESS BAR
+===================================================== */
+
+.progress-bar {
+  width: 100%;
+
+  height: 14px;
+
+  border-radius: 20px;
+
+  overflow: hidden;
+
+  background: #2b2b2b;
+
+  margin-bottom: 40px;
+}
+
+.progress-fill {
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: #ffc400;
+
+  transition:
+    width 0.4s ease;
+}
+
+/* =====================================================
+   TASK STATS
+===================================================== */
+
+.task-stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(6, 1fr);
+
+  gap: 16px;
+}
+
+.task-stat {
+  min-height: 115px;
+
+  padding: 25px;
+
+  border: 1px solid #292929;
+
+  border-radius: 18px;
+
+  background: #0c0c0c;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: space-between;
+
   gap: 15px;
 }
 
-.action-button {
-  width: 100%;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid #333;
-  background: transparent;
-  color: white;
-  text-align: left;
-  cursor: pointer;
-  transition: 0.25s ease;
+.task-stat strong {
+  color: #f4f4f4;
+
+  font-size: 30px;
+
+  line-height: 1;
 }
 
-.action-button:hover {
-  border-color: #f5c400;
-  color: #f5c400;
+/* =====================================================
+   PRODUCT PROGRESS
+===================================================== */
+
+.product-progress-section {
+  margin-bottom: 40px;
 }
 
-.action-button.primary {
-  background: #f5c400;
-  color: #111;
-  border-color: #f5c400;
-  font-weight: 700;
-}
+/* =====================================================
+   INFORMATION
+===================================================== */
 
-.action-button.primary:hover {
-  color: #111;
-  transform: translateY(-2px);
-}
-
-@media (max-width: 800px) {
-  .project-meta {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .project-content {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 500px) {
-  .project-details-page {
-    padding: 105px 22px 50px;
-  }
-
-  .project-meta {
-    grid-template-columns: 1fr;
-  }
-}
-.overview-text {
-  color: #888;
-  line-height: 1.7;
-  font-size: 14px;
-  max-width: 700px;
-  margin-bottom: 30px;
-}
-
-.overview-grid {
+.information-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  border-top: 1px solid #292929;
-  padding-top: 25px;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 24px;
 }
 
-.overview-grid div {
+.information-card {
+  min-height: 115px;
+
+  padding: 28px 30px;
+
+  border: 1px solid #292929;
+
+  border-radius: 18px;
+
+  background: #0c0c0c;
+
   display: flex;
+
   flex-direction: column;
-  gap: 7px;
+
+  justify-content: space-between;
+
+  gap: 20px;
 }
 
-.overview-grid span {
-  color: #666;
-  font-size: 10px;
-  letter-spacing: 1.5px;
+.information-card strong {
+  color: #f4f4f4;
+
+  font-size: 19px;
+
+  line-height: 1.3;
 }
 
-.overview-grid strong {
-  color: #ddd;
-  font-size: 14px;
-  font-weight: 500;
+/* =====================================================
+   PROJECT TIMELINE
+===================================================== */
+
+.timeline-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 24px;
 }
 
 .timeline-card {
-  margin-top: 20px;
+  min-height: 115px;
+
+  padding: 28px 30px;
+
+  border: 1px solid #292929;
+
+  border-radius: 18px;
+
+  background: #0c0c0c;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: space-between;
+
+  gap: 20px;
 }
 
-@media (max-width: 600px) {
-  .overview-grid {
-    grid-template-columns: 1fr;
+.timeline-card strong {
+  color: #f4f4f4;
+
+  font-size: 19px;
+
+  line-height: 1.3;
+}
+
+/* =====================================================
+   SERVICES
+===================================================== */
+
+.services-list {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 14px;
+}
+
+.service-tag {
+  padding: 14px 22px;
+
+  border: 1px solid #3a3a3a;
+
+  border-radius: 30px;
+
+  color: #ffffff;
+
+  font-size: 16px;
+
+  background: #0d0d0d;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.service-tag:hover {
+  border-color: #ffc400;
+
+  background: #151515;
+}
+
+/* =====================================================
+   DESCRIPTION / NOTES
+===================================================== */
+
+.description-box {
+  padding: 30px;
+
+  border: 1px solid #292929;
+
+  border-radius: 18px;
+
+  background: #0c0c0c;
+}
+
+.description-box p {
+  margin: 0;
+
+  color: #d0d0d0;
+
+  font-size: 17px;
+
+  line-height: 1.8;
+
+  white-space: pre-wrap;
+
+  overflow-wrap: anywhere;
+}
+
+.muted-text {
+  color: #858585 !important;
+}
+
+/* =====================================================
+   LOADING
+===================================================== */
+
+.project-details-loading {
+  min-height: 70vh;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 20px;
+}
+
+.project-details-loading p {
+  margin: 0;
+
+  color: #999999;
+
+  font-size: 16px;
+}
+
+.loading-spinner {
+  width: 40px;
+
+  height: 40px;
+
+  border: 3px solid #333333;
+
+  border-top-color: #ffc400;
+
+  border-radius: 50%;
+
+  animation:
+    projectSpinner
+    0.8s
+    linear
+    infinite;
+}
+
+@keyframes projectSpinner {
+  to {
+    transform: rotate(360deg);
   }
 }
-.action-button {
-  text-decoration: none;
+
+/* =====================================================
+   ERROR
+===================================================== */
+
+.project-details-error {
+  width: min(
+    700px,
+    calc(100% - 40px)
+  );
+
+  min-height: 350px;
+
+  margin: 80px auto;
+
+  padding: 60px 40px;
+
+  border: 1px solid #292929;
+
+  border-radius: 26px;
+
+  background: #111111;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
 }
 
-.project-brief-card {
-  margin-top: 40px;
+.project-details-error h2 {
+  margin: 0 0 15px;
+
+  font-size: 30px;
 }
-.action-list {
-  margin-top: 35px;
+
+.project-details-error p {
+  margin: 0 0 30px;
+
+  color: #999999;
+
+  font-size: 17px;
+
+  line-height: 1.6;
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 1100px) {
+
+  .project-details-container {
+    width: min(
+      100% - 50px,
+      1500px
+    );
+  }
+
+  .project-summary-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .task-stats {
+    grid-template-columns:
+      repeat(3, 1fr);
+  }
+
+  .information-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .timeline-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 700px) {
+
+  .project-details-page {
+    padding: 90px 0 50px;
+  }
+
+  .project-details-container {
+    width: calc(100% - 28px);
+  }
+
+  .back-link {
+    margin-bottom: 35px;
+  }
+
+  .project-header {
+    margin-bottom: 40px;
+  }
+
+  .project-header h1 {
+    font-size: 38px;
+
+    letter-spacing: -1px;
+
+    overflow-wrap: anywhere;
+  }
+
+  .project-number {
+    font-size: 17px;
+  }
+
+  .project-header-meta {
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 14px;
+  }
+
+  .project-summary-grid {
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+  }
+
+  .summary-card {
+    min-height: 125px;
+
+    padding: 28px;
+  }
+
+  .project-section,
+  .progress-section {
+    padding: 28px 20px;
+
+    border-radius: 20px;
+  }
+
+  .project-section h2 {
+    font-size: 29px;
+
+    margin-bottom: 28px;
+  }
+
+  .progress-header {
+    align-items: flex-start;
+  }
+
+  .progress-header strong {
+    font-size: 26px;
+
+    margin-bottom: 28px;
+  }
+
+  .progress-bar {
+    height: 11px;
+
+    margin-bottom: 28px;
+  }
+
+  .task-stats {
+    grid-template-columns:
+      repeat(2, 1fr);
+
+    gap: 12px;
+  }
+
+  .information-grid {
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+  }
+
+  .timeline-grid {
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+  }
+
+  .task-stat {
+    padding: 20px;
+
+    min-height: 105px;
+  }
+
+  .task-stat strong {
+    font-size: 27px;
+  }
+
+  .information-card,
+  .timeline-card {
+    padding: 24px;
+
+    min-height: 105px;
+  }
+
+  .services-list {
+    gap: 10px;
+  }
+
+  .service-tag {
+    padding: 11px 17px;
+
+    font-size: 14px;
+  }
+
+  .description-box {
+    padding: 22px;
+  }
+
+  .description-box p {
+    font-size: 16px;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 420px) {
+
+  .project-details-container {
+    width: calc(100% - 22px);
+  }
+
+  .project-header h1 {
+    font-size: 32px;
+  }
+
+  .summary-card strong {
+    font-size: 23px;
+  }
+
+  .task-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .progress-header {
+    flex-direction: column;
+
+    gap: 0;
+  }
+
+  .progress-header strong {
+    align-self: flex-start;
+
+    margin-top: -10px;
+  }
+
+  .project-status-badge {
+    font-size: 13px !important;
+
+    padding: 6px 11px;
+  }
 }

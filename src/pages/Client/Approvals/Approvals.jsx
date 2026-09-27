@@ -1,82 +1,236 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../../../components/Navbar/Navbar";
+import { clientApiFetch } from "../../../services/clientApi";
 import "./Approvals.css";
 
+
 function Approvals() {
-  const [approved, setApproved] = useState({});
+  const [approvals, setApprovals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [processingId, setProcessingId] = useState(null);
+
   const [showChanges, setShowChanges] = useState(null);
   const [changes, setChanges] = useState("");
-  const [submitted, setSubmitted] = useState({});
 
-  const handleApprove = (id) => {
+  // ======================================================
+  // GET CLIENT APPROVALS
+  // ======================================================
+
+  const fetchApprovals = async () => {
+    try {
+      setLoading(true);
+      setError("");
+  
+      const data = await clientApiFetch(
+        "/client/approvals"
+      );
+  
+      setApprovals(data.approvals || []);
+    } catch (error) {
+      console.error(
+        "Fetch client approvals error:",
+        error
+      );
+  
+      setError(
+        error.message ||
+          "Failed to fetch approvals"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ======================================================
+  // INITIAL LOAD
+  // ======================================================
+
+  useEffect(() => {
+    fetchApprovals();
+  }, []);
+
+  // ======================================================
+  // APPROVE
+  // ======================================================
+
+  const handleApprove = async (approvalId) => {
     const confirmed = window.confirm(
       "Are you sure you want to approve this work?"
     );
-
+  
     if (!confirmed) {
       return;
     }
-
-    setApproved({
-      ...approved,
-      [id]: true,
-    });
+  
+    try {
+      setProcessingId(approvalId);
+      setError("");
+  
+      await clientApiFetch(
+        `/client/approvals/${approvalId}/approve`,
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            comment:
+              "Approved from client portal.",
+          }),
+        }
+      );
+  
+      setApprovals((previousApprovals) =>
+        previousApprovals.map((approval) =>
+          approval._id === approvalId
+            ? {
+                ...approval,
+                status: "approved",
+              }
+            : approval
+        )
+      );
+    } catch (error) {
+      console.error(
+        "Approve approval error:",
+        error
+      );
+  
+      setError(
+        error.message ||
+          "Failed to approve"
+      );
+    } finally {
+      setProcessingId(null);
+    }
   };
+  // ======================================================
+  // REQUEST CHANGES
+  // ======================================================
 
-  const handleChanges = (id) => {
-    setShowChanges(id);
+  const handleChanges = (approvalId) => {
+    setShowChanges(approvalId);
     setChanges("");
+    setError("");
   };
 
-  const handleSubmitChanges = (event, id) => {
+  // ======================================================
+  // SUBMIT CHANGE REQUEST
+  // ======================================================
+  const handleSubmitChanges = async (
+    event,
+    approvalId
+  ) => {
     event.preventDefault();
-
-    if (changes.trim() === "") {
+  
+    if (!changes.trim()) {
       return;
     }
-
-    setSubmitted({
-      ...submitted,
-      [id]: true,
-    });
-
-    setShowChanges(null);
-    setChanges("");
+  
+    try {
+      setProcessingId(approvalId);
+      setError("");
+  
+      await clientApiFetch(
+        `/client/approvals/${approvalId}/changes`,
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            comment: changes.trim(),
+          }),
+        }
+      );
+  
+      setApprovals((previousApprovals) =>
+        previousApprovals.map((approval) =>
+          approval._id === approvalId
+            ? {
+                ...approval,
+                status: "rejected",
+                comment: changes.trim(),
+              }
+            : approval
+        )
+      );
+  
+      setShowChanges(null);
+      setChanges("");
+    } catch (error) {
+      console.error(
+        "Request changes error:",
+        error
+      );
+  
+      setError(
+        error.message ||
+          "Failed to submit change request"
+      );
+    } finally {
+      setProcessingId(null);
+    }
   };
+
+  // ======================================================
+  // CANCEL CHANGE REQUEST
+  // ======================================================
 
   const handleCancelChanges = () => {
     setShowChanges(null);
     setChanges("");
   };
 
-  const approvals = [
-    {
-      id: 1,
-      type: "PRODUCT PHOTOGRAPHY",
-      title: "Summer Collection — Round 1",
-      project: "Summer Collection 2026",
-      files: "12 images",
-      date: "Submitted 14 Sep 2026",
-      preview: "PHOTO REVIEW",
-    },
-    {
-      id: 2,
-      type: "CAMPAIGN VIDEO",
-      title: "Urban Stories — Final Cut",
-      project: "Urban Stories",
-      files: "1 video",
-      date: "Submitted 12 Sep 2026",
-      preview: "VIDEO REVIEW",
-      second: true,
-    },
-  ];
+  // ======================================================
+  // ONLY PENDING APPROVALS
+  // ======================================================
 
   const pendingApprovals = approvals.filter(
     (approval) =>
-      !approved[approval.id] &&
-      !submitted[approval.id]
+      approval.status === "in_review"
   );
+
+  // ======================================================
+  // LOADING
+  // ======================================================
+
+  if (loading) {
+    return (
+      <>
+        <Navbar />
+
+        <main className="approvals-page">
+          <div className="approvals-container">
+            <div className="approvals-header">
+              <div>
+                <h1>Approvals</h1>
+
+                <p className="approvals-subtitle">
+                  Review and approve creative work
+                  from your projects.
+                </p>
+              </div>
+            </div>
+
+            <div className="no-approvals">
+              <div className="no-approvals-icon">
+                ...
+              </div>
+
+              <h3>Loading approvals</h3>
+
+              <p>
+                Please wait while we fetch your
+                approval requests.
+              </p>
+            </div>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  // ======================================================
+  // MAIN UI
+  // ======================================================
 
   return (
     <>
@@ -84,17 +238,29 @@ function Approvals() {
 
       <main className="approvals-page">
         <div className="approvals-container">
+
+          {/* HEADER */}
           <div className="approvals-header">
             <div>
               <h1>Approvals</h1>
 
               <p className="approvals-subtitle">
-                Review and approve creative work from your projects.
+                Review and approve creative work
+                from your projects.
               </p>
             </div>
           </div>
 
+          {/* ERROR */}
+          {error && (
+            <div className="approval-error">
+              {error}
+            </div>
+          )}
+
+          {/* APPROVAL SECTION */}
           <section className="approvals-section">
+
             <div className="section-heading">
               <h2>Pending Approvals</h2>
 
@@ -109,63 +275,140 @@ function Approvals() {
               </span>
             </div>
 
+            {/* EMPTY STATE */}
             {pendingApprovals.length === 0 ? (
               <div className="no-approvals">
-                <div className="no-approvals-icon">✓</div>
+
+                <div className="no-approvals-icon">
+                  ✓
+                </div>
 
                 <h3>All caught up</h3>
 
                 <p>
-                  You have no pending approvals right now.
+                  You have no pending approvals
+                  right now.
                 </p>
+
               </div>
             ) : (
+
+              /* APPROVAL GRID */
               <div className="approval-grid">
-                {approvals.map((approval) => (
-                  <div
-                    className="approval-card"
-                    key={approval.id}
-                  >
-                    <div
-                      className={`approval-preview ${
-                        approval.second
-                          ? "approval-preview-two"
-                          : ""
-                      }`}
-                    >
-                      <span>{approval.preview}</span>
-                    </div>
 
-                    <div className="approval-info">
-                      <p className="approval-type">
-                        {approval.type}
-                      </p>
+                {pendingApprovals.map(
+                  (approval) => {
 
-                      <h3>{approval.title}</h3>
+                    const content =
+                      approval.content || {};
 
-                      <p className="approval-project">
-                        {approval.project}
-                      </p>
+                    const isProcessing =
+                      processingId ===
+                      approval._id;
 
-                      <div className="approval-meta">
-                        <span>{approval.files}</span>
-                        <span>•</span>
-                        <span>{approval.date}</span>
-                      </div>
+                    const contentType =
+                      content.contentType ||
+                      "image";
 
-                      {approved[approval.id] ? (
-                        <div className="approval-success">
-                          ✓ Approved successfully
+                    const mediaCount =
+                      Array.isArray(content.media)
+                        ? content.media.length
+                        : 0;
+
+                    return (
+                      <div
+                        className="approval-card"
+                        key={approval._id}
+                      >
+
+                        {/* PREVIEW */}
+                        <div className="approval-preview">
+
+                          {content.media?.[0] ? (
+                            contentType ===
+                              "image" ? (
+                              <img
+                                src={
+                                  content.media[0]
+                                }
+                                alt={
+                                  content.title ||
+                                  "Approval preview"
+                                }
+                                className="approval-preview-image"
+                              />
+                            ) : (
+                              <span>
+                                {contentType.toUpperCase()} REVIEW
+                              </span>
+                            )
+                          ) : (
+                            <span>
+                              {contentType.toUpperCase()} REVIEW
+                            </span>
+                          )}
+
                         </div>
-                      ) : submitted[approval.id] ? (
-                        <div className="approval-success">
-                          ✓ Change request submitted
-                        </div>
-                      ) : (
-                        <>
+
+                        {/* INFO */}
+                        <div className="approval-info">
+
+                          <p className="approval-type">
+                            {contentType.replace(
+                              "_",
+                              " "
+                            ).toUpperCase()}
+                          </p>
+
+                          <h3>
+                            {content.title ||
+                              "Untitled Content"}
+                          </h3>
+
+                          <p className="approval-project">
+                            {content.campaign
+                              ?.name ||
+                              "Project"}
+                          </p>
+
+                          <div className="approval-meta">
+
+                            <span>
+                              {mediaCount ||
+                                1}{" "}
+                              {mediaCount ===
+                              1
+                                ? "file"
+                                : "files"}
+                            </span>
+
+                            <span>•</span>
+
+                            <span>
+                              Submitted{" "}
+                              {approval.submittedAt
+                                ? new Date(
+                                    approval.submittedAt
+                                  ).toLocaleDateString(
+                                    "en-IN",
+                                    {
+                                      day: "2-digit",
+                                      month:
+                                        "short",
+                                      year:
+                                        "numeric",
+                                    }
+                                  )
+                                : "Recently"}
+                            </span>
+
+                          </div>
+
+                          {/* ACTIONS */}
                           <div className="approval-actions">
+
                             <Link
-                              to={`/approval-review/${approval.id}`}
+                              to={`/approval-review/${approval._id}`}
                               className="view-btn"
                             >
                               View & Review
@@ -173,56 +416,83 @@ function Approvals() {
 
                             <button
                               className="approve-btn"
+                              disabled={
+                                isProcessing
+                              }
                               onClick={() =>
-                                handleApprove(approval.id)
+                                handleApprove(
+                                  approval._id
+                                )
                               }
                             >
-                              ✓ Approve
+                              {isProcessing
+                                ? "Processing..."
+                                : "✓ Approve"}
                             </button>
 
                             <button
                               className="rework-btn"
+                              disabled={
+                                isProcessing
+                              }
                               onClick={() =>
-                                handleChanges(approval.id)
+                                handleChanges(
+                                  approval._id
+                                )
                               }
                             >
                               Request Changes
                             </button>
+
                           </div>
 
-                          {showChanges === approval.id && (
+                          {/* CHANGE REQUEST FORM */}
+                          {showChanges ===
+                            approval._id && (
                             <form
                               className="changes-form"
                               onSubmit={(event) =>
                                 handleSubmitChanges(
                                   event,
-                                  approval.id
+                                  approval._id
                                 )
                               }
                             >
+
                               <label>
-                                What changes would you like?
+                                What changes would
+                                you like?
                               </label>
 
                               <textarea
                                 value={changes}
                                 onChange={(event) =>
                                   setChanges(
-                                    event.target.value
+                                    event.target
+                                      .value
                                   )
                                 }
                                 placeholder="Describe the changes..."
                                 rows="4"
                                 autoFocus
+                                disabled={
+                                  isProcessing
+                                }
                               />
 
                               <div className="changes-actions">
+
                                 <button
                                   type="submit"
                                   className="submit-changes-btn"
-                                  disabled={!changes.trim()}
+                                  disabled={
+                                    !changes.trim() ||
+                                    isProcessing
+                                  }
                                 >
-                                  Submit Changes
+                                  {isProcessing
+                                    ? "Submitting..."
+                                    : "Submit Changes"}
                                 </button>
 
                                 <button
@@ -231,19 +501,27 @@ function Approvals() {
                                   onClick={
                                     handleCancelChanges
                                   }
+                                  disabled={
+                                    isProcessing
+                                  }
                                 >
                                   Cancel
                                 </button>
+
                               </div>
+
                             </form>
                           )}
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
+
+                        </div>
+                      </div>
+                    );
+                  }
+                )}
+
               </div>
             )}
+
           </section>
         </div>
       </main>

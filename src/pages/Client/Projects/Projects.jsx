@@ -1,8 +1,54 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../../../components/Navbar/Navbar";
+import { clientApiFetch } from "../../../services/clientApi";
 import "./Projects.css";
 
 function Projects() {
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const loadProjects = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await clientApiFetch("/client/projects");
+
+        setProjects(data.projects || []);
+      } catch (err) {
+        console.error("Client projects error:", err);
+
+        setError(
+          err.message || "Failed to load projects"
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProjects();
+  }, []);
+
+  const activeProjects = projects.filter(
+    (project) =>
+      ["created", "in_progress", "review", "shoot_scheduled"].includes(
+        project.status
+      )
+  );
+
+  const upcomingProjects = projects.filter(
+    (project) =>
+      project.status === "upcoming"
+  );
+
+  const completedProjects = projects.filter(
+    (project) =>
+      project.status === "completed"
+  );
+
   return (
     <>
       <Navbar />
@@ -10,182 +56,186 @@ function Projects() {
       <main className="projects-page">
         <div className="projects-container">
 
+          {/* HEADER */}
+
           <div className="projects-header">
             <div>
+              <p className="projects-label">
+                CLIENT PORTAL
+              </p>
+
               <h1>Your Projects</h1>
 
               <p className="projects-subtitle">
-                Track your shoots, creative work, and final deliveries
-                in one place.
+                Track your e-commerce projects, creative work,
+                production progress, and final deliveries in one place.
               </p>
             </div>
-
-            <Link
-              to="/new-project"
-              className="new-project-btn"
-            >
-              + New Project
-            </Link>
           </div>
+
+          {/* ERROR */}
+
+          {error && (
+            <div className="projects-error">
+              {error}
+            </div>
+          )}
+
+          {/* STATS */}
 
           <div className="project-stats">
 
-            <Link
-              to="/active-projects"
-              className="project-stat"
-            >
+            <div className="project-stat">
               <span>ACTIVE</span>
-              <strong>3</strong>
-              <p>Projects in progress</p>
-            </Link>
 
-            <Link
-              to="/upcoming-projects"
-              className="project-stat"
-            >
+              <strong>
+                {loading ? "..." : activeProjects.length}
+              </strong>
+
+              <p>
+                Projects in progress
+              </p>
+            </div>
+
+            <div className="project-stat">
               <span>UPCOMING</span>
-              <strong>1</strong>
-              <p>Upcoming shoot</p>
-            </Link>
 
-            <Link
-              to="/completed-projects"
-              className="project-stat"
-            >
+              <strong>
+                {loading ? "..." : upcomingProjects.length}
+              </strong>
+
+              <p>
+                Upcoming projects
+              </p>
+            </div>
+
+            <div className="project-stat">
               <span>COMPLETED</span>
-              <strong>8</strong>
-              <p>Projects completed</p>
-            </Link>
+
+              <strong>
+                {loading ? "..." : completedProjects.length}
+              </strong>
+
+              <p>
+                Projects completed
+              </p>
+            </div>
 
           </div>
+
+          {/* PROJECT LIST */}
 
           <section className="projects-section">
 
             <div className="section-heading">
-              <h2>Active Projects</h2>
-              <span>3 projects</span>
+              <h2>All Projects</h2>
+
+              <span>
+                {loading
+                  ? "Loading..."
+                  : `${projects.length} ${
+                      projects.length === 1
+                        ? "project"
+                        : "projects"
+                    }`}
+              </span>
             </div>
 
-            <div className="project-grid">
+            {/* LOADING */}
 
-              <div className="project-card">
-
-                <div className="project-image">
-                  <span className="project-status">
-                    IN PROGRESS
-                  </span>
-                </div>
-
-                <div className="project-info">
-
-                  <p className="project-type">
-                    PRODUCT PHOTOGRAPHY
-                  </p>
-
-                  <h3>Summer Collection 2026</h3>
-
-                  <p className="project-date">
-                    📅 18 September 2026
-                  </p>
-
-                  <div className="progress-row">
-                    <span>Progress</span>
-                    <span>70%</span>
-                  </div>
-
-                  <div className="progress-bar">
-                    <div className="progress-fill progress-70"></div>
-                  </div>
-
-                  <Link
-                    to="/projects/1"
-                    className="view-project-btn"
-                  >
-                    View Project →
-                  </Link>
-
-                </div>
+            {loading && (
+              <div className="projects-empty">
+                <p>
+                  Loading your projects...
+                </p>
               </div>
+            )}
 
-              <div className="project-card">
+            {/* EMPTY */}
 
-                <div className="project-image project-image-two">
-                  <span className="project-status">
-                    SHOOT SCHEDULED
-                  </span>
-                </div>
+            {!loading && !error && projects.length === 0 && (
+              <div className="projects-empty">
+                <h3>No projects yet</h3>
 
-                <div className="project-info">
-
-                  <p className="project-type">
-                    FASHION CAMPAIGN
-                  </p>
-
-                  <h3>Autumn Editorial</h3>
-
-                  <p className="project-date">
-                    📅 24 September 2026
-                  </p>
-
-                  <div className="progress-row">
-                    <span>Progress</span>
-                    <span>35%</span>
-                  </div>
-
-                  <div className="progress-bar">
-                    <div className="progress-fill progress-35"></div>
-                  </div>
-
-                  <Link
-                    to="/projects/2"
-                    className="view-project-btn"
-                  >
-                    View Project →
-                  </Link>
-
-                </div>
+                <p>
+                  Your projects will appear here once
+                  they are created by the PhotoStreets team.
+                </p>
               </div>
+            )}
 
-              <div className="project-card">
+            {/* PROJECT GRID */}
 
-                <div className="project-image project-image-three">
-                  <span className="project-status">
-                    REVIEW
-                  </span>
-                </div>
+            {!loading && projects.length > 0 && (
+              <div className="project-grid">
 
-                <div className="project-info">
+                {projects.map((project) => (
 
-                  <p className="project-type">
-                    BRAND CAMPAIGN
-                  </p>
-
-                  <h3>Urban Stories</h3>
-
-                  <p className="project-date">
-                    📅 Delivery in 5 days
-                  </p>
-
-                  <div className="progress-row">
-                    <span>Progress</span>
-                    <span>90%</span>
-                  </div>
-
-                  <div className="progress-bar">
-                    <div className="progress-fill progress-90"></div>
-                  </div>
-
-                  <Link
-                    to="/projects/3"
-                    className="view-project-btn"
+                  <div
+                    key={project._id}
+                    className="project-card"
                   >
-                    View Project →
-                  </Link>
 
-                </div>
+                    {/* IMAGE / COVER */}
+
+                    <div className="project-image">
+
+                      <span className="project-status">
+                        {project.status
+                          ?.replaceAll("_", " ")
+                          .toUpperCase()}
+                      </span>
+
+                    </div>
+
+                    {/* PROJECT INFO */}
+
+                    <div className="project-info">
+
+                      <p className="project-type">
+                        {project.projectType
+                          ?.replaceAll("_", " ")
+                          .toUpperCase() ||
+                          "E-COMMERCE PROJECT"}
+                      </p>
+
+                      <h3>
+                        {project.name ||
+                          project.title ||
+                          `Project ${project._id}`}
+                      </h3>
+
+                      <p className="project-date">
+                        📅{" "}
+                        {project.createdAt
+                          ? new Date(
+                              project.createdAt
+                            ).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "numeric",
+                                month: "long",
+                                year: "numeric",
+                              }
+                            )
+                          : "Date not available"}
+                      </p>
+
+                      <Link
+                        to={`/projects/${project._id}`}
+                        className="view-project-btn"
+                      >
+                        View Project →
+                      </Link>
+
+                    </div>
+
+                  </div>
+
+                ))}
+
               </div>
-
-            </div>
+            )}
 
           </section>
 
