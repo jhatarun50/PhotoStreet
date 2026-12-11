@@ -55,6 +55,30 @@ const services = [
   },
 ];
 
+// Fictional sample wordmarks; each entry can be replaced by a logo asset later.
+const brandMarqueeRows = [
+  [
+    { name: "AUREL STUDIO", style: "brand-type-wide", logo: null },
+    { name: "Morrow & Muse", style: "brand-type-serif", logo: null },
+    { name: "NOVA BOTANICS", style: "brand-type-condensed", logo: null },
+    { name: "FORME", style: "brand-type-heavy", logo: null },
+    { name: "OAT & OLIVE", style: "brand-type-serif", logo: null },
+    { name: "NORTHLINE", style: "brand-type-spaced", logo: null },
+    { name: "SORA SKIN", style: "brand-type-clean", logo: null },
+    { name: "TERRA / TIDE", style: "brand-type-wide", logo: null },
+  ],
+  [
+    { name: "VAYU ACTIVE", style: "brand-type-heavy", logo: null },
+    { name: "Luma Home", style: "brand-type-serif", logo: null },
+    { name: "SOLACE", style: "brand-type-spaced", logo: null },
+    { name: "KINFIELD", style: "brand-type-condensed", logo: null },
+    { name: "SOMA LIVING", style: "brand-type-clean", logo: null },
+    { name: "ARDA", style: "brand-type-serif", logo: null },
+    { name: "MIRRA", style: "brand-type-heavy", logo: null },
+    { name: "AER & ALBA", style: "brand-type-wide", logo: null },
+  ],
+];
+
 const workItems = [
   {
     category: "Product Photography",
@@ -794,6 +818,25 @@ function Application() {
             <strong>From scroll<br />to <em>sale.</em></strong>
             <span>One growth partner.</span>
           </motion.div>
+        </div>
+      </section>
+
+      <section className="brand-marquee" aria-label="Brand wordmark showcase">
+        <span className="brand-marquee-label">BRAND STORIES IN MOTION</span>
+        <div className="brand-marquee-window" aria-hidden="true">
+          {brandMarqueeRows.map((brands, rowIndex) => {
+            const repeatedBrands = [...brands, ...brands];
+            const trackDirection = rowIndex === 0 ? "brand-marquee-left" : "brand-marquee-right";
+            return (
+              <div className={"brand-marquee-track " + trackDirection} key={rowIndex}>
+                {repeatedBrands.map((brand, index) => (
+                  <div className={"brand-wordmark " + brand.style} key={brand.name + "-" + index}>
+                    {brand.logo ? <img src={brand.logo} alt="" /> : <span>{brand.name}</span>}
+                  </div>
+                ))}
+              </div>
+            );
+          })}
         </div>
       </section>
 

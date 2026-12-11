@@ -436,3 +436,50 @@
   .service-menu-group:hover .service-submenu,.service-menu-group:focus-within .service-submenu{display:flex}
   .service-submenu a{padding:9px 10px;font-size:12px}
 }
+
+
+/* Two-way, logo-ready brand wordmark strip */
+.brand-marquee{
+  position:relative;overflow:hidden;padding:23px 0 27px;
+  border-top:1px solid rgba(255,255,255,.055);border-bottom:1px solid rgba(255,255,255,.075);
+  background:linear-gradient(90deg,#080909,#0b0c0c 50%,#080909)
+}
+.brand-marquee-label{
+  display:block;width:min(var(--container),90%);margin:0 auto 13px;
+  color:rgba(255,255,255,.38);font-size:9px;font-weight:800;letter-spacing:.2em
+}
+.brand-marquee-window{
+  display:flex;flex-direction:column;gap:15px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)
+}
+.brand-marquee-track{
+  display:flex;align-items:center;gap:clamp(42px,6.5vw,104px);width:max-content;
+  padding:0 30px;will-change:transform
+}
+.brand-marquee-left{animation:brand-marquee-left 42s linear infinite}
+.brand-marquee-right{animation:brand-marquee-right 37s linear infinite}
+.brand-marquee-window:hover .brand-marquee-track{animation-play-state:paused}
+.brand-wordmark{
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-width:max-content;color:rgba(245,245,242,.72);line-height:1;white-space:nowrap
+}
+.brand-wordmark img{display:block;width:auto;max-width:150px;height:auto;max-height:30px;object-fit:contain}
+.brand-type-wide{font-family:var(--display);font-size:clamp(15px,1.35vw,19px);font-weight:800;letter-spacing:.12em}
+.brand-type-serif{font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,1.75vw,25px);font-weight:500;font-style:italic;letter-spacing:-.035em}
+.brand-type-condensed{font-family:"Arial Narrow",Impact,sans-serif;font-size:clamp(17px,1.55vw,22px);font-stretch:condensed;font-weight:700;letter-spacing:.055em}
+.brand-type-heavy{font-family:var(--display);font-size:clamp(20px,1.85vw,27px);font-weight:800;letter-spacing:-.075em}
+.brand-type-spaced{font-family:var(--body);font-size:clamp(13px,1.1vw,16px);font-weight:700;letter-spacing:.23em}
+.brand-type-clean{font-family:var(--body);font-size:clamp(15px,1.3vw,19px);font-weight:700;letter-spacing:.075em}
+@keyframes brand-marquee-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes brand-marquee-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:760px){
+  .brand-marquee{padding:19px 0 22px}
+  .brand-marquee-label{width:calc(100% - 36px);margin-bottom:12px;font-size:8px}
+  .brand-marquee-window{gap:13px}
+  .brand-marquee-track{gap:42px;padding-inline:18px}
+  .brand-wordmark img{max-width:118px;max-height:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-marquee-track{animation:none!important;transform:none!important}
+}
