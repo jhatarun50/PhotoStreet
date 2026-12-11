@@ -751,7 +751,7 @@ function Application() {
                 <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>E-commerce Content</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Marketplace listings</a><a href="#work" onClick={() => scrollToSection("work")}>PDP image systems</a><a href="#work" onClick={() => scrollToSection("work")}>Catalog production</a></div></div>
                 <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Campaigns &amp; Social</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Brand campaigns</a><a href="#work" onClick={() => scrollToSection("work")}>Creator / UGC content</a><a href="#work" onClick={() => scrollToSection("work")}>Social content packages</a></div></div>
               </div>
-            </div>            </div>
+            </div>
           </div>
           <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Case studies</a>
           <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Our work</a>
