@@ -393,3 +393,46 @@
   .hero-story-front{height:67%}
   .hero-float-note{bottom:1%;padding:13px}
 }
+
+
+/* Vertical service navigation with right-side submenus */
+.service-menu-panel{
+  display:block;left:0;top:calc(100% - 1px);width:326px;max-height:calc(100svh - 110px);
+  overflow:visible;padding:9px;grid-template-columns:none;gap:0;
+  transform:translate(0,8px)
+}
+.nav-service-menu:hover .service-menu-panel,.nav-service-menu:focus-within .service-menu-panel{transform:translate(0,0)}
+.service-menu-intro{display:none}
+.service-menu-groups{display:flex;flex-direction:column;gap:2px}
+.service-menu-group>a{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;
+  min-height:48px;padding:12px 14px;border-radius:8px
+}
+.service-menu-group>a:hover,.service-menu-group:focus-visible>a{background:rgba(255,255,255,.075)}
+.service-menu-group strong{font-size:13px;font-weight:600}
+.service-menu-group .service-row-chevron{
+  color:var(--accent);font-size:23px;line-height:1;transition:transform .18s ease
+}
+.service-menu-group:hover .service-row-chevron,.service-menu-group:focus-within .service-row-chevron{transform:translateX(3px)}
+.service-submenu{
+  top:0;left:calc(100% - 1px);min-width:258px;padding:9px;border-radius:10px;
+  background:rgba(16,17,18,.98)
+}
+.service-submenu a{display:block;padding:12px 13px;font-size:13px}
+.service-menu-group:hover .service-submenu,.service-menu-group:focus-within .service-submenu{transform:translateX(0)}
+@media(max-width:760px){
+  .service-menu-panel{
+    left:50%;top:calc(100% - 1px);width:min(360px,calc(100vw - 32px));max-height:calc(100svh - 145px);
+    overflow:visible;padding:8px;transform:translate(-50%,8px)
+  }
+  .nav-service-menu:hover .service-menu-panel,.nav-service-menu:focus-within .service-menu-panel{transform:translate(-50%,0)}
+  .service-menu-groups{display:flex;grid-template-columns:none;gap:1px}
+  .service-menu-group>a{min-height:44px;padding:10px 12px}
+  .service-submenu{
+    position:static;display:none;min-width:0;margin:0 0 5px 12px;padding:3px;
+    border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;
+    box-shadow:none;visibility:visible;opacity:1;transform:none
+  }
+  .service-menu-group:hover .service-submenu,.service-menu-group:focus-within .service-submenu{display:flex}
+  .service-submenu a{padding:9px 10px;font-size:12px}
+}
