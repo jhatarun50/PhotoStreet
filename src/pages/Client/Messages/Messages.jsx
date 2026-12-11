@@ -19,6 +19,9 @@ function Messages() {
 
   const messagesEndRef = useRef(null);
 
+  // =====================================================
+  // LOAD CLIENT PROJECTS
+  // =====================================================
 
   useEffect(() => {
     const loadProjects = async () => {
@@ -30,19 +33,27 @@ function Messages() {
           "/client/projects"
         );
 
+        console.log(
+          "CLIENT PROJECTS RESPONSE:",
+          data
+        );
+
         const projectList = data.projects || [];
 
         setProjects(projectList);
 
-        // Automatically select first project
         if (projectList.length > 0) {
           setSelectedProject(projectList[0]);
         }
       } catch (err) {
-        console.error("Projects loading error:", err);
+        console.error(
+          "Projects loading error:",
+          err
+        );
 
         setError(
-          err.message || "Failed to load projects"
+          err.message ||
+            "Failed to load projects"
         );
       } finally {
         setLoadingProjects(false);
@@ -51,29 +62,40 @@ function Messages() {
 
     loadProjects();
   }, []);
+
+  // =====================================================
+  // LOAD UNREAD MESSAGES
+  // =====================================================
+
   useEffect(() => {
     const loadUnreadMessages = async () => {
       try {
         const data = await clientApiFetch(
-          "/messages/unread"
+          "/client/messages/unread"
         );
-  
-        const unreadMessages = data.messages || [];
-  
+
+        console.log(
+          "UNREAD MESSAGES RESPONSE:",
+          data
+        );
+
+        const unreadMessages =
+          data.messages || [];
+
         const counts = {};
-  
+
         unreadMessages.forEach((item) => {
           const projectId =
-            item.project?._id || item.project;
-  
+            item.project?._id ||
+            item.project;
+
           if (!projectId) return;
-  
+
           counts[projectId] =
             (counts[projectId] || 0) + 1;
         });
-  
+
         setUnreadCounts(counts);
-  
       } catch (err) {
         console.error(
           "Unread messages error:",
@@ -81,43 +103,51 @@ function Messages() {
         );
       }
     };
-  
+
     loadUnreadMessages();
   }, []);
+
   // =====================================================
-  // LOAD PROJECT MESSAGES
+  // LOAD SELECTED PROJECT MESSAGES
   // =====================================================
 
   useEffect(() => {
-    if (!selectedProject?._id) return;
-  
+    if (!selectedProject?.id) {
+      return;
+    }
+
     const loadMessages = async () => {
       try {
         setLoadingMessages(true);
         setError("");
-  
-        // ==========================================
-        // 1. LOAD PROJECT MESSAGES
-        // ==========================================
-  
+
+        // -----------------------------------------------
+        // GET PROJECT MESSAGES
+        // -----------------------------------------------
+
         const data = await clientApiFetch(
-          `/messages/project/${selectedProject._id}`
+          `/client/messages/project/${selectedProject.id}`
         );
-  
+
+        console.log(
+          "PROJECT MESSAGES RESPONSE:",
+          data
+        );
+
         setMessages(data.messages || []);
-  
-        // ==========================================
-        // 2. MARK PROJECT MESSAGES AS READ
-        // ==========================================
-  
+
+        // -----------------------------------------------
+        // MARK PROJECT MESSAGES AS READ
+        // -----------------------------------------------
+
         try {
           await clientApiFetch(
-            `/messages/project/${selectedProject._id}/read`,
+            `/client/messages/project/${selectedProject.id}/read`,
             {
               method: "PUT",
             }
           );
-  
+
           console.log(
             "Project messages marked as read"
           );
@@ -127,25 +157,36 @@ function Messages() {
             readError
           );
         }
-  
+
+        // Remove unread badge for selected project
+        setUnreadCounts((previousCounts) => {
+          const updatedCounts = {
+            ...previousCounts,
+          };
+
+          delete updatedCounts[
+            selectedProject.id
+          ];
+
+          return updatedCounts;
+        });
       } catch (err) {
         console.error(
           "Messages loading error:",
           err
         );
-  
+
         setError(
           err.message ||
             "Failed to load messages"
         );
-  
+
         setMessages([]);
-  
       } finally {
         setLoadingMessages(false);
       }
     };
-  
+
     loadMessages();
   }, [selectedProject]);
 
@@ -166,18 +207,28 @@ function Messages() {
   const handleSend = async (event) => {
     event.preventDefault();
 
-    const trimmedMessage = message.trim();
+    const trimmedMessage =
+      message.trim();
 
-    if (!trimmedMessage) return;
+    if (!trimmedMessage) {
+      return;
+    }
 
-    if (!selectedProject?._id) return;
+    if (!selectedProject?.id) {
+      return;
+    }
 
     try {
       setSending(true);
       setError("");
 
+      console.log(
+        "SENDING MESSAGE TO PROJECT:",
+        selectedProject.id
+      );
+
       const data = await clientApiFetch(
-        `/messages/project/${selectedProject._id}`,
+        `/client/messages/project/${selectedProject.id}`,
         {
           method: "POST",
           body: JSON.stringify({
@@ -186,7 +237,11 @@ function Messages() {
         }
       );
 
-      // Add newly created message to chat
+      console.log(
+        "SEND MESSAGE RESPONSE:",
+        data
+      );
+
       if (data.data) {
         setMessages((previousMessages) => [
           ...previousMessages,
@@ -196,10 +251,14 @@ function Messages() {
 
       setMessage("");
     } catch (err) {
-      console.error("Send message error:", err);
+      console.error(
+        "Send message error:",
+        err
+      );
 
       setError(
-        err.message || "Failed to send message"
+        err.message ||
+          "Failed to send message"
       );
     } finally {
       setSending(false);
@@ -210,18 +269,19 @@ function Messages() {
   // SELECT PROJECT
   // =====================================================
 
-  const handleProjectSelect = (project) => {
+  const handleProjectSelect = (
+    project
+  ) => {
     setSelectedProject(project);
     setMessages([]);
-  
-    // Remove unread badge immediately
+
     setUnreadCounts((previousCounts) => {
       const updatedCounts = {
         ...previousCounts,
       };
-  
-      delete updatedCounts[project._id];
-  
+
+      delete updatedCounts[project.id];
+
       return updatedCounts;
     });
   };
@@ -230,10 +290,16 @@ function Messages() {
   // FORMAT MESSAGE TIME
   // =====================================================
 
-  const formatMessageTime = (date) => {
-    if (!date) return "";
+  const formatMessageTime = (
+    date
+  ) => {
+    if (!date) {
+      return "";
+    }
 
-    return new Date(date).toLocaleTimeString([], {
+    return new Date(
+      date
+    ).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
     });
@@ -243,7 +309,12 @@ function Messages() {
   // PROJECT COUNT
   // =====================================================
 
-  const projectCount = projects.length;
+  const projectCount =
+    projects.length;
+
+  // =====================================================
+  // UI
+  // =====================================================
 
   return (
     <>
@@ -261,7 +332,8 @@ function Messages() {
               <h1>Messages</h1>
 
               <p className="messages-subtitle">
-                Stay connected with the PhotoStreets creative team.
+                Stay connected with the
+                PhotoStreets creative team.
               </p>
             </div>
           </div>
@@ -294,7 +366,7 @@ function Messages() {
                 </span>
               </div>
 
-              {/* LOADING PROJECTS */}
+              {/* LOADING */}
 
               {loadingProjects && (
                 <div className="conversation-loading">
@@ -302,7 +374,7 @@ function Messages() {
                 </div>
               )}
 
-              {/* NO PROJECTS */}
+              {/* EMPTY */}
 
               {!loadingProjects &&
                 projects.length === 0 && (
@@ -311,19 +383,22 @@ function Messages() {
                   </div>
                 )}
 
-              {/* PROJECTS */}
+              {/* PROJECT LIST */}
 
               {!loadingProjects &&
                 projects.map((project) => (
                   <div
-                    key={project._id}
+                    key={project.id}
                     className={`conversation ${
-                      selectedProject?._id === project._id
+                      selectedProject?.id ===
+                      project.id
                         ? "active"
                         : ""
                     }`}
                     onClick={() =>
-                      handleProjectSelect(project)
+                      handleProjectSelect(
+                        project
+                      )
                     }
                   >
                     <div className="conversation-avatar">
@@ -335,7 +410,7 @@ function Messages() {
                       <h3>
                         {project.name ||
                           project.title ||
-                          `Project ${project._id}`}
+                          `Project ${project.id}`}
                       </h3>
 
                       <p>
@@ -343,18 +418,25 @@ function Messages() {
                       </p>
 
                       <div className="conversation-meta">
-  <span>
-    {project.projectNumber ||
-      "Project"}
-  </span>
 
-  {unreadCounts[project._id] > 0 && (
-    <strong className="unread-badge">
-      {unreadCounts[project._id]}
-    </strong>
-  )}
-</div>
+                        <span>
+                          {project.projectNumber ||
+                            "Project"}
+                        </span>
 
+                        {unreadCounts[
+                          project.id
+                        ] > 0 && (
+                          <strong className="unread-badge">
+                            {
+                              unreadCounts[
+                                project.id
+                              ]
+                            }
+                          </strong>
+                        )}
+
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -397,6 +479,7 @@ function Messages() {
 
                 {loadingMessages && (
                   <div className="empty-chat">
+
                     <div className="empty-chat-icon">
                       💬
                     </div>
@@ -404,6 +487,7 @@ function Messages() {
                     <h3>
                       Loading messages...
                     </h3>
+
                   </div>
                 )}
 
@@ -423,8 +507,9 @@ function Messages() {
                       </h3>
 
                       <p>
-                        Start a conversation with
-                        the PhotoStreets creative team.
+                        Start a conversation
+                        with the PhotoStreets
+                        creative team.
                       </p>
 
                     </div>
@@ -436,7 +521,8 @@ function Messages() {
                   messages.map((item) => {
 
                     const isClient =
-                      item.senderType === "client";
+                      item.senderType ===
+                      "client";
 
                     return (
                       <div
@@ -468,7 +554,9 @@ function Messages() {
                     );
                   })}
 
-                <div ref={messagesEndRef} />
+                <div
+                  ref={messagesEndRef}
+                />
 
               </div>
 
@@ -494,7 +582,9 @@ function Messages() {
                   type="text"
                   value={message}
                   onChange={(event) =>
-                    setMessage(event.target.value)
+                    setMessage(
+                      event.target.value
+                    )
                   }
                   placeholder={
                     selectedProject
@@ -502,7 +592,8 @@ function Messages() {
                       : "Select a project first..."
                   }
                   disabled={
-                    !selectedProject || sending
+                    !selectedProject ||
+                    sending
                   }
                 />
 
@@ -515,15 +606,15 @@ function Messages() {
                     sending
                   }
                 >
-                  {sending ? "Sending..." : "Send"}
+                  {sending
+                    ? "Sending..."
+                    : "Send"}
                 </button>
 
               </form>
 
             </section>
-
           </div>
-
         </div>
       </main>
     </>

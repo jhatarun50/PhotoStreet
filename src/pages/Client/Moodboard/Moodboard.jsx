@@ -1,47 +1,72 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../../components/Navbar/Navbar";
+import { clientApiFetch } from "../../../services/clientApi";
 import "./Moodboard.css";
+
+const API_BASE_URL = "http://localhost:5000/api";
+
+const formatDate = (date) => {
+  if (!date) return "Not available";
+
+  const parsed = new Date(date);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return date;
+  }
+
+  return parsed.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const getErrorMessage = (error) => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "Something went wrong. Please try again.";
+};
 
 function Moodboard() {
   const navigate = useNavigate();
+
   const fileInputRef = useRef(null);
-  const productFileInputRef = useRef(null);
 
-  const projects = [
-    {
-      id: 1,
-      name: "Summer Collection 2026",
-      shootDate: "18 Sep 2026",
-      location: "Jaipur",
-      delivery: "25 Sep 2026",
-    },
-    {
-      id: 2,
-      name: "Autumn Editorial",
-      shootDate: "24 Sep 2026",
-      location: "Delhi",
-      delivery: "30 Sep 2026",
-    },
-    {
-      id: 3,
-      name: "Urban Stories",
-      shootDate: "Completed",
-      location: "Mumbai",
-      delivery: "Delivery in 5 days",
-    },
-  ];
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState("");
 
-  const [selectedProjectId, setSelectedProjectId] = useState(1);
-  const [prompt, setPrompt] = useState("");
-  const [suggestionsGenerated, setSuggestionsGenerated] =
-    useState(false);
+  const [moodboardId, setMoodboardId] = useState(null);
 
-  const [selectedSuggestions, setSelectedSuggestions] =
-    useState([]);
+  const [vision, setVision] = useState("");
+  const [notes, setNotes] = useState("");
 
   const [references, setReferences] = useState([]);
   const [products, setProducts] = useState([]);
+
+  const [status, setStatus] = useState("draft");
+  const [progress, setProgress] = useState(0);
+  const [submittedAt, setSubmittedAt] = useState(null);
+
+  const [creativeDirection, setCreativeDirection] = useState(null);
+  const [aiMetadata, setAiMetadata] = useState(null);
+  const [generatedImages, setGeneratedImages] = useState([]);
+  const [generatingDirection, setGeneratingDirection] = useState(false);
+  const [generatingImage, setGeneratingImage] = useState(false);
+
+  const [loadingProjects, setLoadingProjects] = useState(true);
+  const [loadingMoodboard, setLoadingMoodboard] = useState(false);
+
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [uploadingReference, setUploadingReference] =
+    useState(false);
+
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const [showProductForm, setShowProductForm] =
     useState(false);
@@ -50,347 +75,945 @@ function Moodboard() {
     useState(null);
 
   const [productForm, setProductForm] = useState({
-    name: "",
-    category: "",
+    productId: "",
     quantity: 1,
-    description: "",
     requirements: "",
-    image: null,
   });
-
-  const [notes, setNotes] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  const [directionAccepted, setDirectionAccepted] =
-    useState(false);
-
-  const [showModifyBox, setShowModifyBox] =
-    useState(false);
-
-  const [modificationPrompt, setModificationPrompt] =
-    useState("");
 
   const selectedProject = projects.find(
     (project) =>
-      project.id === Number(selectedProjectId)
+      String(project.id || project._id) ===
+      String(selectedProjectId)
   );
 
-  const suggestions = {
-    "Product Style": [
-      "Luxury",
-      "Minimal",
-      "Editorial",
-      "Premium",
-    ],
+  /*
+   * Backend locks normal client editing for:
+   * submitted
+   * in_review
+   * approved
+   *
+   * changes_requested remains editable.
+   */
+  const isLocked = [
+    "submitted",
+    "in_review",
+    "approved",
+  ].includes(status);
 
-    Lighting: [
-      "Dramatic",
-      "Golden",
-      "Soft Studio",
-      "Natural",
-    ],
+  /*
+   * ---------------------------------------------------------
+   * AUTHENTICATED FILE REQUEST
+   * ---------------------------------------------------------
+   *
+   * clientApiFetch expects JSON.
+   * Reference upload/download needs special handling because
+   * upload is multipart/form-data and download is binary.
+   */
+  const authenticatedFetch = async (
+    endpoint,
+    options = {}
+  ) => {
+    const token = localStorage.getItem("clientToken");
 
-    Composition: [
-      "Centered",
-      "Close-up",
-      "Editorial",
-      "Wide Frame",
-    ],
+    const response = await fetch(
+      `${API_BASE_URL}${endpoint}`,
+      {
+        ...options,
+        headers: {
+          ...(token
+            ? {
+                Authorization: `Bearer ${token}`,
+              }
+            : {}),
+          ...(options.headers || {}),
+        },
+      }
+    );
 
-    Background: [
-      "Dark",
-      "Clean Neutral",
-      "Luxury Interior",
-      "Studio",
-    ],
-
-    "Image Concept": [
-      "Hero Product Shot",
-      "Lifestyle Product Shot",
-      "Detail Shot",
-      "Editorial Campaign",
-    ],
-
-    "Video Concept": [
-      "Cinematic Product Video",
-      "Slow Motion Reveal",
-      "Lifestyle Campaign",
-      "360° Product Video",
-    ],
+    return response;
   };
 
-  const referencesAdded =
-    references.length > 0;
+  /*
+   * ---------------------------------------------------------
+   * LOAD PROJECTS
+   * ---------------------------------------------------------
+   */
+  const loadProjects = async () => {
+    try {
+      setLoadingProjects(true);
+      setError("");
 
-  const productsAdded =
-    products.length > 0;
+      const response = await clientApiFetch(
+        "/client/projects"
+      );
 
-  const completedSections = [
-    referencesAdded ||
-      selectedSuggestions.length > 0,
+      const projectList =
+        response?.projects ||
+        response?.data?.projects ||
+        response?.data ||
+        [];
 
-    productsAdded,
+      const normalizedProjects = Array.isArray(projectList)
+        ? projectList
+        : [];
 
-    notes.trim().length > 0,
-  ];
+      setProjects(normalizedProjects);
 
-  const completedCount =
-    completedSections.filter(Boolean).length;
+      if (normalizedProjects.length === 0) {
+        setSelectedProjectId("");
+        return;
+      }
 
-  const progress = Math.round(
-    (completedCount / 3) * 100
-  );
+      /*
+       * If URL/state already has no project,
+       * use first real backend project.
+       */
+      setSelectedProjectId(
+        String(
+          normalizedProjects[0].id ||
+            normalizedProjects[0]._id
+        )
+      );
+    } catch (error) {
+      console.error(
+        "Failed to load client projects:",
+        error
+      );
 
-  const generateDirection = (inputPrompt) => {
-    const text = inputPrompt.toLowerCase();
+      setError(getErrorMessage(error));
+    } finally {
+      setLoadingProjects(false);
+    }
+  };
 
-    let direction = {
-      "Product Style": [
-        "Premium",
-        "Minimal",
-      ],
+  /*
+   * ---------------------------------------------------------
+   * LOAD MOODBOARD FOR PROJECT
+   * ---------------------------------------------------------
+   */
+  const loadMoodboard = async (projectId) => {
+    if (!projectId) return;
 
-      Lighting: [
-        "Soft Studio",
-      ],
+    try {
+      setLoadingMoodboard(true);
+      setError("");
+      setSuccessMessage("");
 
-      Composition: [
-        "Editorial",
-      ],
+      const response = await clientApiFetch(
+        `/client/moodboards/project/${projectId}`
+      );
 
-      Background: [
-        "Clean Neutral",
-      ],
+      /*
+       * Backend currently returns:
+       *
+       * {
+       *   success: true,
+       *   data: moodboard | null
+       * }
+       */
+      let moodboard = response?.data || null;
 
-      "Image Concept": [
-        "Hero Product Shot",
-        "Lifestyle Product Shot",
-      ],
+      /*
+       * If no moodboard exists, create the draft.
+       */
+      if (!moodboard) {
+        const createResponse =
+          await clientApiFetch(
+            "/client/moodboards",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                projectId,
+              }),
+            }
+          );
 
-      "Video Concept": [
-        "Cinematic Product Video",
-      ],
+        moodboard = createResponse?.data || null;
+      }
+
+      if (!moodboard) {
+        throw new Error(
+          "Moodboard could not be loaded."
+        );
+      }
+
+      setMoodboardId(
+        moodboard._id || moodboard.id
+      );
+
+      setVision(moodboard.vision || "");
+
+      setNotes(moodboard.notes || "");
+
+      setReferences(
+        Array.isArray(moodboard.references)
+          ? moodboard.references
+          : []
+      );
+
+      setProducts(
+        Array.isArray(moodboard.products)
+          ? moodboard.products
+          : []
+      );
+
+      setStatus(
+        moodboard.status || "draft"
+      );
+
+      setProgress(
+        Number(moodboard.progress || 0)
+      );
+
+      setSubmittedAt(
+        moodboard.submittedAt || null
+      );
+
+      setCreativeDirection(
+        moodboard.creativeDirection || null
+      );
+
+      setAiMetadata(moodboard.aiMetadata || null);
+
+      setGeneratedImages(
+        Array.isArray(moodboard.generatedImages)
+          ? moodboard.generatedImages
+          : []
+      );
+    } catch (error) {
+      console.error(
+        "Failed to load moodboard:",
+        error
+      );
+
+      setError(getErrorMessage(error));
+
+      setMoodboardId(null);
+      setVision("");
+      setNotes("");
+      setReferences([]);
+      setProducts([]);
+      setStatus("draft");
+      setProgress(0);
+      setSubmittedAt(null);
+      setCreativeDirection(null);
+      setAiMetadata(null);
+      setGeneratedImages([]);
+    } finally {
+      setLoadingMoodboard(false);
+    }
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * INITIAL LOAD
+   * ---------------------------------------------------------
+   */
+  useEffect(() => {
+    loadProjects();
+  }, []);
+
+  /*
+   * ---------------------------------------------------------
+   * LOAD MOODBOARD WHEN PROJECT CHANGES
+   * ---------------------------------------------------------
+   */
+  useEffect(() => {
+    if (!selectedProjectId) return;
+
+    loadMoodboard(selectedProjectId);
+  }, [selectedProjectId]);
+
+  /*
+   * ---------------------------------------------------------
+   * CLEAR MESSAGES
+   * ---------------------------------------------------------
+   */
+  const clearMessages = () => {
+    setError("");
+    setSuccessMessage("");
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * GENERATE AI CREATIVE DIRECTION
+   * ---------------------------------------------------------
+   */
+  const handleGenerateCreativeDirection = async () => {
+    if (!moodboardId || generatingDirection) return;
+
+    clearMessages();
+
+    try {
+      setGeneratingDirection(true);
+
+      const response = await clientApiFetch(
+        `/client/moodboards/${moodboardId}/ai/creative-direction`,
+        { method: "POST" }
+      );
+
+      const data = response?.data || {};
+
+      if (!data.creativeDirection) {
+        throw new Error("Creative Direction was not returned by the server.");
+      }
+
+      setCreativeDirection(data.creativeDirection);
+      setAiMetadata(data.aiMetadata || null);
+      setSuccessMessage("AI Creative Direction generated and saved successfully.");
+    } catch (error) {
+      console.error("Creative Direction generation failed:", error);
+      setError(getErrorMessage(error));
+    } finally {
+      setGeneratingDirection(false);
+    }
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * GENERATE AI IMAGE
+   * ---------------------------------------------------------
+   */
+  const handleGenerateImage = async () => {
+    if (!moodboardId || generatingImage) return;
+
+    clearMessages();
+
+    try {
+      setGeneratingImage(true);
+
+      const response = await clientApiFetch(
+        `/client/moodboards/${moodboardId}/ai/generate-image`,
+        { method: "POST" }
+      );
+
+      const data = response?.data || {};
+      const generatedImage = data.generatedImage;
+
+      if (!generatedImage) {
+        throw new Error("Image generation returned no metadata.");
+      }
+
+      setGeneratedImages((current) => [
+        ...current,
+        generatedImage,
+      ]);
+
+      // Re-fetch persisted metadata to keep the UI aligned with MongoDB.
+      await refreshMoodboard();
+
+      if (data.storage?.uploaded) {
+        setSuccessMessage("AI image generated and uploaded successfully.");
+      } else {
+        setSuccessMessage(
+          "Image generation completed, but no R2 storage is configured. The image may not be viewable after this request."
+        );
+      }
+    } catch (error) {
+      console.error("AI image generation failed:", error);
+      setError(getErrorMessage(error));
+    } finally {
+      setGeneratingImage(false);
+    }
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * REFERENCE PREVIEW
+   * ---------------------------------------------------------
+   *
+   * MongoDB only stores metadata/storage key.
+   * The actual image comes from:
+   *
+   * GET /api/client/moodboards/:id/references/:referenceId
+   */
+  const getReferencePreviewUrl = async (
+    referenceId
+  ) => {
+    try {
+      const response =
+        await authenticatedFetch(
+          `/client/moodboards/${moodboardId}/references/${referenceId}`
+        );
+
+      if (!response.ok) {
+        throw new Error(
+          "Reference image could not be loaded."
+        );
+      }
+
+      const blob = await response.blob();
+
+      return URL.createObjectURL(blob);
+    } catch (error) {
+      console.error(
+        "Reference preview error:",
+        error
+      );
+
+      return null;
+    }
+  };
+
+  /*
+   * Load previews whenever backend references change.
+   */
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPreviews = async () => {
+      if (!moodboardId || references.length === 0) {
+        return;
+      }
+
+      const updatedReferences =
+        await Promise.all(
+          references.map(async (reference) => {
+            /*
+             * Already loaded preview.
+             */
+            if (reference.previewUrl) {
+              return reference;
+            }
+
+            const referenceId =
+              reference._id || reference.id;
+
+            if (!referenceId) {
+              return reference;
+            }
+
+            const previewUrl =
+              await getReferencePreviewUrl(
+                referenceId
+              );
+
+            return {
+              ...reference,
+              previewUrl,
+            };
+          })
+        );
+
+      if (!cancelled) {
+        setReferences(updatedReferences);
+      }
     };
 
-    if (
-      text.includes("luxury") ||
-      text.includes("premium") ||
-      text.includes("high-end")
-    ) {
-      direction["Product Style"] = [
-        "Luxury",
-        "Premium",
-      ];
-    }
+    loadPreviews();
 
-    if (
-      text.includes("minimal") ||
-      text.includes("clean")
-    ) {
-      direction["Product Style"] = [
-        "Luxury",
-        "Minimal",
-      ];
+    return () => {
+      cancelled = true;
+    };
+  }, [moodboardId, references.length]);
 
-      direction.Background = [
-        "Clean Neutral",
-      ];
-    }
+  /*
+   * ---------------------------------------------------------
+   * PROJECT CHANGE
+   * ---------------------------------------------------------
+   */
+  const handleProjectChange = (event) => {
+    clearMessages();
 
-    if (
-      text.includes("dramatic") ||
-      text.includes("dark") ||
-      text.includes("bold")
-    ) {
-      direction.Lighting = [
-        "Dramatic",
-      ];
-
-      direction.Background = [
-        "Dark",
-      ];
-    }
-
-    if (
-      text.includes("golden") ||
-      text.includes("warm")
-    ) {
-      direction.Lighting = [
-        "Golden",
-      ];
-    }
-
-    if (
-      text.includes("natural") ||
-      text.includes("outdoor")
-    ) {
-      direction.Lighting = [
-        "Natural",
-      ];
-    }
-
-    if (
-      text.includes("close") ||
-      text.includes("detail")
-    ) {
-      direction.Composition = [
-        "Close-up",
-      ];
-
-      direction["Image Concept"] = [
-        "Detail Shot",
-        "Hero Product Shot",
-      ];
-    }
-
-    if (
-      text.includes("lifestyle") ||
-      text.includes("people")
-    ) {
-      direction["Image Concept"] = [
-        "Lifestyle Product Shot",
-        "Hero Product Shot",
-      ];
-
-      direction["Video Concept"] = [
-        "Lifestyle Campaign",
-      ];
-    }
-
-    if (
-      text.includes("slow motion") ||
-      text.includes("reveal")
-    ) {
-      direction["Video Concept"] = [
-        "Slow Motion Reveal",
-      ];
-    }
-
-    if (
-      text.includes("campaign") ||
-      text.includes("editorial")
-    ) {
-      direction.Composition = [
-        "Editorial",
-      ];
-
-      direction["Image Concept"] = [
-        "Hero Product Shot",
-        "Lifestyle Product Shot",
-        "Editorial Campaign",
-      ];
-    }
-
-    const selected =
-      Object.entries(direction).flatMap(
-        ([category, options]) =>
-          options.map(
-            (option) =>
-              `${category}:${option}`
-          )
-      );
-
-    setSelectedSuggestions(selected);
-    setSuggestionsGenerated(true);
-    setDirectionAccepted(false);
+    setSelectedProjectId(
+      event.target.value
+    );
   };
 
-  const handleGenerateSuggestions = () => {
-    if (!prompt.trim()) {
-      alert(
-        "Please describe what you want first."
-      );
+  /*
+   * ---------------------------------------------------------
+   * VISION CHANGE
+   * ---------------------------------------------------------
+   */
+  const handleVisionChange = (event) => {
+    if (isLocked) return;
 
+    clearMessages();
+
+    setVision(event.target.value);
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * NOTES CHANGE
+   * ---------------------------------------------------------
+   */
+  const handleNotesChange = (event) => {
+    if (isLocked) return;
+
+    clearMessages();
+
+    setNotes(event.target.value);
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * UPLOAD REFERENCE
+   * ---------------------------------------------------------
+   */
+  const handleReferenceUpload = async (
+    event
+  ) => {
+    if (isLocked || !moodboardId) {
+      event.target.value = "";
       return;
     }
 
-    generateDirection(prompt);
-  };
+    const file = event.target.files?.[0];
 
-  const handleLooksGood = () => {
-    setDirectionAccepted(true);
-    setShowModifyBox(false);
-  };
-
-  const handleModifyDirection = () => {
-    setShowModifyBox(true);
-    setDirectionAccepted(false);
-  };
-
-  const handleGenerateAgain = () => {
-    if (!modificationPrompt.trim()) {
-      alert(
-        "Please describe what you want to change."
-      );
-
+    if (!file) {
       return;
     }
 
-    const updatedPrompt =
-      `${prompt}. Modification: ${modificationPrompt}`;
+    clearMessages();
 
-    setPrompt(updatedPrompt);
+    /*
+     * Frontend validation.
+     * Backend also validates independently.
+     */
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
 
-    setModificationPrompt("");
-    setShowModifyBox(false);
-
-    generateDirection(updatedPrompt);
-  };
-
-  const handleReferenceUpload = (event) => {
-    const files = Array.from(
-      event.target.files
-    );
-
-    const imageFiles = files.filter(
-      (file) =>
-        file.type.startsWith("image/")
-    );
-
-    const newReferences =
-      imageFiles.map(
-        (file, index) => ({
-          id:
-            Date.now() + index,
-
-          name:
-            file.name,
-
-          image:
-            URL.createObjectURL(file),
-        })
+    if (!allowedTypes.includes(file.type)) {
+      setError(
+        "Only JPG, PNG and WebP images are allowed."
       );
 
-    setReferences(
-      (current) => [
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      setError(
+        "Reference image must be smaller than 20 MB."
+      );
+
+      event.target.value = "";
+      return;
+    }
+
+    try {
+      setUploadingReference(true);
+
+      const formData = new FormData();
+
+      formData.append("file", file);
+
+      const response =
+        await authenticatedFetch(
+          `/client/moodboards/${moodboardId}/references`,
+          {
+            method: "POST",
+            body: formData,
+          }
+        );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data?.message ||
+            "Reference upload failed."
+        );
+      }
+
+      const uploadedReference =
+        data?.data;
+
+      if (!uploadedReference) {
+        throw new Error(
+          "Reference upload returned no data."
+        );
+      }
+
+      /*
+       * Fetch the actual image through the
+       * authenticated reference endpoint.
+       */
+      const previewUrl =
+        await getReferencePreviewUrl(
+          uploadedReference._id ||
+            uploadedReference.id
+        );
+
+      setReferences((current) => [
         ...current,
-        ...newReferences,
-      ]
-    );
+        {
+          ...uploadedReference,
+          previewUrl,
+        },
+      ]);
 
-    event.target.value = "";
+      /*
+       * Backend is source of truth for progress.
+       */
+      await refreshMoodboard();
+
+      setSuccessMessage(
+        "Reference uploaded successfully."
+      );
+    } catch (error) {
+      console.error(
+        "Reference upload failed:",
+        error
+      );
+
+      setError(
+        getErrorMessage(error)
+      );
+    } finally {
+      setUploadingReference(false);
+
+      event.target.value = "";
+    }
   };
 
-  const handleRemoveReference = (id) => {
-    setReferences(
-      (current) =>
+  /*
+   * ---------------------------------------------------------
+   * DELETE REFERENCE
+   * ---------------------------------------------------------
+   */
+  const handleRemoveReference = async (
+    referenceId
+  ) => {
+    if (isLocked || !moodboardId) {
+      return;
+    }
+
+    clearMessages();
+
+    try {
+      const response =
+        await clientApiFetch(
+          `/client/moodboards/${moodboardId}/references/${referenceId}`,
+          {
+            method: "DELETE",
+          }
+        );
+
+      /*
+       * Release browser object URL.
+       */
+      const existingReference =
+        references.find(
+          (reference) =>
+            String(
+              reference._id ||
+                reference.id
+            ) === String(referenceId)
+        );
+
+      if (
+        existingReference?.previewUrl
+      ) {
+        URL.revokeObjectURL(
+          existingReference.previewUrl
+        );
+      }
+
+      setReferences((current) =>
         current.filter(
           (reference) =>
-            reference.id !== id
+            String(
+              reference._id ||
+                reference.id
+            ) !== String(referenceId)
         )
+      );
+
+      if (response?.data?.progress !== undefined) {
+        setProgress(
+          Number(response.data.progress)
+        );
+      }
+
+      setSuccessMessage(
+        "Reference removed successfully."
+      );
+    } catch (error) {
+      console.error(
+        "Reference deletion failed:",
+        error
+      );
+
+      setError(
+        getErrorMessage(error)
+      );
+    }
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * REFRESH MOODBOARD FROM BACKEND
+   * ---------------------------------------------------------
+   */
+  const refreshMoodboard = async () => {
+    if (!selectedProjectId) return;
+
+    const response =
+      await clientApiFetch(
+        `/client/moodboards/project/${selectedProjectId}`
+      );
+
+    const moodboard =
+      response?.data;
+
+    if (!moodboard) return;
+
+    setMoodboardId(
+      moodboard._id ||
+        moodboard.id
+    );
+
+    setVision(
+      moodboard.vision || ""
+    );
+
+    setNotes(
+      moodboard.notes || ""
+    );
+
+    setReferences(
+      Array.isArray(
+        moodboard.references
+      )
+        ? moodboard.references
+        : []
+    );
+
+    setProducts(
+      Array.isArray(
+        moodboard.products
+      )
+        ? moodboard.products
+        : []
+    );
+
+    setStatus(
+      moodboard.status ||
+        "draft"
+    );
+
+    setProgress(
+      Number(
+        moodboard.progress || 0
+      )
+    );
+
+    setSubmittedAt(
+      moodboard.submittedAt ||
+        null
+    );
+
+    setCreativeDirection(
+      moodboard.creativeDirection ||
+        null
+    );
+
+    setAiMetadata(moodboard.aiMetadata || null);
+
+    setGeneratedImages(
+      Array.isArray(moodboard.generatedImages)
+        ? moodboard.generatedImages
+        : []
     );
   };
 
+  /*
+   * ---------------------------------------------------------
+   * SAVE DRAFT
+   * ---------------------------------------------------------
+   *
+   * References/products are already persisted immediately
+   * through their own endpoints.
+   *
+   * Save Draft therefore persists:
+   * vision
+   * notes
+   *
+   * Backend calculates progress.
+   */
+  const handleSaveDraft = async () => {
+    if (
+      isLocked ||
+      !moodboardId
+    ) {
+      return;
+    }
+
+    clearMessages();
+
+    try {
+      setSavingDraft(true);
+
+      const response =
+        await clientApiFetch(
+          `/client/moodboards/${moodboardId}/save-draft`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              vision,
+              notes,
+            }),
+          }
+        );
+
+      const moodboard =
+        response?.data;
+
+      if (moodboard) {
+        setStatus(
+          moodboard.status ||
+            "draft"
+        );
+
+        setProgress(
+          Number(
+            moodboard.progress || 0
+          )
+        );
+
+        setSubmittedAt(
+          moodboard.submittedAt ||
+            null
+        );
+      }
+
+      setSuccessMessage(
+        "Moodboard draft saved successfully."
+      );
+    } catch (error) {
+      console.error(
+        "Save draft failed:",
+        error
+      );
+
+      setError(
+        getErrorMessage(error)
+      );
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * SUBMIT CREATIVE DIRECTION
+   * ---------------------------------------------------------
+   *
+   * Backend is the final authority.
+   * Frontend only performs basic UX validation.
+   */
+  const handleSubmit = async () => {
+    if (
+      isLocked ||
+      !moodboardId
+    ) {
+      return;
+    }
+
+    clearMessages();
+
+    if (!vision.trim()) {
+      setError(
+        "Please add your creative vision before submitting."
+      );
+
+      return;
+    }
+
+    if (references.length === 0) {
+      setError(
+        "Please add at least one reference before submitting."
+      );
+
+      return;
+    }
+
+    if (products.length === 0) {
+      setError(
+        "Please add at least one product before submitting."
+      );
+
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+
+      const response =
+        await clientApiFetch(
+          `/client/moodboards/${moodboardId}/submit`,
+          {
+            method: "POST",
+          }
+        );
+
+      const moodboard =
+        response?.data;
+
+      if (moodboard) {
+        setStatus(
+          moodboard.status ||
+            "submitted"
+        );
+
+        setProgress(
+          Number(
+            moodboard.progress || 0
+          )
+        );
+
+        setSubmittedAt(
+          moodboard.submittedAt ||
+            null
+        );
+      } else {
+        setStatus("submitted");
+      }
+
+      setSuccessMessage(
+        "Creative direction submitted successfully."
+      );
+    } catch (error) {
+      console.error(
+        "Moodboard submission failed:",
+        error
+      );
+
+      setError(
+        getErrorMessage(error)
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  /*
+   * ---------------------------------------------------------
+   * PRODUCT FORM
+   * ---------------------------------------------------------
+   *
+   * IMPORTANT:
+   * Backend Moodboard Product requires an existing
+   * Product document ID.
+   *
+   * We do NOT create fake products from the Moodboard.
+   */
   const openProductForm = () => {
+    if (isLocked) return;
+
+    clearMessages();
+
     setEditingProductId(null);
 
     setProductForm({
-      name: "",
-      category: "",
+      productId: "",
       quantity: 1,
-      description: "",
       requirements: "",
-      image: null,
     });
 
     setShowProductForm(true);
@@ -398,7 +1021,14 @@ function Moodboard() {
 
   const closeProductForm = () => {
     setShowProductForm(false);
+
     setEditingProductId(null);
+
+    setProductForm({
+      productId: "",
+      quantity: 1,
+      requirements: "",
+    });
   };
 
   const handleProductInputChange = (
@@ -409,72 +1039,35 @@ function Moodboard() {
       value,
     } = event.target;
 
-    setProductForm(
-      (current) => ({
-        ...current,
-
-        [name]:
-          name === "quantity"
-            ? Number(value)
-            : value,
-      })
-    );
+    setProductForm((current) => ({
+      ...current,
+      [name]:
+        name === "quantity"
+          ? Number(value)
+          : value,
+    }));
   };
 
-  const handleProductImageChange = (
-    event
-  ) => {
-    const file =
-      event.target.files[0];
-
-    if (!file) {
+  /*
+   * ---------------------------------------------------------
+   * ADD PRODUCT
+   * ---------------------------------------------------------
+   */
+  const handleSaveProduct = async () => {
+    if (
+      isLocked ||
+      !moodboardId
+    ) {
       return;
     }
 
-    if (
-      !file.type.startsWith("image/")
-    ) {
-      alert(
-        "Please select an image."
-      );
-
-      return;
-    }
-
-    
-    setProductForm(
-      (current) => ({
-        ...current,
-
-        image: {
-          name: file.name,
-          url:
-            URL.createObjectURL(
-              file
-            ),
-        },
-      })
-    );
-
-    event.target.value = "";
-  };
-
-  const handleSaveProduct = () => {
-    if (
-      !productForm.name.trim()
-    ) {
-      alert(
-        "Please enter the product name."
-      );
-
-      return;
-    }
+    clearMessages();
 
     if (
-      !productForm.category.trim()
+      !productForm.productId.trim()
     ) {
-      alert(
-        "Please enter the product category."
+      setError(
+        "Please enter the existing Product ID."
       );
 
       return;
@@ -484,191 +1077,397 @@ function Moodboard() {
       !productForm.quantity ||
       productForm.quantity < 1
     ) {
-      alert(
+      setError(
         "Quantity must be at least 1."
       );
 
       return;
     }
 
-    if (editingProductId) {
-      setProducts(
-        (current) =>
-          current.map(
-            (product) =>
-              product.id ===
-              editingProductId
-                ? {
-                    ...product,
-                    ...productForm,
-                  }
-                : product
-          )
-      );
-    } else {
-      setProducts(
-        (current) => [
-          ...current,
+    try {
+      if (editingProductId) {
+        /*
+         * Update existing Moodboard product.
+         */
+        const response =
+          await clientApiFetch(
+            `/client/moodboards/${moodboardId}/products/${editingProductId}`,
+            {
+              method: "PATCH",
+              body: JSON.stringify({
+                quantity:
+                  productForm.quantity,
+                requirements:
+                  productForm.requirements,
+              }),
+            }
+          );
 
-          {
-            id: Date.now(),
-            ...productForm,
-          },
-        ]
+        const updatedMoodboard =
+          response?.data;
+
+        if (updatedMoodboard) {
+          setProducts(
+            updatedMoodboard.products ||
+              []
+          );
+
+          setProgress(
+            Number(
+              updatedMoodboard.progress ||
+                progress
+            )
+          );
+        }
+
+        setSuccessMessage(
+          "Product requirements updated."
+        );
+      } else {
+        /*
+         * Add existing Product entity.
+         */
+        const response =
+          await clientApiFetch(
+            `/client/moodboards/${moodboardId}/products`,
+            {
+              method: "POST",
+              body: JSON.stringify({
+                productId:
+                  productForm.productId.trim(),
+                quantity:
+                  productForm.quantity,
+                requirements:
+                  productForm.requirements,
+              }),
+            }
+          );
+
+        const updatedMoodboard =
+          response?.data;
+
+        if (updatedMoodboard) {
+          setProducts(
+            updatedMoodboard.products ||
+              []
+          );
+
+          setProgress(
+            Number(
+              updatedMoodboard.progress ||
+                progress
+            )
+          );
+        }
+
+        setSuccessMessage(
+          "Product added to moodboard."
+        );
+      }
+
+      closeProductForm();
+    } catch (error) {
+      console.error(
+        "Product operation failed:",
+        error
+      );
+
+      setError(
+        getErrorMessage(error)
       );
     }
-
-    closeProductForm();
   };
 
+  /*
+   * ---------------------------------------------------------
+   * EDIT PRODUCT
+   * ---------------------------------------------------------
+   */
   const handleEditProduct = (
     product
   ) => {
+    if (isLocked) return;
+
+    clearMessages();
+
     setEditingProductId(
-      product.id
+      product._id ||
+        product.id
     );
 
     setProductForm({
-      name: product.name,
-      category: product.category,
-      quantity: product.quantity,
-      description:
-        product.description,
+      productId:
+        product.productId || "",
+      quantity:
+        product.quantity || 1,
       requirements:
-        product.requirements,
-      image: product.image,
+        product.requirements || "",
     });
 
     setShowProductForm(true);
   };
 
-  const handleRemoveProduct = (
-    id
+  /*
+   * ---------------------------------------------------------
+   * DELETE PRODUCT
+   * ---------------------------------------------------------
+   */
+  const handleRemoveProduct = async (
+    productId
   ) => {
-    setProducts(
-      (current) =>
-        current.filter(
-          (product) =>
-            product.id !== id
-        )
-    );
+    if (
+      isLocked ||
+      !moodboardId
+    ) {
+      return;
+    }
+
+    clearMessages();
+
+    try {
+      const response =
+        await clientApiFetch(
+          `/client/moodboards/${moodboardId}/products/${productId}`,
+          {
+            method: "DELETE",
+          }
+        );
+
+      const updatedMoodboard =
+        response?.data;
+
+      if (updatedMoodboard) {
+        setProducts(
+          updatedMoodboard.products ||
+            []
+        );
+
+        setProgress(
+          Number(
+            updatedMoodboard.progress ||
+              progress
+          )
+        );
+      } else {
+        setProducts((current) =>
+          current.filter(
+            (product) =>
+              String(
+                product._id ||
+                  product.id
+              ) !==
+              String(productId)
+          )
+        );
+      }
+
+      setSuccessMessage(
+        "Product removed from moodboard."
+      );
+    } catch (error) {
+      console.error(
+        "Product deletion failed:",
+        error
+      );
+
+      setError(
+        getErrorMessage(error)
+      );
+    }
   };
 
-  const handleSubmit = () => {
-    if (!prompt.trim()) {
-      alert(
-        "Please add your creative direction."
+  /*
+   * ---------------------------------------------------------
+   * CLEANUP IMAGE OBJECT URLS
+   * ---------------------------------------------------------
+   */
+  useEffect(() => {
+    return () => {
+      references.forEach(
+        (reference) => {
+          if (
+            reference.previewUrl
+          ) {
+            URL.revokeObjectURL(
+              reference.previewUrl
+            );
+          }
+        }
       );
+    };
+  }, []);
 
-      return;
-    }
-
-    if (
-      selectedSuggestions.length ===
-        0 &&
-      references.length === 0
-    ) {
-      alert(
-        "Please generate a creative direction or add a reference."
-      );
-
-      return;
-    }
-
-    if (
-      suggestionsGenerated &&
-      !directionAccepted
-    ) {
-      alert(
-        "Please review and accept the creative direction before submitting."
-      );
-
-      return;
-    }
-
-    setSubmitted(true);
-  };
-
-  if (submitted) {
+  /*
+   * ---------------------------------------------------------
+   * LOADING SCREEN
+   * ---------------------------------------------------------
+   */
+  if (
+    loadingProjects ||
+    loadingMoodboard
+  ) {
     return (
       <>
         <Navbar />
 
         <main className="moodboard-page">
-
-          <div className="submission-success">
-
-            <div className="success-icon">
-              ✓
-            </div>
-
-            <span>
-              CREATIVE SUBMISSION
-            </span>
-
-            <h1>
-              Creative direction submitted.
-            </h1>
-
-            <p>
-              Your selected requirements
-              have been sent to the
-              PhotoStreets creative team
-              for review.
-            </p>
-
-            <div className="submission-status">
-
-              <div>
-                <span>
-                  PROJECT
-                </span>
-
-                <strong>
-                  {selectedProject.name}
-                </strong>
-              </div>
-
-              <div>
-                <span>
-                  STATUS
-                </span>
-
-                <strong>
-                  Under Review
-                </strong>
-              </div>
-
-            </div>
-
-            <button
-              className="success-back-btn"
-              onClick={() =>
-                navigate("/projects")
-              }
-            >
-              Back to Projects
-            </button>
-
+          <div
+            className="moodboard-container"
+            style={{
+              paddingTop: "120px",
+              textAlign: "center",
+            }}
+          >
+            <h2>
+              Loading Moodboard...
+            </h2>
           </div>
-
         </main>
       </>
     );
   }
 
+  /*
+   * ---------------------------------------------------------
+   * NO PROJECT
+   * ---------------------------------------------------------
+   */
+  if (
+    !loadingProjects &&
+    projects.length === 0
+  ) {
+    return (
+      <>
+        <Navbar />
+
+        <main className="moodboard-page">
+          <div className="moodboard-container">
+            <div className="submission-success">
+              <h1>
+                No projects available
+              </h1>
+
+              <p>
+                There are currently no
+                projects available for
+                your account.
+              </p>
+
+              <button
+                className="success-back-btn"
+                onClick={() =>
+                  navigate("/projects")
+                }
+              >
+                Back to Projects
+              </button>
+            </div>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  /*
+   * ---------------------------------------------------------
+   * SUBMITTED VIEW
+   * ---------------------------------------------------------
+   */
+  if (
+    status === "submitted" &&
+    submittedAt
+  ) {
+    return (
+      <>
+        <Navbar />
+
+        <main className="moodboard-page">
+          <div className="moodboard-container">
+            <div className="submission-success">
+              <div className="success-icon">
+                ✓
+              </div>
+
+              <span>
+                CREATIVE SUBMISSION
+              </span>
+
+              <h1>
+                Creative direction submitted.
+              </h1>
+
+              <p>
+                Your selected requirements
+                have been sent to the
+                PhotoStreets creative team
+                for review.
+              </p>
+
+              <div className="submission-status">
+                <div>
+                  <span>
+                    PROJECT
+                  </span>
+
+                  <strong>
+                    {selectedProject?.name ||
+                      "Current Project"}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>
+                    STATUS
+                  </span>
+
+                  <strong>
+                    Under Review
+                  </strong>
+                </div>
+
+                <div>
+                  <span>
+                    SUBMITTED
+                  </span>
+
+                  <strong>
+                    {formatDate(
+                      submittedAt
+                    )}
+                  </strong>
+                </div>
+              </div>
+
+              <button
+                className="success-back-btn"
+                onClick={() =>
+                  navigate("/projects")
+                }
+              >
+                Back to Projects
+              </button>
+            </div>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  /*
+   * ---------------------------------------------------------
+   * MAIN PAGE
+   * ---------------------------------------------------------
+   */
   return (
     <>
       <Navbar />
 
       <main className="moodboard-page">
-
         <div className="moodboard-container">
 
+          {/* HEADER */}
           <div className="moodboard-header">
-
             <div>
-
               <span className="moodboard-label">
                 AI CREATIVE WORKSPACE
               </span>
@@ -678,104 +1477,131 @@ function Moodboard() {
               </h1>
 
               <p>
-                Describe your vision and let
-                AI help you build your
-                creative direction.
+                Describe your vision and
+                build your creative direction.
               </p>
-
             </div>
 
             <div className="moodboard-status">
-
               <span>
-                DRAFT
+                {status.replace(
+                  "_",
+                  " "
+                ).toUpperCase()}
               </span>
 
               <strong>
                 {progress}%
               </strong>
-
             </div>
-
           </div>
 
+          {/* ERROR */}
+          {error && (
+            <div
+              style={{
+                marginBottom: "20px",
+                padding: "14px 18px",
+                borderRadius: "10px",
+                background:
+                  "rgba(255, 70, 70, 0.08)",
+                border:
+                  "1px solid rgba(255, 70, 70, 0.2)",
+                color: "#ff8d8d",
+              }}
+            >
+              {error}
+            </div>
+          )}
+
+          {/* SUCCESS */}
+          {successMessage && (
+            <div
+              style={{
+                marginBottom: "20px",
+                padding: "14px 18px",
+                borderRadius: "10px",
+                background:
+                  "rgba(245, 196, 0, 0.08)",
+                border:
+                  "1px solid rgba(245, 196, 0, 0.2)",
+                color: "#f5c400",
+              }}
+            >
+              {successMessage}
+            </div>
+          )}
+
+          {/* PROJECT */}
           <section className="moodboard-project">
-
             <div className="project-selector">
-
               <span>
                 SELECT PROJECT
               </span>
 
               <select
-                value={
-                  selectedProjectId
+                value={selectedProjectId}
+                onChange={
+                  handleProjectChange
                 }
-                onChange={(event) =>
-                  setSelectedProjectId(
-                    event.target.value
-                  )
-                }
+                disabled={loadingMoodboard}
               >
-
                 {projects.map(
                   (project) => (
                     <option
                       key={
-                        project.id
+                        project.id ||
+                        project._id
                       }
                       value={
-                        project.id
+                        project.id ||
+                        project._id
                       }
                     >
-                      {
-                        project.name
-                      }
+                      {project.name}
                     </option>
                   )
                 )}
-
               </select>
-
             </div>
 
             <div className="selected-project-name">
-
               <span>
                 PROJECT
               </span>
 
               <h2>
-                {
-                  selectedProject.name
-                }
+                {selectedProject?.name ||
+                  "Loading project..."}
               </h2>
-
             </div>
 
             <div className="project-meta">
-
               <div>
                 <span>
-                  SHOOT DATE
+                  START DATE
                 </span>
 
                 <strong>
-                  {
-                    selectedProject.shootDate
-                  }
+                  {formatDate(
+                    selectedProject?.startDate
+                  )}
                 </strong>
               </div>
 
               <div>
                 <span>
-                  LOCATION
+                  STATUS
                 </span>
 
                 <strong>
-                  {
-                    selectedProject.location
-                  }
+                  {selectedProject?.status
+                    ?.replace(
+                      "_",
+                      " "
+                    )
+                    .toUpperCase() ||
+                    "N/A"}
                 </strong>
               </div>
 
@@ -785,22 +1611,18 @@ function Moodboard() {
                 </span>
 
                 <strong>
-                  {
-                    selectedProject.delivery
-                  }
+                  {formatDate(
+                    selectedProject?.expectedDeliveryDate
+                  )}
                 </strong>
               </div>
-
             </div>
-
           </section>
 
+          {/* PROGRESS */}
           <section className="moodboard-progress">
-
             <div className="progress-header">
-
               <div>
-
                 <span>
                   MOODBOARD PROGRESS
                 </span>
@@ -808,61 +1630,60 @@ function Moodboard() {
                 <strong>
                   {progress}%
                 </strong>
-
               </div>
 
               <p>
-                Complete the sections before
-                submitting.
+                Complete the sections
+                before submitting.
               </p>
-
             </div>
 
             <div className="progress-track">
-
               <div
                 className="progress-fill"
                 style={{
-                  width:
-                    `${progress}%`,
+                  width: `${progress}%`,
                 }}
-              ></div>
-
+              />
             </div>
 
             <div className="progress-items">
-
               <span
                 className={
-                  referencesAdded ||
-                  selectedSuggestions.length >
-                    0
+                  vision.trim()
                     ? "completed"
                     : ""
                 }
               >
-                {
-                  referencesAdded ||
-                  selectedSuggestions.length >
-                    0
-                    ? "✓"
-                    : "○"
-                }{" "}
+                {vision.trim()
+                  ? "✓"
+                  : "○"}{" "}
+                Vision
+              </span>
+
+              <span
+                className={
+                  references.length > 0
+                    ? "completed"
+                    : ""
+                }
+              >
+                {references.length > 0
+                  ? "✓"
+                  : "○"}{" "}
                 References
               </span>
 
               <span
                 className={
-                  productsAdded
+                  products.length > 0
                     ? "completed"
                     : ""
                 }
               >
-                {
-                  productsAdded
-                    ? "✓"
-                    : "○"
-                }{" "}
+                {products.length > 0
+                  ? "✓"
+                  : "○"}{" "}
                 Products
               </span>
 
@@ -873,24 +1694,18 @@ function Moodboard() {
                     : ""
                 }
               >
-                {
-                  notes.trim()
-                    ? "✓"
-                    : "○"
-                }{" "}
+                {notes.trim()
+                  ? "✓"
+                  : "○"}{" "}
                 Notes
               </span>
-
             </div>
-
           </section>
 
+          {/* CREATIVE VISION */}
           <section className="ai-assistant-section">
-
             <div className="ai-assistant-heading">
-
               <div>
-
                 <span>
                   AI CREATIVE ASSISTANT
                 </span>
@@ -898,270 +1713,171 @@ function Moodboard() {
                 <h2>
                   Describe your vision
                 </h2>
-
               </div>
 
               <div className="ai-badge">
                 AI
               </div>
-
             </div>
 
             <p className="ai-description">
-              Tell us what you want to
-              create. AI will understand
-              your vision and create a
-              complete creative direction.
+              Tell the PhotoStreets team
+              what you want to create.
+              This vision is persisted in
+              your Moodboard.
             </p>
 
             <textarea
               className="ai-prompt"
-              value={prompt}
-              onChange={(event) =>
-                setPrompt(
-                  event.target.value
-                )
+              value={vision}
+              onChange={
+                handleVisionChange
               }
+              disabled={isLocked}
               placeholder="Example: I want a premium perfume campaign with a dark background, dramatic golden lighting and a cinematic luxury feeling..."
-            ></textarea>
+            />
 
-            <button
-              className="generate-btn"
-              onClick={
-                handleGenerateSuggestions
-              }
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "10px",
+                marginTop: "14px",
+              }}
             >
-              ✦ Generate Creative Direction
-            </button>
+              <button
+                className="submit-moodboard-btn"
+                type="button"
+                onClick={handleGenerateCreativeDirection}
+                disabled={!moodboardId || generatingDirection}
+              >
+                {generatingDirection
+                  ? "Generating Direction..."
+                  : "Generate AI Creative Direction"}
+              </button>
 
-          </section>
+              <button
+                className="add-button"
+                type="button"
+                onClick={handleGenerateImage}
+                disabled={!moodboardId || generatingImage}
+              >
+                {generatingImage
+                  ? "Generating Image..."
+                  : "Generate AI Image"}
+              </button>
+            </div>
 
-          {suggestionsGenerated && (
-            <section className="suggestions-section">
-
-              <div className="section-title">
-
-                <div>
-
-                  <span>
-                    AI
-                  </span>
-
-                  <h2>
-                    Let's Shape It
-                  </h2>
-
-                </div>
-
-              </div>
-
-              <p className="suggestions-description">
-                We've shaped your vision
-                into a complete creative
-                direction. Review it before
-                moving forward.
-              </p>
-
-              <div className="suggestion-groups">
-
-                {Object.entries(
-                  suggestions
-                ).map(
-                  ([category]) => {
-
-                    const selectedOptions =
-                      selectedSuggestions
-                        .filter(
-                          (item) =>
-                            item.startsWith(
-                              `${category}:`
-                            )
-                        )
-                        .map(
-                          (item) =>
-                            item.replace(
-                              `${category}:`,
-                              ""
-                            )
-                        );
-
-                    return (
-                      <div
-                        className="suggestion-group"
-                        key={
-                          category
-                        }
-                      >
-
-                        <div className="suggestion-group-header">
-
-                          <span>
-                            {category}
-                          </span>
-
-                        </div>
-
-                        <div className="suggestion-options">
-
-                          {selectedOptions.map(
-                            (option) => (
-                              <div
-                                className="suggestion-option selected"
-                                key={
-                                  option
-                                }
-                              >
-
-                                <span>
-                                  ✓
-                                </span>
-
-                                {option}
-
-                              </div>
-                            )
-                          )}
-
-                        </div>
-
-                      </div>
-                    );
-                  }
-                )}
-
-              </div>
-
-              <div
+            {aiMetadata && (
+              <small
                 style={{
-                  display:
-                    "flex",
-                  gap:
-                    "12px",
-                  marginTop:
-                    "24px",
-                  flexWrap:
-                    "wrap",
+                  display: "block",
+                  marginTop: "10px",
+                  color: "#999",
                 }}
               >
+                Direction generated with {aiMetadata.provider || "AI"}
+                {aiMetadata.model ? ` (${aiMetadata.model})` : ""}
+                {aiMetadata.generatedAt
+                  ? ` · ${formatDate(aiMetadata.generatedAt)}`
+                  : ""}
+              </small>
+            )}
 
-                <button
-                  className="submit-moodboard-btn"
-                  onClick={
-                    handleLooksGood
-                  }
-                >
-                  {directionAccepted
-                    ? "✓ Direction Accepted"
-                    : "✦ Looks Good"}
-                </button>
-
-                <button
-                  className="moodboard-cancel"
-                  onClick={
-                    handleModifyDirection
-                  }
-                >
-                  Modify Direction
-                </button>
-
-              </div>
-
-              {showModifyBox && (
-                <div
+            {creativeDirection && (
+              <div
+                style={{
+                  marginTop: "20px",
+                  padding: "18px",
+                  border:
+                    "1px solid rgba(255,255,255,0.08)",
+                  borderRadius: "14px",
+                }}
+              >
+                <span
                   style={{
-                    marginTop:
-                      "20px",
-                    padding:
-                      "20px",
-                    border:
-                      "1px solid rgba(255, 255, 255, 0.08)",
-                    borderRadius:
-                      "16px",
-                    background:
-                      "rgba(255, 255, 255, 0.025)",
+                    display: "block",
+                    marginBottom: "10px",
+                    color: "#f5c400",
+                    fontSize: "11px",
+                    letterSpacing:
+                      "1.5px",
                   }}
                 >
+                  CREATIVE DIRECTION
+                </span>
 
-                  <span
-                    style={{
-                      display:
-                        "block",
-                      fontSize:
-                        "11px",
-                      letterSpacing:
-                        "1.5px",
-                      color:
-                        "#f5c400",
-                      marginBottom:
-                        "10px",
-                    }}
-                  >
-                    MODIFY YOUR DIRECTION
-                  </span>
+                <div
+                  style={{
+                    display: "grid",
+                    gap: "14px",
+                    color: "#ddd",
+                  }}
+                >
+                  {[
+                    ["Concept", creativeDirection.concept],
+                    ["Mood", creativeDirection.mood],
+                    ["Visual Style", creativeDirection.visualStyle],
+                    ["Lighting", creativeDirection.lighting],
+                    ["Background", creativeDirection.background],
+                    ["Composition", creativeDirection.composition],
+                  ].map(([label, value]) =>
+                    value ? (
+                      <div key={label}>
+                        <strong style={{ display: "block", marginBottom: "5px" }}>
+                          {label}
+                        </strong>
+                        <span>{value}</span>
+                      </div>
+                    ) : null
+                  )}
 
-                  <textarea
-                    value={
-                      modificationPrompt
-                    }
-                    onChange={(
-                      event
-                    ) =>
-                      setModificationPrompt(
-                        event.target.value
-                      )
-                    }
-                    placeholder="Tell us what you would like to change..."
-                    style={{
-                      width:
-                        "100%",
-                      minHeight:
-                        "110px",
-                      padding:
-                        "14px",
-                      border:
-                        "1px solid rgba(255,255,255,0.1)",
-                      borderRadius:
-                        "10px",
-                      outline:
-                        "none",
-                      resize:
-                        "vertical",
-                      background:
-                        "#101010",
-                      color:
-                        "#fff",
-                      fontFamily:
-                        "inherit",
-                      boxSizing:
-                        "border-box",
-                    }}
-                  />
+                  {Array.isArray(creativeDirection.colorPalette) &&
+                    creativeDirection.colorPalette.length > 0 && (
+                      <div>
+                        <strong style={{ display: "block", marginBottom: "8px" }}>
+                          Color Palette
+                        </strong>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                          {creativeDirection.colorPalette.map((color, index) => (
+                            <span
+                              key={`${color}-${index}`}
+                              style={{
+                                padding: "7px 10px",
+                                borderRadius: "8px",
+                                background: "rgba(255,255,255,0.07)",
+                                border: "1px solid rgba(255,255,255,0.1)",
+                              }}
+                            >
+                              {color}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-                  <button
-                    className="submit-moodboard-btn"
-                    style={{
-                      marginTop:
-                        "12px",
-                    }}
-                    onClick={
-                      handleGenerateAgain
-                    }
-                  >
-                    ✦ Generate Again
-                  </button>
-
+                  {Array.isArray(creativeDirection.photographyGuidelines) &&
+                    creativeDirection.photographyGuidelines.length > 0 && (
+                      <div>
+                        <strong style={{ display: "block", marginBottom: "8px" }}>
+                          Photography Guidelines
+                        </strong>
+                        <ul style={{ margin: 0, paddingLeft: "20px", lineHeight: 1.7 }}>
+                          {creativeDirection.photographyGuidelines.map((guideline, index) => (
+                            <li key={`${index}-${guideline}`}>{guideline}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                 </div>
-              )}
+              </div>
+            )}
+          </section>
 
-            </section>
-          )}
-
+          {/* REFERENCES */}
           <section className="moodboard-section">
-
             <div className="section-title">
-
               <div>
-
                 <span>
                   01
                 </span>
@@ -1169,106 +1885,107 @@ function Moodboard() {
                 <h2>
                   References
                 </h2>
-
               </div>
 
               <button
                 className="add-button"
+                disabled={isLocked || uploadingReference}
                 onClick={() =>
-                  fileInputRef.current.click()
+                  fileInputRef.current?.click()
                 }
               >
-                + Upload Reference
+                {uploadingReference
+                  ? "Uploading..."
+                  : "+ Upload Reference"}
               </button>
-
             </div>
 
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
-              multiple
+              accept="image/jpeg,image/png,image/webp"
               hidden
+              disabled={isLocked}
               onChange={
                 handleReferenceUpload
               }
             />
 
             <div className="reference-grid">
-
               {references.map(
-                (reference) => (
-                  <div
-                    className="reference-card uploaded-reference"
-                    key={
-                      reference.id
-                    }
-                    style={{
-                      backgroundImage:
-                        `url(${reference.image})`,
-                    }}
-                  >
+                (reference) => {
+                  const referenceId =
+                    reference._id ||
+                    reference.id;
 
-                    <div className="reference-overlay">
+                  return (
+                    <div
+                      className="reference-card uploaded-reference"
+                      key={
+                        referenceId
+                      }
+                      style={{
+                        backgroundImage:
+                          reference.previewUrl
+                            ? `url(${reference.previewUrl})`
+                            : "none",
+                      }}
+                    >
+                      <div className="reference-overlay">
+                        <span>
+                          CLIENT REFERENCE
+                        </span>
 
-                      <span>
-                        CLIENT REFERENCE
-                      </span>
+                        <strong>
+                          {reference.fileName ||
+                            reference.name ||
+                            "Reference"}
+                        </strong>
 
-                      <strong>
-                        {
-                          reference.name
-                        }
-                      </strong>
-
-                      <button
-                        className="remove-reference"
-                        onClick={() =>
-                          handleRemoveReference(
-                            reference.id
-                          )
-                        }
-                      >
-                        Remove
-                      </button>
-
+                        <button
+                          className="remove-reference"
+                          disabled={isLocked}
+                          onClick={() =>
+                            handleRemoveReference(
+                              referenceId
+                            )
+                          }
+                        >
+                          Remove
+                        </button>
+                      </div>
                     </div>
-
-                  </div>
-                )
+                  );
+                }
               )}
 
-              <button
-                className="reference-add-card"
-                onClick={() =>
-                  fileInputRef.current.click()
-                }
-              >
+              {!isLocked && (
+                <button
+                  className="reference-add-card"
+                  onClick={() =>
+                    fileInputRef.current?.click()
+                  }
+                >
+                  <span>
+                    +
+                  </span>
 
-                <span>
-                  +
-                </span>
+                  <strong>
+                    Add Reference
+                  </strong>
 
-                <strong>
-                  Add Reference
-                </strong>
-
-                <small>
-                  Upload inspiration images
-                </small>
-
-              </button>
-
+                  <small>
+                    JPG, PNG or WebP
+                  </small>
+                </button>
+              )}
             </div>
-
           </section>
 
+          {/* PRODUCTS */}
           <section className="moodboard-section">
-
             <div className="section-title">
-
               <div>
-
                 <span>
                   02
                 </span>
@@ -1276,165 +1993,158 @@ function Moodboard() {
                 <h2>
                   Products
                 </h2>
-
               </div>
 
-              <button
-                className="add-button"
-                onClick={
-                  openProductForm
-                }
-              >
-                + Add Product
-              </button>
-
+              {!isLocked && (
+                <button
+                  className="add-button"
+                  onClick={
+                    openProductForm
+                  }
+                >
+                  + Add Product
+                </button>
+              )}
             </div>
 
-            {products.length >
-              0 && (
+            {products.length > 0 && (
               <div
                 style={{
-                  display:
-                    "grid",
-                  gap:
-                    "15px",
+                  display: "grid",
+                  gap: "15px",
                 }}
               >
-
                 {products.map(
                   (
                     product,
                     index
-                  ) => (
-                    <div
-                      className="products-card"
-                      key={
-                        product.id
-                      }
-                    >
+                  ) => {
+                    const productId =
+                      product._id ||
+                      product.id;
 
+                    return (
                       <div
-                        className="product-placeholder"
-                        style={
-                          product.image
-                            ? {
-                                backgroundImage:
-                                  `url(${product.image.url})`,
-                                backgroundSize:
-                                  "cover",
-                                backgroundPosition:
-                                  "center",
-                              }
-                            : {}
+                        className="products-card"
+                        key={
+                          productId
                         }
                       >
-                        {!product.image && (
-                          <span>
-                            PRODUCT
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="product-info">
-
-                        <span>
-                          PRODUCT{" "}
-                          {String(
-                            index +
-                              1
-                          ).padStart(
-                            2,
-                            "0"
+                        <div className="product-placeholder">
+                          {product.imageUrl ? (
+                            <img
+                              src={
+                                product.imageUrl
+                              }
+                              alt={
+                                product.name
+                              }
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                objectFit:
+                                  "cover",
+                              }}
+                            />
+                          ) : (
+                            <span>
+                              PRODUCT
+                            </span>
                           )}
-                        </span>
-
-                        <h3>
-                          {
-                            product.name
-                          }
-                        </h3>
-
-                        <p>
-                          {
-                            product.category
-                          }
-
-                          {product.description
-                            ? ` · ${product.description}`
-                            : ""}
-                        </p>
-
-                        {product.requirements && (
-                          <p
-                            style={{
-                              marginTop:
-                                "7px",
-                            }}
-                          >
-                            {
-                              product.requirements
-                            }
-                          </p>
-                        )}
-
-                        <div
-                          style={{
-                            display:
-                              "flex",
-                            gap:
-                              "8px",
-                            marginTop:
-                              "12px",
-                          }}
-                        >
-
-                          <button
-                            className="remove-reference"
-                            onClick={() =>
-                              handleEditProduct(
-                                product
-                              )
-                            }
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            className="remove-reference"
-                            onClick={() =>
-                              handleRemoveProduct(
-                                product.id
-                              )
-                            }
-                          >
-                            Remove
-                          </button>
-
                         </div>
 
-                      </div>
+                        <div className="product-info">
+                          <span>
+                            PRODUCT{" "}
+                            {String(
+                              index + 1
+                            ).padStart(
+                              2,
+                              "0"
+                            )}
+                          </span>
 
-                      <div className="product-quantity">
+                          <h3>
+                            {product.name ||
+                              "Product"}
+                          </h3>
 
-                        <span>
-                          QUANTITY
-                        </span>
-
-                        <strong>
-                          {String(
-                            product.quantity
-                          ).padStart(
-                            2,
-                            "0"
+                          {product.sku && (
+                            <p>
+                              SKU:{" "}
+                              {
+                                product.sku
+                              }
+                            </p>
                           )}
-                        </strong>
 
+                          {product.requirements && (
+                            <p
+                              style={{
+                                marginTop:
+                                  "7px",
+                              }}
+                            >
+                              {
+                                product.requirements
+                              }
+                            </p>
+                          )}
+
+                          {!isLocked && (
+                            <div
+                              style={{
+                                display:
+                                  "flex",
+                                gap: "8px",
+                                marginTop:
+                                  "12px",
+                              }}
+                            >
+                              <button
+                                className="remove-reference"
+                                onClick={() =>
+                                  handleEditProduct(
+                                    product
+                                  )
+                                }
+                              >
+                                Edit
+                              </button>
+
+                              <button
+                                className="remove-reference"
+                                onClick={() =>
+                                  handleRemoveProduct(
+                                    productId
+                                  )
+                                }
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="product-quantity">
+                          <span>
+                            QUANTITY
+                          </span>
+
+                          <strong>
+                            {String(
+                              product.quantity ||
+                                1
+                            ).padStart(
+                              2,
+                              "0"
+                            )}
+                          </strong>
+                        </div>
                       </div>
-
-                    </div>
-                  )
+                    );
+                  }
                 )}
-
               </div>
             )}
 
@@ -1443,6 +2153,7 @@ function Moodboard() {
               !showProductForm && (
                 <button
                   className="empty-product-card"
+                  disabled={isLocked}
                   onClick={
                     openProductForm
                   }
@@ -1451,254 +2162,169 @@ function Moodboard() {
                 </button>
               )}
 
-            {showProductForm && (
-              <div
-                style={{
-                  marginTop:
-                    "15px",
-                  padding:
-                    "22px",
-                  border:
-                    "1px solid rgba(255, 255, 255, 0.08)",
-                  borderRadius:
-                    "16px",
-                  background:
-                    "rgba(255, 255, 255, 0.025)",
-                }}
-              >
-
+            {/* PRODUCT FORM */}
+            {showProductForm &&
+              !isLocked && (
                 <div
                   style={{
-                    display:
-                      "grid",
-                    gridTemplateColumns:
-                      "repeat(2, 1fr)",
-                    gap:
-                      "15px",
-                  }}
-                >
-
-                  <input
-                    name="name"
-                    value={
-                      productForm.name
-                    }
-                    onChange={
-                      handleProductInputChange
-                    }
-                    placeholder="Product name"
-                    style={{
-                      padding:
-                        "13px",
-                      border:
-                        "1px solid rgba(255,255,255,0.1)",
-                      borderRadius:
-                        "9px",
-                      outline:
-                        "none",
-                      background:
-                        "#101010",
-                      color:
-                        "#fff",
-                    }}
-                  />
-
-                  <input
-                    name="category"
-                    value={
-                      productForm.category
-                    }
-                    onChange={
-                      handleProductInputChange
-                    }
-                    placeholder="Category"
-                    style={{
-                      padding:
-                        "13px",
-                      border:
-                        "1px solid rgba(255,255,255,0.1)",
-                      borderRadius:
-                        "9px",
-                      outline:
-                        "none",
-                      background:
-                        "#101010",
-                      color:
-                        "#fff",
-                    }}
-                  />
-
-                  <input
-                    name="quantity"
-                    type="number"
-                    min="1"
-                    value={
-                      productForm.quantity
-                    }
-                    onChange={
-                      handleProductInputChange
-                    }
-                    placeholder="Quantity"
-                    style={{
-                      padding:
-                        "13px",
-                      border:
-                        "1px solid rgba(255,255,255,0.1)",
-                      borderRadius:
-                        "9px",
-                      outline:
-                        "none",
-                      background:
-                        "#101010",
-                      color:
-                        "#fff",
-                    }}
-                  />
-
-                  <button
-                    type="button"
-                    className="empty-product-card"
-                    style={{
-                      minHeight:
-                        "45px",
-                    }}
-                    onClick={() =>
-                      productFileInputRef.current.click()
-                    }
-                  >
-                    {productForm.image
-                      ? productForm.image.name
-                      : "+ Add Product Image"}
-                  </button>
-
-                  <input
-                    ref={
-                      productFileInputRef
-                    }
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={
-                      handleProductImageChange
-                    }
-                  />
-
-                  <textarea
-                    name="description"
-                    value={
-                      productForm.description
-                    }
-                    onChange={
-                      handleProductInputChange
-                    }
-                    placeholder="Product description"
-                    style={{
-                      gridColumn:
-                        "1 / -1",
-                      minHeight:
-                        "90px",
-                      padding:
-                        "13px",
-                      border:
-                        "1px solid rgba(255,255,255,0.1)",
-                      borderRadius:
-                        "9px",
-                      outline:
-                        "none",
-                      resize:
-                        "vertical",
-                      background:
-                        "#101010",
-                      color:
-                        "#fff",
-                      fontFamily:
-                        "inherit",
-                      boxSizing:
-                        "border-box",
-                    }}
-                  />
-
-                  <textarea
-                    name="requirements"
-                    value={
-                      productForm.requirements
-                    }
-                    onChange={
-                      handleProductInputChange
-                    }
-                    placeholder="Special requirements"
-                    style={{
-                      gridColumn:
-                        "1 / -1",
-                      minHeight:
-                        "90px",
-                      padding:
-                        "13px",
-                      border:
-                        "1px solid rgba(255,255,255,0.1)",
-                      borderRadius:
-                        "9px",
-                      outline:
-                        "none",
-                      resize:
-                        "vertical",
-                      background:
-                        "#101010",
-                      color:
-                        "#fff",
-                      fontFamily:
-                        "inherit",
-                      boxSizing:
-                        "border-box",
-                    }}
-                  />
-
-                </div>
-
-                <div
-                  style={{
-                    display:
-                      "flex",
-                    gap:
-                      "10px",
                     marginTop:
-                      "18px",
+                      "15px",
+                    padding:
+                      "22px",
+                    border:
+                      "1px solid rgba(255,255,255,0.08)",
+                    borderRadius:
+                      "16px",
+                    background:
+                      "rgba(255,255,255,0.025)",
                   }}
                 >
-
-                  <button
-                    className="submit-moodboard-btn"
-                    onClick={
-                      handleSaveProduct
-                    }
+                  <div
+                    style={{
+                      display:
+                        "grid",
+                      gap: "15px",
+                    }}
                   >
-                    {editingProductId
-                      ? "Update Product"
-                      : "Save Product"}
-                  </button>
+                    {!editingProductId && (
+                      <>
+                        <input
+                          name="productId"
+                          value={
+                            productForm.productId
+                          }
+                          onChange={
+                            handleProductInputChange
+                          }
+                          placeholder="Existing Product ID"
+                          style={{
+                            padding:
+                              "13px",
+                            border:
+                              "1px solid rgba(255,255,255,0.1)",
+                            borderRadius:
+                              "9px",
+                            outline:
+                              "none",
+                            background:
+                              "#101010",
+                            color:
+                              "#fff",
+                          }}
+                        />
 
-                  <button
-                    className="moodboard-cancel"
-                    onClick={
-                      closeProductForm
-                    }
+                        <small
+                          style={{
+                            color:
+                              "#999",
+                          }}
+                        >
+                          Enter the ID of
+                          an existing
+                          Product linked
+                          to this project.
+                        </small>
+                      </>
+                    )}
+
+                    <input
+                      name="quantity"
+                      type="number"
+                      min="1"
+                      value={
+                        productForm.quantity
+                      }
+                      onChange={
+                        handleProductInputChange
+                      }
+                      placeholder="Quantity"
+                      style={{
+                        padding:
+                          "13px",
+                        border:
+                          "1px solid rgba(255,255,255,0.1)",
+                        borderRadius:
+                          "9px",
+                        outline:
+                          "none",
+                        background:
+                          "#101010",
+                        color:
+                          "#fff",
+                      }}
+                    />
+
+                    <textarea
+                      name="requirements"
+                      value={
+                        productForm.requirements
+                      }
+                      onChange={
+                        handleProductInputChange
+                      }
+                      placeholder="Special creative requirements for this product..."
+                      style={{
+                        minHeight:
+                          "100px",
+                        padding:
+                          "13px",
+                        border:
+                          "1px solid rgba(255,255,255,0.1)",
+                        borderRadius:
+                          "9px",
+                        outline:
+                          "none",
+                        resize:
+                          "vertical",
+                        background:
+                          "#101010",
+                        color:
+                          "#fff",
+                        fontFamily:
+                          "inherit",
+                        boxSizing:
+                          "border-box",
+                      }}
+                    />
+                  </div>
+
+                  <div
+                    style={{
+                      display:
+                        "flex",
+                      gap: "10px",
+                      marginTop:
+                        "18px",
+                    }}
                   >
-                    Cancel
-                  </button>
+                    <button
+                      className="submit-moodboard-btn"
+                      onClick={
+                        handleSaveProduct
+                      }
+                    >
+                      {editingProductId
+                        ? "Update Product"
+                        : "Add Product"}
+                    </button>
 
+                    <button
+                      className="moodboard-cancel"
+                      onClick={
+                        closeProductForm
+                      }
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
-
-              </div>
-            )}
-
+              )}
           </section>
 
+          {/* NOTES */}
           <section className="moodboard-section">
-
             <div className="section-title">
-
               <div>
-
                 <span>
                   03
                 </span>
@@ -1706,34 +2332,124 @@ function Moodboard() {
                 <h2>
                   Notes
                 </h2>
-
               </div>
-
             </div>
 
             <div className="notes-card">
-
               <textarea
                 value={notes}
-                onChange={(event) =>
-                  setNotes(
-                    event.target.value
-                  )
+                onChange={
+                  handleNotesChange
                 }
+                disabled={isLocked}
                 placeholder="Add creative direction, ideas, instructions, or special requirements..."
-              ></textarea>
+              />
 
               <small>
-                Visible to the PhotoStreets
-                production team.
+                Visible to the
+                PhotoStreets production
+                team.
               </small>
-
             </div>
-
           </section>
 
-          <div className="moodboard-actions">
+          {/* AI GENERATED IMAGES */}
+          <section className="moodboard-section">
+            <div className="section-title">
+              <div>
+                <span>04</span>
+                <h2>AI Generated Images</h2>
+              </div>
+              <button
+                className="add-button"
+                type="button"
+                onClick={handleGenerateImage}
+                disabled={!moodboardId || generatingImage}
+              >
+                {generatingImage ? "Generating..." : "+ Generate Image"}
+              </button>
+            </div>
 
+            {generatedImages.length === 0 ? (
+              <div className="empty-product-card" style={{ cursor: "default" }}>
+                <strong>No AI images yet</strong>
+                <p style={{ color: "#999", marginBottom: 0 }}>
+                  Generate an image from your vision and saved Creative Direction.
+                </p>
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                  gap: "16px",
+                }}
+              >
+                {generatedImages.map((image, index) => (
+                  <article
+                    key={image._id || `${image.objectKey || "generated"}-${index}`}
+                    style={{
+                      overflow: "hidden",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      borderRadius: "14px",
+                      background: "rgba(255,255,255,0.025)",
+                    }}
+                  >
+                    {image.url ? (
+                      <img
+                        src={image.url}
+                        alt={`AI generated moodboard ${index + 1}`}
+                        style={{
+                          display: "block",
+                          width: "100%",
+                          aspectRatio: "4 / 3",
+                          objectFit: "cover",
+                        }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          display: "grid",
+                          placeItems: "center",
+                          minHeight: "150px",
+                          padding: "18px",
+                          textAlign: "center",
+                          color: "#aaa",
+                          background: "rgba(255,255,255,0.035)",
+                        }}
+                      >
+                        Image URL unavailable
+                        <small style={{ display: "block", marginTop: "8px" }}>
+                          R2 storage/public URL may not be configured.
+                        </small>
+                      </div>
+                    )}
+
+                    <div style={{ padding: "14px" }}>
+                      <strong>{image.model || image.provider || "AI image"}</strong>
+                      <p style={{ color: "#999", fontSize: "12px", marginBottom: "8px" }}>
+                        {formatDate(image.generatedAt)}
+                      </p>
+                      {image.objectKey && (
+                        <small
+                          style={{
+                            display: "block",
+                            color: "#888",
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          Storage key: {image.objectKey}
+                        </small>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* ACTIONS */}
+          <div className="moodboard-actions">
             <button
               className="moodboard-cancel"
               onClick={() =>
@@ -1744,26 +2460,38 @@ function Moodboard() {
             </button>
 
             <div>
-
-              <button className="save-draft-btn">
-                Save Draft
+              <button
+                className="save-draft-btn"
+                disabled={
+                  isLocked ||
+                  savingDraft
+                }
+                onClick={
+                  handleSaveDraft
+                }
+              >
+                {savingDraft
+                  ? "Saving..."
+                  : "Save Draft"}
               </button>
 
               <button
                 className="submit-moodboard-btn"
+                disabled={
+                  isLocked ||
+                  submitting
+                }
                 onClick={
                   handleSubmit
                 }
               >
-                Submit Creative Direction
+                {submitting
+                  ? "Submitting..."
+                  : "Submit Creative Direction"}
               </button>
-
             </div>
-
           </div>
-
         </div>
-
       </main>
     </>
   );

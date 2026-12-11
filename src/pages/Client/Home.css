@@ -175,3 +175,20 @@
     align-self: flex-start;
   }
 }
+.home-loading {
+  color: #b8b8b8;
+  margin: 20px 0;
+}
+
+.home-error {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid #7a3737;
+  border-radius: 8px;
+  background: #241414;
+  color: #ffb4b4;
+}
+
+.next-items:empty {
+  display: none;
+}

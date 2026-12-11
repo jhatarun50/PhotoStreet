@@ -17,7 +17,10 @@ function Projects() {
 
         const data = await clientApiFetch("/client/projects");
 
-        setProjects(data.projects || []);
+console.log("CLIENT PROJECTS RESPONSE:", data);
+console.log("FIRST PROJECT:", data.projects?.[0]);
+
+setProjects(data.projects || []);
       } catch (err) {
         console.error("Client projects error:", err);
 
@@ -168,72 +171,66 @@ function Projects() {
 
             {!loading && projects.length > 0 && (
               <div className="project-grid">
+{projects.map((project) => (
 
-                {projects.map((project) => (
+<div
+  key={project.id}
+  className="project-card"
+>
 
-                  <div
-                    key={project._id}
-                    className="project-card"
-                  >
+  <div className="project-image">
 
-                    {/* IMAGE / COVER */}
+    <span className="project-status">
+      {project.status
+        ?.replaceAll("_", " ")
+        .toUpperCase()}
+    </span>
 
-                    <div className="project-image">
+  </div>
 
-                      <span className="project-status">
-                        {project.status
-                          ?.replaceAll("_", " ")
-                          .toUpperCase()}
-                      </span>
+  <div className="project-info">
 
-                    </div>
+    <p className="project-type">
+      {project.projectType
+        ?.replaceAll("_", " ")
+        .toUpperCase() ||
+        "E-COMMERCE PROJECT"}
+    </p>
 
-                    {/* PROJECT INFO */}
+    <h3>
+      {project.name ||
+        project.title ||
+        `Project ${project.id}`}
+    </h3>
 
-                    <div className="project-info">
+    <p className="project-date">
+      📅{" "}
+      {project.createdAt
+        ? new Date(
+            project.createdAt
+          ).toLocaleDateString(
+            "en-IN",
+            {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            }
+          )
+        : "Date not available"}
+    </p>
 
-                      <p className="project-type">
-                        {project.projectType
-                          ?.replaceAll("_", " ")
-                          .toUpperCase() ||
-                          "E-COMMERCE PROJECT"}
-                      </p>
+    <Link
+      to={`/projects/${project.id}`}
+      className="view-project-btn"
+    >
+      View Project →
+    </Link>
 
-                      <h3>
-                        {project.name ||
-                          project.title ||
-                          `Project ${project._id}`}
-                      </h3>
+  </div>
 
-                      <p className="project-date">
-                        📅{" "}
-                        {project.createdAt
-                          ? new Date(
-                              project.createdAt
-                            ).toLocaleDateString(
-                              "en-IN",
-                              {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                              }
-                            )
-                          : "Date not available"}
-                      </p>
+</div>
 
-                      <Link
-                        to={`/projects/${project._id}`}
-                        className="view-project-btn"
-                      >
-                        View Project →
-                      </Link>
-
-                    </div>
-
-                  </div>
-
-                ))}
-
+))}
               </div>
             )}
 
