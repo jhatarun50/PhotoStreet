@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
 import "./Application.css";
 
 const services = [
@@ -52,6 +53,30 @@ const services = [
       "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85",
     meta: "UGC · Creator · Lifestyle",
   },
+];
+
+// Fictional sample wordmarks; each entry can be replaced by a logo asset later.
+const brandMarqueeRows = [
+  [
+    { name: "AUREL STUDIO", style: "brand-type-wide", logo: null },
+    { name: "Morrow & Muse", style: "brand-type-serif", logo: null },
+    { name: "NOVA BOTANICS", style: "brand-type-condensed", logo: null },
+    { name: "FORME", style: "brand-type-heavy", logo: null },
+    { name: "OAT & OLIVE", style: "brand-type-serif", logo: null },
+    { name: "NORTHLINE", style: "brand-type-spaced", logo: null },
+    { name: "SORA SKIN", style: "brand-type-clean", logo: null },
+    { name: "TERRA / TIDE", style: "brand-type-wide", logo: null },
+  ],
+  [
+    { name: "VAYU ACTIVE", style: "brand-type-heavy", logo: null },
+    { name: "Luma Home", style: "brand-type-serif", logo: null },
+    { name: "SOLACE", style: "brand-type-spaced", logo: null },
+    { name: "KINFIELD", style: "brand-type-condensed", logo: null },
+    { name: "SOMA LIVING", style: "brand-type-clean", logo: null },
+    { name: "ARDA", style: "brand-type-serif", logo: null },
+    { name: "MIRRA", style: "brand-type-heavy", logo: null },
+    { name: "AER & ALBA", style: "brand-type-wide", logo: null },
+  ],
 ];
 
 const workItems = [
@@ -343,15 +368,12 @@ const paymentMethods = [
 
 function Application() {
   const navigate = useNavigate();
-  const portalMenuRef = useRef(null);
-  const portalMenuButtonRef = useRef(null);
-  const portalMenuPanelRef = useRef(null);
-  const [portalMenuOpen, setPortalMenuOpen] = useState(false);
-  const [portalMenuPosition, setPortalMenuPosition] = useState({ top: 0, right: 16 });
-
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("platform");
   const [service, setService] = useState(0);
+  const [activeServiceIndex, setActiveServiceIndex] = useState(0);
+  const [brandMotionPaused, setBrandMotionPaused] = useState(false);
+  const [imageMotionPaused, setImageMotionPaused] = useState(false);
   const [step, setStep] = useState(2);
   const [aiFeature, setAiFeature] = useState(0);
   const [dashboardIndex, setDashboardIndex] = useState(0);
@@ -390,31 +412,6 @@ function Application() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const handlePortalMenuInteraction = (event) => {
-      if (event.type === "keydown" && event.key === "Escape") {
-        setPortalMenuOpen(false);
-        return;
-      }
-
-      if (
-        event.type === "pointerdown" &&
-        !portalMenuRef.current?.contains(event.target) &&
-        !portalMenuPanelRef.current?.contains(event.target)
-      ) {
-        setPortalMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", handlePortalMenuInteraction);
-    document.addEventListener("keydown", handlePortalMenuInteraction);
-
-    return () => {
-      document.removeEventListener("pointerdown", handlePortalMenuInteraction);
-      document.removeEventListener("keydown", handlePortalMenuInteraction);
-    };
   }, []);
 
   useEffect(() => {
@@ -765,168 +762,123 @@ function Application() {
 
   const filters = ["All", ...Array.from(new Set(workItems.map((item) => item.category)))];
   const visibleWork = workFilter === "All" ? workItems : workItems.filter((item) => item.category === workFilter);
+  const selectedService = services[activeServiceIndex];
+  const chooseServiceTab = (nextIndex) => {
+    const next = (nextIndex + services.length) % services.length;
+    setActiveServiceIndex(next);
+    document.getElementById(`service-tab-${next}`)?.focus();
+  };
 
   return (
     <div className="application-page">
-      <nav className={scrolled ? "scrolled" : ""}>
-        <button className="nav-logo-button" type="button" onClick={() => scrollToSection("top")} aria-label="Go to PhotoStreets home">
-          <img src="/logo/photostreets.png" alt="PhotoStreets" />
-        </button>
-
+      <nav className={scrolled ? "scrolled" : ""} aria-label="Main navigation">
+        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Photo<span>Street</span></a>
         <div className="nav-links">
-          <a href="#work" className={activeSection === "work" ? "active" : ""}>OUR WORK</a>
-          <a href="#CASE STUDY" className={activeSection === "platform" ? "active" : ""}>CASE STUDIES</a>
-          <a href="#workflow" className={activeSection === "workflow" ? "active" : ""}>TOOLS</a>
-          <a href="#ai" className={activeSection === "ai" ? "active" : ""}>BLOG</a>
-        </div>
-
-        <div className="nav-actions">
-          <div ref={portalMenuRef} style={{ position: "relative", display: "inline-flex" }}>
-            <button
-              className="nav-login"
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={portalMenuOpen}
-              ref={portalMenuButtonRef}
-              onClick={() => {
-                const rect = portalMenuButtonRef.current?.getBoundingClientRect();
-                if (rect) {
-                  setPortalMenuPosition({
-                    top: rect.bottom + 12,
-                    right: Math.max(12, window.innerWidth - rect.right),
-                  });
-                }
-                setPortalMenuOpen((open) => !open);
-              }}
-            >
-              Client Login <span aria-hidden="true" style={{ display: "inline-block", marginLeft: 5, fontSize: "0.8em" }}>{portalMenuOpen ? "▴" : "▾"}</span>
-            </button>
-
-            {portalMenuOpen && createPortal(
-              <div
-                ref={portalMenuPanelRef}
-                role="menu"
-                aria-label="Choose a PhotoStreets portal"
-                style={{
-                  position: "fixed",
-                  zIndex: 2147483000,
-                  top: portalMenuPosition.top,
-                  right: portalMenuPosition.right,
-                  width: 220,
-                  padding: 7,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  borderRadius: 16,
-                  background: "rgba(24, 27, 29, 0.97)",
-                  boxShadow: "0 18px 45px rgba(0,0,0,0.28)",
-                  backdropFilter: "blur(18px)",
-                }}
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setPortalMenuOpen(false);
-                    navigate("/login");
-                  }}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "flex-start",
-                    gap: 4,
-                    width: "100%",
-                    padding: "12px 13px",
-                    border: 0,
-                    borderRadius: 11,
-                    background: "transparent",
-                    color: "#fff",
-                    textAlign: "left",
-                    cursor: "pointer",
-                  }}
-                  onMouseEnter={(event) => { event.currentTarget.style.background = "rgba(213,255,57,0.10)"; }}
-                  onMouseLeave={(event) => { event.currentTarget.style.background = "transparent"; }}
-                >
-                  <span style={{ fontSize: 14, fontWeight: 700 }}>Client Portal <span aria-hidden="true" style={{ color: "#D5FF39" }}>↗</span></span>
-                  <span style={{ fontSize: 11, color: "rgba(255,255,255,0.58)" }}>Projects, approvals & deliverables</span>
-                </button>
-
-                <div style={{ height: 1, margin: "4px 8px", background: "rgba(255,255,255,0.10)" }} />
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setPortalMenuOpen(false);
-                    window.location.assign("http://localhost:5174/login");
-                  }}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "flex-start",
-                    gap: 4,
-                    width: "100%",
-                    padding: "12px 13px",
-                    border: 0,
-                    borderRadius: 11,
-                    background: "transparent",
-                    color: "#fff",
-                    textAlign: "left",
-                    cursor: "pointer",
-                  }}
-                  onMouseEnter={(event) => { event.currentTarget.style.background = "rgba(213,255,57,0.10)"; }}
-                  onMouseLeave={(event) => { event.currentTarget.style.background = "transparent"; }}
-                >
-                  <span style={{ fontSize: 14, fontWeight: 700 }}>Admin Portal <span aria-hidden="true" style={{ color: "#D5FF39" }}>↗</span></span>
-                  <span style={{ fontSize: 11, color: "rgba(255,255,255,0.58)" }}>Internal CRM workspace</span>
-                </button>
-              </div>,
-              document.body
-            )}
+          <a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a>
+          <div className="nav-service-menu">
+            <a href="#work" aria-haspopup="true">Our Services <span className="nav-chevron" aria-hidden="true">⌄</span></a>
+            <div className="service-menu-panel">
+              <div className="service-menu-groups">
+                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Product Photography</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Studio photography</a><a href="#work" onClick={() => scrollToSection("work")}>Lifestyle imagery</a><a href="#work" onClick={() => scrollToSection("work")}>360° product views</a></div></div>
+                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Product Video</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Product reels</a><a href="#work" onClick={() => scrollToSection("work")}>Brand films</a><a href="#work" onClick={() => scrollToSection("work")}>Launch videos</a></div></div>
+                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>E-commerce Content</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Marketplace listings</a><a href="#work" onClick={() => scrollToSection("work")}>PDP image systems</a><a href="#work" onClick={() => scrollToSection("work")}>Catalog production</a></div></div>
+                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Campaigns &amp; Social</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Brand campaigns</a><a href="#work" onClick={() => scrollToSection("work")}>Creator / UGC content</a><a href="#work" onClick={() => scrollToSection("work")}>Social content packages</a></div></div>
+              </div>
+            </div>
           </div>
-
-          <button className="nav-cta" type="button" onClick={openProjectModal}>Book Consultation</button>
+          <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Case studies</a>
+          <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Our work</a>
         </div>
+        <a className="nav-contact" href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection("contact"); }}>Contact <span aria-hidden="true">↗</span></a>
       </nav>
 
       <section className="hero" id="top">
-        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
-          <source src="/videos/application-bg.mp4" type="video/mp4" />
-        </video>
-        <div className="hero-shade" />
-        <div className="hero-grain" />
-
         <div className="hero-copy">
-          <small>PHOTOSTREETS 2.0 · E-COMMERCE OPERATING SYSTEM</small>
+          <small><i /> E-COMMERCE GROWTH AGENCY</small>
           <h1>
-            From Product Brief
-            <br />
-            to Final <em>Delivery.</em>
+            We make your<br />
+            products look<br />
+            better <em>— and sell more.</em>
           </h1>
           <p>
-            Plan e-commerce content, manage production, review deliverables,
-            approve assets and track every project from one connected workspace.
+            Meta &amp; Google Ads, SEO, product photography and Shopify
+            websites for D2C brands and marketplace sellers. One team, from
+            shoot to sales.
           </p>
           <div className="hero-actions">
-            <button className="primary" type="button" onClick={openProjectModal}>Book E-commerce Consultation — ₹500 →</button>
-            <button className="secondary" type="button" onClick={() => scrollToSection("platform")}>Explore Client Portal →</button>
+            <button className="primary" type="button" onClick={openProjectModal}>Book a call <span aria-hidden="true">↗</span></button>
+            <button className="secondary" type="button" onClick={() => scrollToSection("work")}>Explore our work <span aria-hidden="true">↓</span></button>
           </div>
-          <div className="hero-trust-row">
-            <span><i /> Production</span>
-            <span><i /> Review</span>
-            <span><i /> Approval</span>
-            <span><i /> Delivery</span>
-          </div>
+          <div className="hero-proof"><span>CONTENT</span><i /> <span>PERFORMANCE</span><i /> <span>GROWTH</span></div>
         </div>
 
-        <div className="hero-bottom-note">
-          <span>CREATIVE PRODUCTION</span>
-          <span>×</span>
-          <span>CLIENT COLLABORATION</span>
-          <span>×</span>
-          <span>E-COMMERCE OPERATIONS</span>
+        <div className="hero-visual" aria-label="Featured product campaign">
+          <motion.article className="hero-feature-card" whileHover={{ y: -7 }} transition={{ type: "spring", stiffness: 260, damping: 22 }}>
+            <img src={services[0].image} alt="Minimal watch photographed for an e-commerce campaign" />
+            <div className="hero-feature-shade" />
+            <span className="hero-feature-index">01 / PHOTOSTREET STUDIO</span>
+            <div className="hero-feature-caption"><small>PRODUCT PHOTOGRAPHY</small><strong>Made to be remembered.</strong></div>
+          </motion.article>
         </div>
       </section>
 
-      {/* Product is intentionally separated from the video hero. */}
+      <section className={"brand-marquee" + (brandMotionPaused ? " is-paused" : "")} aria-label="Brand wordmark showcase">
+        <span className="brand-marquee-label">BRAND STORIES IN MOTION</span>
+        <button className="motion-toggle brand-motion-toggle" type="button" onClick={() => setBrandMotionPaused((paused) => !paused)} aria-pressed={brandMotionPaused}>{brandMotionPaused ? "Play brand names" : "Pause brand names"}</button>
+        <div className="brand-marquee-window" aria-hidden="true">
+          {brandMarqueeRows.map((brands, rowIndex) => {
+            const repeatedBrands = [...brands, ...brands];
+            const trackDirection = rowIndex === 0 ? "brand-marquee-left" : "brand-marquee-right";
+            return (
+              <div className={"brand-marquee-track " + trackDirection} key={rowIndex}>
+                {repeatedBrands.map((brand, index) => (
+                  <div className={"brand-wordmark " + brand.style} key={brand.name + "-" + index}>
+                    {brand.logo ? <img src={brand.logo} alt="" /> : <span>{brand.name}</span>}
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="services-editorial-section" id="services">
+        <div className="services-editorial-heading">
+          <div><small>WHAT WE DO</small><h2>Thoughtful work.<br /><em>Beautifully made.</em></h2></div>
+          <p>One considered creative partner for product stories that earn attention and move people to act.</p>
+        </div>
+        <div className="services-editorial-card">
+          <div className="services-editorial-list" role="tablist" aria-label="Our services" aria-orientation="vertical">
+            {services.map((item, index) => (
+              <button id={`service-tab-${index}`} className={index === activeServiceIndex ? "service-editorial-tab active" : "service-editorial-tab"} type="button" role="tab" aria-selected={index === activeServiceIndex} aria-controls="service-editorial-panel" tabIndex={index === activeServiceIndex ? 0 : -1} key={item.code} onClick={() => setActiveServiceIndex(index)} onKeyDown={(event) => {
+                if (event.key === "ArrowDown") { event.preventDefault(); chooseServiceTab(index + 1); }
+                if (event.key === "ArrowUp") { event.preventDefault(); chooseServiceTab(index - 1); }
+                if (event.key === "Home") { event.preventDefault(); chooseServiceTab(0); }
+                if (event.key === "End") { event.preventDefault(); chooseServiceTab(services.length - 1); }
+              }}>
+                <span className="service-tab-number">0{index + 1}</span><span className="service-tab-title">{item.title}</span><span className="service-tab-arrow" aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+          <div className="services-editorial-panel" id="service-editorial-panel" role="tabpanel" aria-labelledby={`service-tab-${activeServiceIndex}`} tabIndex={0}>
+            <motion.div className="service-editorial-image" key={selectedService.code} initial={{ opacity: 0.65, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }}>
+              <img src={selectedService.image} alt={`${selectedService.title} campaign example`} />
+              <span className="service-image-code">{selectedService.code} / 0{activeServiceIndex + 1}</span>
+              <div className="service-image-copy"><small>{selectedService.meta}</small><h3>{selectedService.title}</h3><p>{selectedService.desc}</p><button type="button" className="service-explore-button" onClick={() => { setWorkFilter(selectedService.title); scrollToSection("work"); }}>Explore this service <span aria-hidden="true">↗</span></button></div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      <section className={"image-marquee" + (imageMotionPaused ? " is-paused" : "")} aria-label="Selected product and campaign photography">
+        <div className="image-marquee-heading"><div><small>MADE TO BE SEEN</small><h2>A few frames from <em>the studio.</em></h2></div><button className="motion-toggle" type="button" onClick={() => setImageMotionPaused((paused) => !paused)} aria-pressed={imageMotionPaused}>{imageMotionPaused ? "Play images" : "Pause images"}</button></div>
+        <div className="image-marquee-window" aria-hidden="true">
+          {[0, 1].map((row) => <div className={`image-marquee-track image-marquee-track-${row + 1}`} key={row}>
+            {[...workItems, ...workItems].map((item, index) => <div className="image-marquee-item" key={`${row}-${item.title}-${index}`}><img src={item.image} alt="" loading="lazy" /></div>)}
+          </div>)}
+        </div>
+      </section>
+
       <section className="product-preview" id="platform">
         <div className="product-preview-head">
           <div>

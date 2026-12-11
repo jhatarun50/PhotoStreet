@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+/* Uses the shared Newsreader / Fraunces serif system from index.css. */
 
 :root {
   --payment-bg: #08090d;
@@ -24,7 +24,7 @@
     ),
     var(--payment-bg);
   color: var(--payment-white);
-  font-family: "DM Sans", sans-serif;
+  font-family: "Newsreader", Georgia, serif;
 }
 
 
@@ -98,7 +98,7 @@
 
 .payment-heading h1 {
   margin: 25px 0 22px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Fraunces", "Newsreader", Georgia, serif;
   font-size: clamp(56px, 7vw, 94px);
   line-height: 0.92;
   letter-spacing: -0.07em;
@@ -137,7 +137,7 @@
 
 .payment-summary h2 {
   margin: 10px 0 5px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Fraunces", "Newsreader", Georgia, serif;
   font-size: 27px;
 }
 
@@ -182,7 +182,7 @@
 
 .methods-heading h3 {
   margin: 10px 0 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Fraunces", "Newsreader", Georgia, serif;
   font-size: 27px;
 }
 
@@ -254,7 +254,7 @@
 }
 
 .method-info strong {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Fraunces", "Newsreader", Georgia, serif;
   font-size: 17px;
 }
 
@@ -306,7 +306,7 @@
 }
 
 .selected-payment strong {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Fraunces", "Newsreader", Georgia, serif;
   font-size: 22px;
 }
 
