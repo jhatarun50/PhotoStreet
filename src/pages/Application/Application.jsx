@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
 import "./Application.css";
 
 const services = [
@@ -760,45 +761,43 @@ function Application() {
       </nav>
 
       <section className="hero" id="top">
-        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
-          <source src="/videos/application-bg.mp4" type="video/mp4" />
-        </video>
-        <div className="hero-shade" />
-        <div className="hero-grain" />
-
         <div className="hero-copy">
-          <small>PHOTOSTREETS 2.0 · E-COMMERCE OPERATING SYSTEM</small>
+          <small><i /> E-COMMERCE GROWTH AGENCY</small>
           <h1>
-            From Product Brief
-            <br />
-            to Final <em>Delivery.</em>
+            We make your<br />
+            products look<br />
+            better <em>— and sell more.</em>
           </h1>
           <p>
-            Plan e-commerce content, manage production, review deliverables,
-            approve assets and track every project from one connected workspace.
+            Meta &amp; Google Ads, SEO, product photography and Shopify
+            websites for D2C brands and marketplace sellers. One team, from
+            shoot to sales.
           </p>
           <div className="hero-actions">
-            <button className="primary" type="button" onClick={openProjectModal}>Book E-commerce Consultation — ₹500 →</button>
-            <button className="secondary" type="button" onClick={() => scrollToSection("platform")}>Explore Client Portal →</button>
+            <button className="primary" type="button" onClick={openProjectModal}>Book a call <span aria-hidden="true">↗</span></button>
+            <button className="secondary" type="button" onClick={() => scrollToSection("work")}>Explore our work <span aria-hidden="true">↓</span></button>
           </div>
-          <div className="hero-trust-row">
-            <span><i /> Production</span>
-            <span><i /> Review</span>
-            <span><i /> Approval</span>
-            <span><i /> Delivery</span>
-          </div>
+          <div className="hero-proof"><span>CONTENT</span><i /> <span>PERFORMANCE</span><i /> <span>GROWTH</span></div>
         </div>
 
-        <div className="hero-bottom-note">
-          <span>CREATIVE PRODUCTION</span>
-          <span>×</span>
-          <span>CLIENT COLLABORATION</span>
-          <span>×</span>
-          <span>E-COMMERCE OPERATIONS</span>
+        <div className="hero-visual" aria-label="Product campaign creative preview">
+          <motion.div className="hero-story-card hero-story-back" initial={{ rotate: -7 }} whileHover={{ y: -7, rotate: -8.5 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
+            <div className="story-card-label"><span>PRODUCT</span><span>STORY</span></div>
+            <div className="story-card-image"><img src={services[2].image} alt="Lifestyle product campaign" /></div>
+            <span className="story-card-caption">MADE TO STAND OUT</span>
+          </motion.div>
+          <motion.div className="hero-story-card hero-story-front" initial={{ rotate: 5 }} whileHover={{ y: -9, rotate: 6.5 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
+            <div className="product-image-frame"><img src={services[0].image} alt="Product photography campaign" /></div>
+            <span className="product-mark">PS</span>
+          </motion.div>
+          <motion.div className="hero-float-note" whileHover={{ y: -6, scale: 1.025 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
+            <small>CREATIVE × PERFORMANCE</small>
+            <strong>From scroll<br />to <em>sale.</em></strong>
+            <span>One growth partner.</span>
+          </motion.div>
         </div>
       </section>
 
-      {/* Product is intentionally separated from the video hero. */}
       <section className="product-preview" id="platform">
         <div className="product-preview-head">
           <div>
