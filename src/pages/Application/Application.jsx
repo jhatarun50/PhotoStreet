@@ -371,6 +371,9 @@ function Application() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("platform");
   const [service, setService] = useState(0);
+  const [activeServiceIndex, setActiveServiceIndex] = useState(0);
+  const [brandMotionPaused, setBrandMotionPaused] = useState(false);
+  const [imageMotionPaused, setImageMotionPaused] = useState(false);
   const [step, setStep] = useState(2);
   const [aiFeature, setAiFeature] = useState(0);
   const [dashboardIndex, setDashboardIndex] = useState(0);
@@ -759,6 +762,12 @@ function Application() {
 
   const filters = ["All", ...Array.from(new Set(workItems.map((item) => item.category)))];
   const visibleWork = workFilter === "All" ? workItems : workItems.filter((item) => item.category === workFilter);
+  const selectedService = services[activeServiceIndex];
+  const chooseServiceTab = (nextIndex) => {
+    const next = (nextIndex + services.length) % services.length;
+    setActiveServiceIndex(next);
+    document.getElementById(`service-tab-${next}`)?.focus();
+  };
 
   return (
     <div className="application-page">
@@ -803,26 +812,19 @@ function Application() {
           <div className="hero-proof"><span>CONTENT</span><i /> <span>PERFORMANCE</span><i /> <span>GROWTH</span></div>
         </div>
 
-        <div className="hero-visual" aria-label="Product campaign creative preview">
-          <motion.div className="hero-story-card hero-story-back" initial={{ rotate: -7 }} whileHover={{ y: -7, rotate: -8.5 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
-            <div className="story-card-label"><span>PRODUCT</span><span>STORY</span></div>
-            <div className="story-card-image"><img src={services[2].image} alt="Lifestyle product campaign" /></div>
-            <span className="story-card-caption">MADE TO STAND OUT</span>
-          </motion.div>
-          <motion.div className="hero-story-card hero-story-front" initial={{ rotate: 5 }} whileHover={{ y: -9, rotate: 6.5 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
-            <div className="product-image-frame"><img src={services[0].image} alt="Product photography campaign" /></div>
-            <span className="product-mark">PS</span>
-          </motion.div>
-          <motion.div className="hero-float-note" whileHover={{ y: -6, scale: 1.025 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
-            <small>CREATIVE × PERFORMANCE</small>
-            <strong>From scroll<br />to <em>sale.</em></strong>
-            <span>One growth partner.</span>
-          </motion.div>
+        <div className="hero-visual" aria-label="Featured product campaign">
+          <motion.article className="hero-feature-card" whileHover={{ y: -7 }} transition={{ type: "spring", stiffness: 260, damping: 22 }}>
+            <img src={services[0].image} alt="Minimal watch photographed for an e-commerce campaign" />
+            <div className="hero-feature-shade" />
+            <span className="hero-feature-index">01 / PHOTOSTREET STUDIO</span>
+            <div className="hero-feature-caption"><small>PRODUCT PHOTOGRAPHY</small><strong>Made to be remembered.</strong></div>
+          </motion.article>
         </div>
       </section>
 
-      <section className="brand-marquee" aria-label="Brand wordmark showcase">
+      <section className={"brand-marquee" + (brandMotionPaused ? " is-paused" : "")} aria-label="Brand wordmark showcase">
         <span className="brand-marquee-label">BRAND STORIES IN MOTION</span>
+        <button className="motion-toggle brand-motion-toggle" type="button" onClick={() => setBrandMotionPaused((paused) => !paused)} aria-pressed={brandMotionPaused}>{brandMotionPaused ? "Play brand names" : "Pause brand names"}</button>
         <div className="brand-marquee-window" aria-hidden="true">
           {brandMarqueeRows.map((brands, rowIndex) => {
             const repeatedBrands = [...brands, ...brands];
@@ -837,6 +839,43 @@ function Application() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <section className="services-editorial-section" id="services">
+        <div className="services-editorial-heading">
+          <div><small>WHAT WE DO</small><h2>Thoughtful work.<br /><em>Beautifully made.</em></h2></div>
+          <p>One considered creative partner for product stories that earn attention and move people to act.</p>
+        </div>
+        <div className="services-editorial-card">
+          <div className="services-editorial-list" role="tablist" aria-label="Our services" aria-orientation="vertical">
+            {services.map((item, index) => (
+              <button id={`service-tab-${index}`} className={index === activeServiceIndex ? "service-editorial-tab active" : "service-editorial-tab"} type="button" role="tab" aria-selected={index === activeServiceIndex} aria-controls="service-editorial-panel" tabIndex={index === activeServiceIndex ? 0 : -1} key={item.code} onClick={() => setActiveServiceIndex(index)} onKeyDown={(event) => {
+                if (event.key === "ArrowDown") { event.preventDefault(); chooseServiceTab(index + 1); }
+                if (event.key === "ArrowUp") { event.preventDefault(); chooseServiceTab(index - 1); }
+                if (event.key === "Home") { event.preventDefault(); chooseServiceTab(0); }
+                if (event.key === "End") { event.preventDefault(); chooseServiceTab(services.length - 1); }
+              }}>
+                <span className="service-tab-number">0{index + 1}</span><span className="service-tab-title">{item.title}</span><span className="service-tab-arrow" aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+          <div className="services-editorial-panel" id="service-editorial-panel" role="tabpanel" aria-labelledby={`service-tab-${activeServiceIndex}`} tabIndex={0}>
+            <motion.div className="service-editorial-image" key={selectedService.code} initial={{ opacity: 0.65, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }}>
+              <img src={selectedService.image} alt={`${selectedService.title} campaign example`} />
+              <span className="service-image-code">{selectedService.code} / 0{activeServiceIndex + 1}</span>
+              <div className="service-image-copy"><small>{selectedService.meta}</small><h3>{selectedService.title}</h3><p>{selectedService.desc}</p><button type="button" className="service-explore-button" onClick={() => { setWorkFilter(selectedService.title); scrollToSection("work"); }}>Explore this service <span aria-hidden="true">↗</span></button></div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      <section className={"image-marquee" + (imageMotionPaused ? " is-paused" : "")} aria-label="Selected product and campaign photography">
+        <div className="image-marquee-heading"><div><small>MADE TO BE SEEN</small><h2>A few frames from <em>the studio.</em></h2></div><button className="motion-toggle" type="button" onClick={() => setImageMotionPaused((paused) => !paused)} aria-pressed={imageMotionPaused}>{imageMotionPaused ? "Play images" : "Pause images"}</button></div>
+        <div className="image-marquee-window" aria-hidden="true">
+          {[0, 1].map((row) => <div className={`image-marquee-track image-marquee-track-${row + 1}`} key={row}>
+            {[...workItems, ...workItems].map((item, index) => <div className="image-marquee-item" key={`${row}-${item.title}-${index}`}><img src={item.image} alt="" loading="lazy" /></div>)}
+          </div>)}
         </div>
       </section>
 
