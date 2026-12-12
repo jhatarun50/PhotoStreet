@@ -1,69 +1,87 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import "./Application.css";
 
 const services = [
   {
+    id: "web",
     code: "WEB",
-    accent: "#22d3ee",
     title: "Web Development",
+    eyebrow: "Build",
     desc: "Fast, conversion-ready websites and online stores, built to grow with your brand.",
     image:
-      "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=1200&q=85",
-    meta: "Business sites · E-commerce · Landing pages",
+      "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=1400&q=85",
+    focal: "70% 35%",
+    cta: "Explore web development",
     subServices: ["Business Websites", "E-commerce Stores", "Landing Pages", "Website Redesign", "CMS & Maintenance", "Speed & Performance"],
+    theme: { accent: "#22d3ee", fill: "#06b6d4", deep: "#04222b", hi: "#bdf4ff", glow: "#0891b2", onFill: "#04141a" },
   },
   {
+    id: "seo",
     code: "SEO",
-    accent: "#d9ff45",
     title: "SEO",
+    eyebrow: "Get Found",
     desc: "Get found on Google and turn search into steady, compounding traffic and enquiries.",
     image:
-      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85",
-    meta: "Technical · On-page · Local",
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=85",
+    focal: "65% 40%",
+    cta: "Explore SEO",
     subServices: ["Technical SEO Audits", "Keyword Research", "On-Page SEO", "Local SEO", "Content Strategy", "Rank & Traffic Reporting"],
+    theme: { accent: "#a3e635", fill: "#84cc16", deep: "#10200a", hi: "#eaffc2", glow: "#65a30d", onFill: "#0e1603" },
   },
   {
+    id: "brand",
     code: "BRAND",
-    accent: "#a78bfa",
     title: "Brand Management",
+    eyebrow: "Identity",
     desc: "A clear identity and consistent voice that make your brand easy to remember and trust.",
     image:
-      "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=1200&q=85",
-    meta: "Strategy · Identity · Guidelines",
+      "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=1400&q=85",
+    focal: "60% 45%",
+    cta: "Explore brand management",
     subServices: ["Brand Strategy", "Logo & Identity", "Brand Guidelines", "Naming & Messaging", "Rebranding", "Campaign Creatives"],
+    theme: { accent: "#a78bfa", fill: "#8b5cf6", deep: "#160d33", hi: "#e6dcff", glow: "#7c3aed", onFill: "#ffffff" },
   },
   {
+    id: "photo",
     code: "PHOTO",
-    accent: "#fbbf24",
     title: "Brand Photography",
+    eyebrow: "Visuals",
     desc: "Scroll-stopping product, lifestyle and campaign photography for every channel.",
     image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85",
-    meta: "Product · Lifestyle · Campaign",
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=85",
+    focal: "65% 40%",
+    cta: "Explore brand photography",
     subServices: ["Product Photography", "Lifestyle Shoots", "Fashion & Model Shoots", "Corporate Photography", "Creative Direction", "Retouching & Delivery"],
+    theme: { accent: "#fbbf24", fill: "#f59e0b", deep: "#2b1704", hi: "#ffe9b3", glow: "#d97706", onFill: "#1a0e02" },
   },
   {
+    id: "social",
     code: "SOCIAL",
-    accent: "#f472b6",
     title: "Social Media Management",
+    eyebrow: "Engage",
     desc: "Always-on content and community management that keeps your audience engaged and growing.",
     image:
-      "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fit=crop&w=1200&q=85",
-    meta: "Content · Reels · Community",
+      "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fit=crop&w=1400&q=85",
+    focal: "60% 40%",
+    cta: "Explore social media",
     subServices: ["Content Calendars", "Reels & Short Video", "Post & Story Design", "Community Management", "Influencer Collabs", "Monthly Reporting"],
+    theme: { accent: "#f472b6", fill: "#ec4899", deep: "#2e0a20", hi: "#ffd6ec", glow: "#db2777", onFill: "#ffffff" },
   },
   {
+    id: "ads",
     code: "ADS",
-    accent: "#fb7185",
     title: "Ads & Performance",
+    eyebrow: "Convert",
     desc: "Targeted Meta and Google campaigns engineered for leads, sales and measurable ROI.",
     image:
-      "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1200&q=85",
-    meta: "Meta · Google · Remarketing",
+      "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1400&q=85",
+    focal: "60% 40%",
+    cta: "Explore ads & performance",
     subServices: ["Meta (FB/IG) Ads", "Google Search Ads", "YouTube Ads", "Remarketing", "Offer & Funnel Strategy", "Analytics & ROAS Reporting"],
+    theme: { accent: "#ff6a3d", fill: "#f04e23", deep: "#2a0d06", hi: "#ffd9cc", glow: "#ea4a1f", onFill: "#ffffff" },
   },
 ];
 
@@ -149,6 +167,74 @@ function HeroFlipPage({ photo, label, flipped, isTop, zIndex, liftPeak, reduceMo
         style={{ backfaceVisibility: "hidden", transform: "rotate3d(1, -1, 0, 180deg)" }}
       >
         <img src={photo.src} alt="" draggable={false} />
+        <div className="hero-flip-sheen" />
+      </div>
+    </motion.div>
+  );
+}
+
+// One scene page of the services stack: stapled-page flip (rotate3d about the
+// top-left diagonal axis) with the cinematic grade layers inside the front face.
+function ServiceScenePage({ service, flipped, isTop, zIndex, liftPeak, reduceMotion, pointerX, pointerY }) {
+  const progress = useMotionValue(0);
+
+  useEffect(() => {
+    const target = flipped ? 1 : 0;
+    if (progress.get() === target) return undefined;
+    const controls = animate(progress, target, {
+      duration: reduceMotion ? 0.2 : 1.0,
+      ease: [0.45, 0, 0.2, 1],
+    });
+    return () => controls.stop();
+  }, [flipped, progress, reduceMotion]);
+
+  const angle = useTransform(progress, [0, 1], [0, 180]);
+  const lift = useTransform(progress, [0, 0.5, 1], [0, liftPeak, 0]);
+  const transform = useMotionTemplate`translateZ(${lift}px) rotate3d(1, -1, 0, ${angle}deg)`;
+  const opacity = useTransform(progress, [0, 0.75, 1], [1, 1, 0]);
+  const edgeShade = useTransform(progress, [0, 0.5, 1], [0, 0.35, 0]);
+  const shadowOpacity = useTransform(progress, [0, 0.5, 1], [0.15, 0.5, 0]);
+  const boxShadow = useMotionTemplate`0 ${lift}px ${lift}px rgba(0,0,0,${shadowOpacity})`;
+  const imgXSpring = useSpring(pointerX, { stiffness: 120, damping: 20 });
+  const imgYSpring = useSpring(pointerY, { stiffness: 120, damping: 20 });
+  const imgX = useTransform(imgXSpring, [0, 1], [10, -10]);
+  const imgY = useTransform(imgYSpring, [0, 1], [8, -8]);
+
+  return (
+    <motion.div
+      className="svc-page"
+      aria-hidden={!isTop || undefined}
+      style={{
+        zIndex,
+        transformOrigin: "0% 0%",
+        transformStyle: "preserve-3d",
+        transform,
+        opacity,
+        pointerEvents: "none",
+      }}
+    >
+      <motion.div className="svc-page-front" style={{ backfaceVisibility: "hidden", boxShadow }}>
+        <motion.div
+          className="svc-page-imgwrap"
+          initial={{ scale: 1.12 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1.4, ease: "easeOut" }}
+          style={{ x: imgX, y: imgY }}
+        >
+          <img src={service.image} alt={isTop ? `${service.title} visual` : ""} draggable={false} style={{ objectPosition: service.focal }} />
+        </motion.div>
+        <div className="svc-grade-color" />
+        <div className="svc-grade-hi" />
+        <div className="svc-light-leak" />
+        <div className="svc-scrim" />
+        <div className="svc-vignette" />
+        <div className="svc-grain" />
+        <div className="svc-letterbox svc-letterbox-top" />
+        <div className="svc-letterbox svc-letterbox-bottom" />
+        <motion.div className="svc-edge-shade" style={{ opacity: edgeShade }} />
+      </motion.div>
+      <div className="svc-page-back" aria-hidden="true" style={{ backfaceVisibility: "hidden", transform: "rotate3d(1, -1, 0, 180deg)" }}>
+        <img src={service.image} alt="" draggable={false} style={{ objectPosition: service.focal }} />
         <div className="hero-flip-sheen" />
       </div>
     </motion.div>
@@ -366,7 +452,10 @@ function Application() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("platform");
   const [service, setService] = useState(0);
-  const [activeServiceIndex, setActiveServiceIndex] = useState(0);
+  const [svcCounter, setSvcCounter] = useState(0);
+  const [svcManual, setSvcManual] = useState(false);
+  const [svcHoverPaused, setSvcHoverPaused] = useState(false);
+  const [svcDocHidden, setSvcDocHidden] = useState(false);
   const [step, setStep] = useState(2);
   const [aiFeature, setAiFeature] = useState(0);
   const [dashboardIndex, setDashboardIndex] = useState(0);
@@ -803,12 +892,66 @@ function Application() {
 
   const filters = ["All", ...Array.from(new Set(workItems.map((item) => item.category)))];
   const visibleWork = workFilter === "All" ? workItems : workItems.filter((item) => item.category === workFilter);
+  const activeServiceIndex = svcCounter % services.length;
   const selectedService = services[activeServiceIndex];
+  const selectService = (nextIndex) => {
+    const n = services.length;
+    const target = ((nextIndex % n) + n) % n;
+    setSvcManual(true);
+    setSvcCounter((current) => {
+      const delta = (target - (current % n) + n) % n;
+      return delta === 0 ? current : current + delta;
+    });
+  };
   const chooseServiceTab = (nextIndex) => {
-    const next = (nextIndex + services.length) % services.length;
-    setActiveServiceIndex(next);
+    const n = services.length;
+    const next = ((nextIndex % n) + n) % n;
+    selectService(next);
     document.getElementById(`service-tab-${next}`)?.focus();
   };
+  const svcAutoPaused = svcHoverPaused || svcDocHidden;
+  const svcAutoRunning = !svcManual && !svcAutoPaused && !reduceMotion;
+  useEffect(() => {
+    if (!svcAutoRunning) return undefined;
+    const t = setTimeout(() => setSvcCounter((current) => current + 1), 7000);
+    return () => clearTimeout(t);
+  }, [svcCounter, svcAutoRunning]);
+  useEffect(() => {
+    const onVisibility = () => setSvcDocHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+  // Services stage pointer spotlight + parallax (MotionValues, no re-renders)
+  const svcSpotX = useMotionValue(0);
+  const svcSpotY = useMotionValue(0);
+  const svcPointerX = useMotionValue(0.5);
+  const svcPointerY = useMotionValue(0.5);
+  const svcSpotlight = useMotionTemplate`radial-gradient(420px circle at ${svcSpotX}px ${svcSpotY}px, color-mix(in oklab, var(--hi) 28%, transparent), transparent 60%)`;
+  const svcTextXSpring = useSpring(svcPointerX, { stiffness: 120, damping: 20 });
+  const svcTextYSpring = useSpring(svcPointerY, { stiffness: 120, damping: 20 });
+  const svcTextX = useTransform(svcTextXSpring, [0, 1], [-4, 4]);
+  const svcTextY = useTransform(svcTextYSpring, [0, 1], [-3, 3]);
+  const handleSvcPointerMove = (event) => {
+    if (event.pointerType !== "mouse") return;
+    const r = event.currentTarget.getBoundingClientRect();
+    svcSpotX.set(event.clientX - r.left);
+    svcSpotY.set(event.clientY - r.top);
+    svcPointerX.set((event.clientX - r.left) / r.width);
+    svcPointerY.set((event.clientY - r.top) / r.height);
+  };
+  const svcVars = {
+    "--accent": selectedService.theme.accent,
+    "--fill": selectedService.theme.fill,
+    "--deep": selectedService.theme.deep,
+    "--hi": selectedService.theme.hi,
+    "--glow": selectedService.theme.glow,
+    "--on-fill": selectedService.theme.onFill,
+  };
+  const svcLiftPeak = reduceMotion ? 0 : 90;
+  const svcPageIds = [];
+  for (let id = svcCounter - 3; id <= svcCounter + 1; id++) if (id >= 0) svcPageIds.push(id);
+  const svcTextInit = reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18 };
+  const svcTextShow = (delay) => ({ opacity: 1, y: 0, transition: { duration: reduceMotion ? 0.2 : 0.5, delay: reduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] } });
 
   return (
     <div className="application-page">
@@ -903,7 +1046,20 @@ function Application() {
         </motion.div>
       </motion.section>
 
-      <motion.section className="services-editorial-section" id="services" variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce}>
+      <motion.section
+        className="services-editorial-section"
+        id="services"
+        variants={fadeUp}
+        initial="hidden"
+        whileInView="show"
+        viewport={viewportOnce}
+        style={svcVars}
+        data-paused={svcAutoPaused || undefined}
+        onMouseEnter={() => setSvcHoverPaused(true)}
+        onMouseLeave={() => setSvcHoverPaused(false)}
+        onFocusCapture={() => setSvcHoverPaused(true)}
+        onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSvcHoverPaused(false); }}
+      >
         <motion.div className="services-editorial-heading" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
           <motion.div variants={fadeUp}><small>ALL OUR SERVICES</small><h2>Everything your brand<br />needs to <em>grow online.</em></h2></motion.div>
           <motion.p variants={fadeUp}>Websites, SEO, brand management, photography, social media and ads — one partner for strategy, creation and measured growth.</motion.p>
@@ -911,22 +1067,80 @@ function Application() {
         <motion.div className="services-editorial-card" variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce}>
           <div className="services-editorial-list" role="tablist" aria-label="Our services" aria-orientation="vertical">
             {services.map((item, index) => (
-              <motion.button whileTap={{ scale: 0.98 }} id={`service-tab-${index}`} className={index === activeServiceIndex ? "service-editorial-tab active" : "service-editorial-tab"} type="button" role="tab" aria-selected={index === activeServiceIndex} aria-controls="service-editorial-panel" tabIndex={index === activeServiceIndex ? 0 : -1} key={item.code} style={{ "--svc-accent": item.accent }} onClick={() => setActiveServiceIndex(index)} onKeyDown={(event) => {
+              <motion.button whileHover={{ x: 6 }} whileTap={{ scale: 0.98 }} id={`service-tab-${index}`} className={index === activeServiceIndex ? "service-editorial-tab active" : "service-editorial-tab"} type="button" role="tab" aria-selected={index === activeServiceIndex} aria-controls="service-editorial-panel" tabIndex={index === activeServiceIndex ? 0 : -1} key={item.code} style={{ "--svc-accent": item.theme.accent }} onClick={() => selectService(index)} onKeyDown={(event) => {
                 if (event.key === "ArrowDown") { event.preventDefault(); chooseServiceTab(index + 1); }
                 if (event.key === "ArrowUp") { event.preventDefault(); chooseServiceTab(index - 1); }
                 if (event.key === "Home") { event.preventDefault(); chooseServiceTab(0); }
                 if (event.key === "End") { event.preventDefault(); chooseServiceTab(services.length - 1); }
               }}>
-                <span className="service-tab-number">0{index + 1}</span><span className="service-tab-title">{item.title}</span><span className="service-tab-arrow" aria-hidden="true">↗</span>
+                <span className="service-tab-number">0{index + 1}</span><span className="service-tab-title">{item.title}</span><span className="service-tab-arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
+                {index === activeServiceIndex && (
+                  <>
+                    <motion.span layoutId="svc-indicator" className="service-tab-indicator" transition={{ type: "spring", stiffness: 380, damping: 34 }} />
+                    {svcAutoRunning && (
+                      <span className="service-tab-progress-track" aria-hidden="true">
+                        <span key={`${svcCounter}-${svcManual}`} className="service-tab-progress" />
+                      </span>
+                    )}
+                  </>
+                )}
               </motion.button>
             ))}
           </div>
-          <div className="services-editorial-panel" id="service-editorial-panel" role="tabpanel" aria-labelledby={`service-tab-${activeServiceIndex}`} tabIndex={0}>
-            <motion.div className="service-editorial-image" key={selectedService.code} style={{ "--svc-accent": selectedService.accent }} initial={{ opacity: 0.65, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }}>
-              <img src={selectedService.image} alt={`${selectedService.title} campaign example`} />
-              <span className="service-image-code">{selectedService.code} / 0{activeServiceIndex + 1}</span>
-              <div className="service-image-copy"><small>{selectedService.meta}</small><h3>{selectedService.title}</h3><p>{selectedService.desc}</p><div className="service-sub-list" aria-label={`${selectedService.title} includes`}>{selectedService.subServices.map((sub) => <span key={sub}>{sub}</span>)}</div><button type="button" className="service-explore-button" onClick={() => { setWorkFilter(selectedService.title); scrollToSection("work"); }}>Explore this service <span aria-hidden="true">↗</span></button></div>
+          <div className="service-stage" id="service-editorial-panel" role="tabpanel" aria-labelledby={`service-tab-${activeServiceIndex}`} tabIndex={0} onPointerMove={handleSvcPointerMove}>
+            {svcPageIds.map((id) => {
+              const sceneIndex = ((id % services.length) + services.length) % services.length;
+              return (
+                <ServiceScenePage
+                  key={id}
+                  service={services[sceneIndex]}
+                  flipped={id < svcCounter}
+                  isTop={id === svcCounter}
+                  zIndex={id < svcCounter ? 20 + id : id === svcCounter ? 10 : 5}
+                  liftPeak={svcLiftPeak}
+                  reduceMotion={reduceMotion}
+                  pointerX={svcPointerX}
+                  pointerY={svcPointerY}
+                />
+              );
+            })}
+            <div className="svc-spotlight" style={{ background: svcSpotlight }} aria-hidden="true" />
+            <div key={svcCounter} className="svc-streak" aria-hidden="true" />
+            <motion.div className="svc-text-zone" style={{ x: svcTextX, y: svcTextY }}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div
+                  key={selectedService.id}
+                  className="svc-text-block"
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                >
+                  <motion.small className="svc-eyebrow" initial={svcTextInit} animate={svcTextShow(0.25)}>{selectedService.eyebrow}</motion.small>
+                  <h3 className="svc-title"><span className="svc-title-mask"><motion.span className="svc-title-line" initial={{ y: "100%" }} animate={{ y: "0%" }} transition={{ duration: reduceMotion ? 0.2 : 0.6, delay: reduceMotion ? 0 : 0.31, ease: [0.22, 1, 0.36, 1] }}>{selectedService.title}</motion.span></span></h3>
+                  <motion.p className="svc-blurb" initial={svcTextInit} animate={svcTextShow(0.37)}>{selectedService.desc}</motion.p>
+                  <motion.ul className="svc-chips" initial={svcTextInit} animate={svcTextShow(0.43)} aria-label={`${selectedService.title} includes`}>
+                    {selectedService.subServices.map((sub) => <li key={sub}><span className="svc-chip">{sub}</span></li>)}
+                  </motion.ul>
+                  <motion.div initial={svcTextInit} animate={svcTextShow(0.7)}>
+                    <button type="button" className="svc-cta" onClick={() => { setWorkFilter(selectedService.title); scrollToSection("work"); }}>
+                      {selectedService.cta}
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+                    </button>
+                  </motion.div>
+                </motion.div>
+              </AnimatePresence>
             </motion.div>
+            <div className="svc-scene-bars" role="tablist" aria-label="Service scenes">
+              {services.map((scene, sceneIndex) => (
+                <button
+                  key={scene.id}
+                  type="button"
+                  role="tab"
+                  className={sceneIndex === activeServiceIndex ? "svc-scene-bar active" : "svc-scene-bar"}
+                  aria-selected={sceneIndex === activeServiceIndex}
+                  aria-label={`Show service ${sceneIndex + 1} of 6: ${scene.title}`}
+                  onClick={() => selectService(sceneIndex)}
+                />
+              ))}
+            </div>
           </div>
         </motion.div>
       </motion.section>
