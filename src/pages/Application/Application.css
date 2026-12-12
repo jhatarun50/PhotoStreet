@@ -1441,3 +1441,8 @@ body{font-family:ui-sans-serif,system-ui,sans-serif}
 /* Hero photo flip deck affordance */
 .application-page .hero-feature-card{cursor:pointer}
 .application-page .hero-feature-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+/* Page-flip stack: perspective on the stage, next photo underneath */
+.application-page .hero-card-stack{perspective:1400px}
+.application-page .hero-card-under{position:absolute;inset:0;z-index:1}
+.application-page .hero-flip-card{position:absolute;inset:0;z-index:2;cursor:pointer}
+.application-page .hero-flip-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
