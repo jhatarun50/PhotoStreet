@@ -1,59 +1,159 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
+import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import "./Application.css";
 
 const services = [
   {
-    code: "PHOTO",
-    title: "Product Photography",
-    desc: "Studio, catalogue, lifestyle and 360° product imagery.",
+    code: "WEB",
+    accent: "#22d3ee",
+    title: "Web Development",
+    desc: "Fast, conversion-ready websites and online stores, built to grow with your brand.",
     image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85",
-    meta: "Studio · PDP · 360°",
+      "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=1200&q=85",
+    meta: "Business sites · E-commerce · Landing pages",
+    subServices: ["Business Websites", "E-commerce Stores", "Landing Pages", "Website Redesign", "CMS & Maintenance", "Speed & Performance"],
   },
   {
-    code: "VIDEO",
-    title: "Product Video",
-    desc: "Reels, product films, launches and conversion-focused video.",
+    code: "SEO",
+    accent: "#d9ff45",
+    title: "SEO",
+    desc: "Get found on Google and turn search into steady, compounding traffic and enquiries.",
     image:
-      "https://images.unsplash.com/photo-1492724441997-5dc865305da7?auto=format&fit=crop&w=1200&q=85",
-    meta: "Reels · Films · Ads",
-  },
-  {
-    code: "ECOM",
-    title: "E-commerce Content",
-    desc: "Marketplace-ready visual systems for every product and channel.",
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85",
-    meta: "Amazon · Shopify · PDP",
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85",
+    meta: "Technical · On-page · Local",
+    subServices: ["Technical SEO Audits", "Keyword Research", "On-Page SEO", "Local SEO", "Content Strategy", "Rank & Traffic Reporting"],
   },
   {
     code: "BRAND",
-    title: "Brand Campaigns",
-    desc: "Campaign concepts and visual worlds built around your brand.",
+    accent: "#a78bfa",
+    title: "Brand Management",
+    desc: "A clear identity and consistent voice that make your brand easy to remember and trust.",
     image:
-      "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85",
-    meta: "Campaign · Launch · Brand",
+      "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=1200&q=85",
+    meta: "Strategy · Identity · Guidelines",
+    subServices: ["Brand Strategy", "Logo & Identity", "Brand Guidelines", "Naming & Messaging", "Rebranding", "Campaign Creatives"],
+  },
+  {
+    code: "PHOTO",
+    accent: "#fbbf24",
+    title: "Brand Photography",
+    desc: "Scroll-stopping product, lifestyle and campaign photography for every channel.",
+    image:
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85",
+    meta: "Product · Lifestyle · Campaign",
+    subServices: ["Product Photography", "Lifestyle Shoots", "Fashion & Model Shoots", "Corporate Photography", "Creative Direction", "Retouching & Delivery"],
   },
   {
     code: "SOCIAL",
-    title: "Social Content",
-    desc: "Content packages designed for organic social, ads and launches.",
+    accent: "#f472b6",
+    title: "Social Media Management",
+    desc: "Always-on content and community management that keeps your audience engaged and growing.",
     image:
       "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fit=crop&w=1200&q=85",
-    meta: "Social · Ads · Launches",
+    meta: "Content · Reels · Community",
+    subServices: ["Content Calendars", "Reels & Short Video", "Post & Story Design", "Community Management", "Influencer Collabs", "Monthly Reporting"],
   },
   {
-    code: "UGC",
-    title: "Creator / UGC",
-    desc: "Creator-led product stories that feel native to the channel.",
+    code: "ADS",
+    accent: "#fb7185",
+    title: "Ads & Performance",
+    desc: "Targeted Meta and Google campaigns engineered for leads, sales and measurable ROI.",
     image:
-      "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85",
-    meta: "UGC · Creator · Lifestyle",
+      "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1200&q=85",
+    meta: "Meta · Google · Remarketing",
+    subServices: ["Meta (FB/IG) Ads", "Google Search Ads", "YouTube Ads", "Remarketing", "Offer & Funnel Strategy", "Analytics & ROAS Reporting"],
   },
 ];
+
+// Hero photo flip deck (brand photography frames, cycled on click)
+const heroPhotos = [
+  { src: services[3].image, alt: "Minimal watch photographed for a brand photography campaign" },
+  { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85", alt: "Red sneaker photographed for an editorial brand campaign" },
+  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85", alt: "Lifestyle shopping photography for a fashion brand campaign" },
+];
+
+function renderHeroCard(photo, label, decorative = false) {
+  return (
+    <>
+      <img src={photo.src} alt={decorative ? "" : photo.alt} draggable={false} />
+      <div className="hero-feature-shade" />
+      <span className="hero-feature-index">{label}</span>
+      <div className="hero-feature-caption">
+        <small>Brand photography</small>
+        <strong>Made to be remembered.</strong>
+        <span className="hero-feature-tags" aria-hidden="true"><span>Product</span><span>Lifestyle</span><span>Campaigns</span></span>
+      </div>
+    </>
+  );
+}
+
+// One sheet of the stapled stack. progress 0 = flat on top of the stack,
+// 1 = fully turned over about the diagonal axis through the top-left staple.
+// Axis (1, -1, 0) (equivalent landing spot to (-1, 1, 0)) is chosen so the
+// bottom-right corner lifts TOWARD the viewer first (verified in browser).
+function HeroFlipPage({ photo, label, flipped, isTop, zIndex, liftPeak, reduceMotion, onAdvance }) {
+  const progress = useMotionValue(0);
+
+  useEffect(() => {
+    const target = flipped ? 1 : 0;
+    if (progress.get() === target) return undefined;
+    const controls = animate(progress, target, {
+      duration: reduceMotion ? 0.2 : 1.0,
+      ease: [0.45, 0, 0.2, 1],
+    });
+    return () => controls.stop();
+  }, [flipped, progress, reduceMotion]);
+
+  const angle = useTransform(progress, [0, 1], [0, 180]);
+  const lift = useTransform(progress, [0, 0.5, 1], [0, liftPeak, 0]);
+  const transform = useMotionTemplate`translateZ(${lift}px) rotate3d(1, -1, 0, ${angle}deg)`;
+  const opacity = useTransform(progress, [0, 0.75, 1], [1, 1, 0]);
+  const edgeShade = useTransform(progress, [0, 0.5, 1], [0, 0.35, 0]);
+  const shadowOpacity = useTransform(progress, [0, 0.5, 1], [0.15, 0.5, 0]);
+  const boxShadow = useMotionTemplate`0 ${lift}px ${lift}px rgba(0,0,0,${shadowOpacity})`;
+
+  return (
+    <motion.div
+      className="hero-flip-page"
+      style={{
+        zIndex,
+        transformOrigin: "0% 0%",
+        transformStyle: "preserve-3d",
+        transform,
+        opacity,
+        pointerEvents: isTop ? "auto" : "none",
+        cursor: isTop ? "pointer" : "default",
+      }}
+      onClick={isTop ? onAdvance : undefined}
+      role={isTop ? "button" : undefined}
+      tabIndex={isTop ? 0 : undefined}
+      aria-label={isTop ? "Flip photo to show the next brand photography image" : undefined}
+      aria-hidden={!isTop || undefined}
+      title={isTop ? "Click to flip photo" : undefined}
+      onKeyDown={isTop ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onAdvance(); } } : undefined}
+    >
+      {/* FRONT FACE: the photo */}
+      <motion.div
+        className="hero-feature-card"
+        style={{ backfaceVisibility: "hidden", boxShadow }}
+      >
+        {renderHeroCard(photo, label, !isTop)}
+        <motion.div className="hero-flip-shade" style={{ opacity: edgeShade }} />
+      </motion.div>
+      {/* BACK FACE: blank paper, pre-rotated 180° about the same axis so it reads upright after the flip */}
+      <div
+        className="hero-flip-back"
+        aria-hidden="true"
+        style={{ backfaceVisibility: "hidden", transform: "rotate3d(1, -1, 0, 180deg)" }}
+      >
+        <img src={photo.src} alt="" draggable={false} />
+        <div className="hero-flip-sheen" />
+      </div>
+    </motion.div>
+  );
+}
 
 // Fictional sample wordmarks; each entry can be replaced by a logo asset later.
 const brandMarqueeRows = [
@@ -81,171 +181,66 @@ const brandMarqueeRows = [
 
 const workItems = [
   {
-    category: "Product Photography",
+    category: "Brand Photography",
     title: "Product-first visuals",
     tag: "STUDIO",
-    image: services[0].image,
+    image: services[3].image,
     size: "tall",
   },
   {
-    category: "E-commerce Content",
-    title: "Marketplace-ready assets",
-    tag: "ECOM",
-    image: services[2].image,
+    category: "Web Development",
+    title: "Storefront that converts",
+    tag: "WEBSITE",
+    image: services[0].image,
     size: "wide",
   },
   {
-    category: "Product Video",
-    title: "Launch-ready motion",
-    tag: "VIDEO",
+    category: "SEO",
+    title: "Search growth, measured",
+    tag: "SEO",
     image: services[1].image,
     size: "standard",
   },
   {
-    category: "Creator / UGC",
-    title: "Creator-led stories",
-    tag: "UGC",
-    image: services[5].image,
-    size: "standard",
-  },
-  {
-    category: "Brand Campaigns",
-    title: "Campaign visual systems",
-    tag: "CAMPAIGN",
-    image: services[3].image,
+    category: "Brand Management",
+    title: "Identity & campaign system",
+    tag: "BRANDING",
+    image: services[2].image,
     size: "wide",
   },
   {
-    category: "Social Content",
-    title: "Social-first content",
+    category: "Social Media Management",
+    title: "Always-on social content",
     tag: "SOCIAL",
     image: services[4].image,
     size: "tall",
   },
   {
-    category: "Product Photography",
-    title: "Editorial product frames",
-    tag: "EDITORIAL",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=88",
-    size: "standard",
-  },
-  {
-    category: "E-commerce Content",
-    title: "Conversion-ready catalog",
-    tag: "CATALOG",
-    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=88",
+    category: "Ads & Performance",
+    title: "Launch campaign that sells",
+    tag: "ADS",
+    image: services[5].image,
     size: "wide",
   },
   {
-    category: "Product Video",
-    title: "Motion for product launches",
-    tag: "MOTION",
-    image: "https://images.unsplash.com/photo-1492724441997-5dc865305da7?auto=format&fit=crop&w=1200&q=88",
-    size: "standard",
-  },
-  {
-    category: "Creator / UGC",
+    category: "Brand Photography",
     title: "Lifestyle product stories",
     tag: "LIFESTYLE",
     image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=88",
-    size: "tall",
+    size: "standard",
   },
   {
-    category: "Brand Campaigns",
-    title: "Campaign launch systems",
-    tag: "LAUNCH",
-    image: "https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=1400&q=88",
-    size: "wide",
-  },
-  {
-    category: "Social Content",
-    title: "Always-on social library",
-    tag: "SOCIAL",
+    category: "Web Development",
+    title: "Catalog & checkout-ready",
+    tag: "E-COMMERCE",
     image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=88",
     size: "standard",
   },
   {
-    category: "Product Photography",
-    title: "Premium catalog frames",
-    tag: "CATALOG",
-    image: "https://images.unsplash.com/photo-1495704650550-19c8d2f0f6b8?auto=format&fit=crop&w=1200&q=88",
-    size: "standard",
-  },
-  {
-    category: "Product Photography",
-    title: "Lifestyle product set",
-    tag: "LIFESTYLE",
-    image: "https://images.unsplash.com/photo-1523779917675-b6ed3a42a561?auto=format&fit=crop&w=1200&q=88",
-    size: "tall",
-  },
-  {
-    category: "E-commerce Content",
-    title: "PDP content system",
-    tag: "PDP",
-    image: "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1400&q=88",
-    size: "wide",
-  },
-  {
-    category: "E-commerce Content",
-    title: "Marketplace image set",
-    tag: "MARKETPLACE",
-    image: "https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=1200&q=88",
-    size: "standard",
-  },
-  {
-    category: "Product Video",
-    title: "Product story frames",
-    tag: "FILM",
-    image: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1200&q=88",
-    size: "tall",
-  },
-  {
-    category: "Product Video",
-    title: "Launch campaign motion",
-    tag: "LAUNCH",
-    image: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1400&q=88",
-    size: "wide",
-  },
-  {
-    category: "Creator / UGC",
-    title: "Creator product demo",
-    tag: "DEMO",
-    image: "https://images.unsplash.com/photo-1496440737103-cd596325d314?auto=format&fit=crop&w=1200&q=88",
-    size: "standard",
-  },
-  {
-    category: "Creator / UGC",
-    title: "Native social storytelling",
-    tag: "CREATOR",
-    image: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=1200&q=88",
-    size: "tall",
-  },
-  {
-    category: "Brand Campaigns",
-    title: "Seasonal brand story",
-    tag: "SEASONAL",
-    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1400&q=88",
-    size: "wide",
-  },
-  {
-    category: "Brand Campaigns",
-    title: "Retail campaign world",
-    tag: "RETAIL",
-    image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&q=88",
-    size: "standard",
-  },
-  {
-    category: "Social Content",
-    title: "Social launch toolkit",
-    tag: "SOCIAL",
-    image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=88",
-    size: "tall",
-  },
-  {
-    category: "Social Content",
-    title: "Always-on campaign assets",
-    tag: "ALWAYS-ON",
-    image: "https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?auto=format&fit=crop&w=1400&q=88",
+    category: "Brand Photography",
+    title: "Editorial product frames",
+    tag: "EDITORIAL",
+    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=88",
     size: "wide",
   },
 ];
@@ -372,8 +367,6 @@ function Application() {
   const [activeSection, setActiveSection] = useState("platform");
   const [service, setService] = useState(0);
   const [activeServiceIndex, setActiveServiceIndex] = useState(0);
-  const [brandMotionPaused, setBrandMotionPaused] = useState(false);
-  const [imageMotionPaused, setImageMotionPaused] = useState(false);
   const [step, setStep] = useState(2);
   const [aiFeature, setAiFeature] = useState(0);
   const [dashboardIndex, setDashboardIndex] = useState(0);
@@ -382,6 +375,8 @@ function Application() {
   const [workModal, setWorkModal] = useState(null);
   const [modal, setModal] = useState(false);
   const [sent, setSent] = useState(false);
+  const [enquirySent, setEnquirySent] = useState(false);
+  const [heroCounter, setHeroCounter] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiGenerating, setAiGenerating] = useState(false);
@@ -494,6 +489,52 @@ function Application() {
 
   const scrollToSection = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // Shared, minimal scroll-reveal motion (disabled movement for reduced-motion users)
+  const reduceMotion = useReducedMotion();
+  const fadeUp = reduceMotion
+    ? { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.3 } } }
+    : { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 0.68, 0.24, 1] } } };
+  const stagger = { show: { transition: { staggerChildren: reduceMotion ? 0 : 0.09, delayChildren: 0.05 } } };
+  const viewportOnce = { once: true, margin: "-80px" };
+
+  // Hero stapled-page stack: pages [counter-3 ... counter+1] stay mounted;
+  // clicking advances the counter immediately, each flipped page animates
+  // its own progress 0 -> 1 about the diagonal top-left axis.
+  const heroPreloads = useRef({});
+  useEffect(() => {
+    heroPhotos.forEach((photo, index) => {
+      const img = new Image();
+      img.src = photo.src;
+      heroPreloads.current[index] = img;
+    });
+  }, []);
+  const heroCount = heroPhotos.length;
+  const heroIsSmall = typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches;
+  const heroLiftPeak = reduceMotion ? 0 : heroIsSmall ? 50 : 90;
+  const advanceHeroPhoto = () => setHeroCounter((current) => current + 1);
+
+  // WhatsApp float: CSS-only carpet roll on hover/focus (see .whatsapp-fab styles).
+  const heroPageIds = [];
+  for (let id = heroCounter - 3; id <= heroCounter + 1; id++) if (id >= 0) heroPageIds.push(id);
+
+  const submitEnquiry = (event) => {
+    event.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.projectType || !form.details.trim()) {
+      alert("Please complete your name, email, phone, the service you need, and a few project details.");
+      return;
+    }
+    if (!/.+@.+\..+/.test(form.email.trim())) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+    setEnquirySent(true);
+  };
+
+  const resetEnquiry = () => {
+    setEnquirySent(false);
+    setForm((previous) => ({ ...previous, name: "", company: "", email: "", phone: "", website: "", projectType: "", budget: "", timeline: "", details: "" }));
   };
 
   const change = (event) => {
@@ -771,18 +812,18 @@ function Application() {
 
   return (
     <div className="application-page">
-      <nav className={scrolled ? "scrolled" : ""} aria-label="Main navigation">
+      <motion.nav className={scrolled ? "scrolled" : ""} aria-label="Main navigation" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}>
         <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Photo<span>Street</span></a>
         <div className="nav-links">
           <a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a>
           <div className="nav-service-menu">
-            <a href="#work" aria-haspopup="true">Our Services <span className="nav-chevron" aria-hidden="true">⌄</span></a>
+            <a href="#services" aria-haspopup="true">Our Services <span className="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></a>
             <div className="service-menu-panel">
               <div className="service-menu-groups">
-                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Product Photography</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Studio photography</a><a href="#work" onClick={() => scrollToSection("work")}>Lifestyle imagery</a><a href="#work" onClick={() => scrollToSection("work")}>360° product views</a></div></div>
-                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Product Video</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Product reels</a><a href="#work" onClick={() => scrollToSection("work")}>Brand films</a><a href="#work" onClick={() => scrollToSection("work")}>Launch videos</a></div></div>
-                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>E-commerce Content</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Marketplace listings</a><a href="#work" onClick={() => scrollToSection("work")}>PDP image systems</a><a href="#work" onClick={() => scrollToSection("work")}>Catalog production</a></div></div>
-                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Campaigns &amp; Social</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Brand campaigns</a><a href="#work" onClick={() => scrollToSection("work")}>Creator / UGC content</a><a href="#work" onClick={() => scrollToSection("work")}>Social content packages</a></div></div>
+                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Web Development</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Business websites</a><a href="#services" onClick={() => scrollToSection("services")}>E-commerce stores</a><a href="#services" onClick={() => scrollToSection("services")}>Landing pages</a></div></div>
+                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>SEO</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Technical audits</a><a href="#services" onClick={() => scrollToSection("services")}>On-page SEO</a><a href="#services" onClick={() => scrollToSection("services")}>Local SEO</a></div></div>
+                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Brand Management</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Logo &amp; identity</a><a href="#services" onClick={() => scrollToSection("services")}>Brand guidelines</a><a href="#services" onClick={() => scrollToSection("services")}>Rebranding</a></div></div>
+                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Photography &amp; Social</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Brand photography</a><a href="#services" onClick={() => scrollToSection("services")}>Social media management</a><a href="#services" onClick={() => scrollToSection("services")}>Reels &amp; short video</a></div></div>
               </div>
             </div>
           </div>
@@ -790,42 +831,62 @@ function Application() {
           <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Our work</a>
         </div>
         <a className="nav-contact" href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection("contact"); }}>Contact <span aria-hidden="true">↗</span></a>
-      </nav>
+      </motion.nav>
 
       <section className="hero" id="top">
+        <div className="hero-backdrop" aria-hidden="true">
+          <span className="hero-glow hero-glow-a" />
+          <span className="hero-glow hero-glow-b" />
+          <span className="hero-grid" />
+          <span className="hero-grain" />
+          <span className="hero-word">PhotoStreet</span>
+        </div>
+
         <div className="hero-copy">
-          <small><i /> E-COMMERCE GROWTH AGENCY</small>
           <h1>
-            We make your<br />
-            products look<br />
-            better <em>— and sell more.</em>
+            <span className="hero-line"><span className="hero-line-inner">We build brands,</span></span>
+            <span className="hero-line"><span className="hero-line-inner">websites &amp; ads</span></span>
+            <span className="hero-line"><span className="hero-line-inner"><em>that sell more.</em></span></span>
           </h1>
-          <p>
-            Meta &amp; Google Ads, SEO, product photography and Shopify
-            websites for D2C brands and marketplace sellers. One team, from
-            shoot to sales.
+          <p className="hero-lede">
+            Websites, SEO, branding, photography, social media and ads —
+            one team to plan, build and grow your brand online.
           </p>
           <div className="hero-actions">
-            <button className="primary" type="button" onClick={openProjectModal}>Book a call <span aria-hidden="true">↗</span></button>
-            <button className="secondary" type="button" onClick={() => scrollToSection("work")}>Explore our work <span aria-hidden="true">↓</span></button>
+            <button className="primary hero-btn-primary" type="button" onClick={openProjectModal}>Book a call <span className="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span></button>
+            <button className="secondary hero-btn-secondary" type="button" onClick={() => scrollToSection("work")}>Explore our work <span className="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg></span></button>
           </div>
-          <div className="hero-proof"><span>CONTENT</span><i /> <span>PERFORMANCE</span><i /> <span>GROWTH</span></div>
         </div>
 
         <div className="hero-visual" aria-label="Featured product campaign">
-          <motion.article className="hero-feature-card" whileHover={{ y: -7 }} transition={{ type: "spring", stiffness: 260, damping: 22 }}>
-            <img src={services[0].image} alt="Minimal watch photographed for an e-commerce campaign" />
-            <div className="hero-feature-shade" />
-            <span className="hero-feature-index">01 / PHOTOSTREET STUDIO</span>
-            <div className="hero-feature-caption"><small>PRODUCT PHOTOGRAPHY</small><strong>Made to be remembered.</strong></div>
-          </motion.article>
+          <div className="hero-card-stack">
+            {heroPageIds.map((id) => {
+              const photoIndex = ((id % heroCount) + heroCount) % heroCount;
+              return (
+                <HeroFlipPage
+                  key={id}
+                  photo={heroPhotos[photoIndex]}
+                  label={`0${photoIndex + 1} / PHOTOSTREET STUDIO`}
+                  flipped={id < heroCounter}
+                  isTop={id === heroCounter}
+                  zIndex={id < heroCounter ? 20 + id : id === heroCounter ? 10 : 5}
+                  liftPeak={heroLiftPeak}
+                  reduceMotion={reduceMotion}
+                  onAdvance={advanceHeroPhoto}
+                />
+              );
+            })}
+          </div>
         </div>
+
+        <button className="hero-scroll-cue" type="button" onClick={() => scrollToSection("services")} aria-label="Scroll to services">
+          <span>Scroll</span>
+          <span className="hero-scroll-line" aria-hidden="true" />
+        </button>
       </section>
 
-      <section className={"brand-marquee" + (brandMotionPaused ? " is-paused" : "")} aria-label="Brand wordmark showcase">
-        <span className="brand-marquee-label">BRAND STORIES IN MOTION</span>
-        <button className="motion-toggle brand-motion-toggle" type="button" onClick={() => setBrandMotionPaused((paused) => !paused)} aria-pressed={brandMotionPaused}>{brandMotionPaused ? "Play brand names" : "Pause brand names"}</button>
-        <div className="brand-marquee-window" aria-hidden="true">
+      <motion.section className="brand-marquee" aria-label="Brand wordmark showcase" variants={stagger} initial="hidden" animate="show">
+        <motion.div className="brand-marquee-window" variants={fadeUp} aria-hidden="true">
           {brandMarqueeRows.map((brands, rowIndex) => {
             const repeatedBrands = [...brands, ...brands];
             const trackDirection = rowIndex === 0 ? "brand-marquee-left" : "brand-marquee-right";
@@ -839,470 +900,231 @@ function Application() {
               </div>
             );
           })}
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
-      <section className="services-editorial-section" id="services">
-        <div className="services-editorial-heading">
-          <div><small>WHAT WE DO</small><h2>Thoughtful work.<br /><em>Beautifully made.</em></h2></div>
-          <p>One considered creative partner for product stories that earn attention and move people to act.</p>
-        </div>
-        <div className="services-editorial-card">
+      <motion.section className="services-editorial-section" id="services" variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce}>
+        <motion.div className="services-editorial-heading" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
+          <motion.div variants={fadeUp}><small>ALL OUR SERVICES</small><h2>Everything your brand<br />needs to <em>grow online.</em></h2></motion.div>
+          <motion.p variants={fadeUp}>Websites, SEO, brand management, photography, social media and ads — one partner for strategy, creation and measured growth.</motion.p>
+        </motion.div>
+        <motion.div className="services-editorial-card" variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce}>
           <div className="services-editorial-list" role="tablist" aria-label="Our services" aria-orientation="vertical">
             {services.map((item, index) => (
-              <button id={`service-tab-${index}`} className={index === activeServiceIndex ? "service-editorial-tab active" : "service-editorial-tab"} type="button" role="tab" aria-selected={index === activeServiceIndex} aria-controls="service-editorial-panel" tabIndex={index === activeServiceIndex ? 0 : -1} key={item.code} onClick={() => setActiveServiceIndex(index)} onKeyDown={(event) => {
+              <motion.button whileTap={{ scale: 0.98 }} id={`service-tab-${index}`} className={index === activeServiceIndex ? "service-editorial-tab active" : "service-editorial-tab"} type="button" role="tab" aria-selected={index === activeServiceIndex} aria-controls="service-editorial-panel" tabIndex={index === activeServiceIndex ? 0 : -1} key={item.code} style={{ "--svc-accent": item.accent }} onClick={() => setActiveServiceIndex(index)} onKeyDown={(event) => {
                 if (event.key === "ArrowDown") { event.preventDefault(); chooseServiceTab(index + 1); }
                 if (event.key === "ArrowUp") { event.preventDefault(); chooseServiceTab(index - 1); }
                 if (event.key === "Home") { event.preventDefault(); chooseServiceTab(0); }
                 if (event.key === "End") { event.preventDefault(); chooseServiceTab(services.length - 1); }
               }}>
                 <span className="service-tab-number">0{index + 1}</span><span className="service-tab-title">{item.title}</span><span className="service-tab-arrow" aria-hidden="true">↗</span>
-              </button>
+              </motion.button>
             ))}
           </div>
           <div className="services-editorial-panel" id="service-editorial-panel" role="tabpanel" aria-labelledby={`service-tab-${activeServiceIndex}`} tabIndex={0}>
-            <motion.div className="service-editorial-image" key={selectedService.code} initial={{ opacity: 0.65, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }}>
+            <motion.div className="service-editorial-image" key={selectedService.code} style={{ "--svc-accent": selectedService.accent }} initial={{ opacity: 0.65, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }}>
               <img src={selectedService.image} alt={`${selectedService.title} campaign example`} />
               <span className="service-image-code">{selectedService.code} / 0{activeServiceIndex + 1}</span>
-              <div className="service-image-copy"><small>{selectedService.meta}</small><h3>{selectedService.title}</h3><p>{selectedService.desc}</p><button type="button" className="service-explore-button" onClick={() => { setWorkFilter(selectedService.title); scrollToSection("work"); }}>Explore this service <span aria-hidden="true">↗</span></button></div>
+              <div className="service-image-copy"><small>{selectedService.meta}</small><h3>{selectedService.title}</h3><p>{selectedService.desc}</p><div className="service-sub-list" aria-label={`${selectedService.title} includes`}>{selectedService.subServices.map((sub) => <span key={sub}>{sub}</span>)}</div><button type="button" className="service-explore-button" onClick={() => { setWorkFilter(selectedService.title); scrollToSection("work"); }}>Explore this service <span aria-hidden="true">↗</span></button></div>
             </motion.div>
           </div>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
-      <section className={"image-marquee" + (imageMotionPaused ? " is-paused" : "")} aria-label="Selected product and campaign photography">
-        <div className="image-marquee-heading"><div><small>MADE TO BE SEEN</small><h2>A few frames from <em>the studio.</em></h2></div><button className="motion-toggle" type="button" onClick={() => setImageMotionPaused((paused) => !paused)} aria-pressed={imageMotionPaused}>{imageMotionPaused ? "Play images" : "Pause images"}</button></div>
-        <div className="image-marquee-window" aria-hidden="true">
+      <motion.section className="image-marquee" aria-label="Selected product and campaign photography" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
+        <motion.div className="image-marquee-heading" variants={fadeUp}><div><small>MADE TO BE SEEN</small><h2>A few frames from <em>the studio.</em></h2></div></motion.div>
+        <motion.div className="image-marquee-window" variants={fadeUp} aria-hidden="true">
           {[0, 1].map((row) => <div className={`image-marquee-track image-marquee-track-${row + 1}`} key={row}>
-            {[...workItems, ...workItems].map((item, index) => <div className="image-marquee-item" key={`${row}-${item.title}-${index}`}><img src={item.image} alt="" loading="lazy" /></div>)}
+            {[...workItems, ...workItems].map((item, index) => <motion.div className="image-marquee-item" key={`${row}-${item.title}-${index}`} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}><img src={item.image} alt="" loading="lazy" /></motion.div>)}
           </div>)}
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
-      <section className="product-preview" id="platform">
-        <div className="product-preview-head">
-          <div>
-            <small>THE PRODUCT</small>
-            <h2>The workspace behind the <em>work.</em></h2>
-          </div>
-          <p>
-            A live product preview showing how PhotoStreets connects projects,
-            production, approvals, assets and client collaboration.
-          </p>
-        </div>
+      <motion.section className="work-section" id="work" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
+        <motion.div className="section-heading work-heading" variants={fadeUp}>
+          <motion.div variants={fadeUp}>
+            <small>SELECTED WORK</small>
+            <h2>Work that helps brands <em>grow.</em></h2>
+          </motion.div>
+          <motion.p variants={fadeUp}>Websites, identities, photography, social content and campaigns — filter by service to explore what we make.</motion.p>
+        </motion.div>
 
-        <div className="product-showcase floating-product-showcase">
-          <div className="dashboard-float-orbit orbit-one">
-            <span>LIVE</span>
-            <b>+18 assets</b>
-            <small>this week</small>
-          </div>
-          <div className="dashboard-float-orbit orbit-two">
-            <span>APPROVALS</span>
-            <b>04 pending</b>
-            <small>client review</small>
-          </div>
-
-          <div className="dashboard-shell floating-dashboard" key={dashboardIndex}>
-            <div className="dash-nav">
-              <div className="dash-brand"><span>P</span> PHOTOSTREETS</div>
-              <div className="dash-nav-items"><b>Overview</b><span>Projects</span><span>Approvals</span><span>Assets</span></div>
-              <div className="dash-live"><i /> LIVE PREVIEW</div>
-            </div>
-
-            <div className="dash-title-row">
-              <div><small>ACTIVE PROJECT</small><h3>{dashboardProjects[dashboardIndex].project}</h3></div>
-              <span className="status-pill">{dashboardProjects[dashboardIndex].status}</span>
-            </div>
-
-            <div className="dash-metric-grid">
-              <div className="dash-card"><small>ACTIVE PROJECTS</small><strong>{dashboardProjects[dashboardIndex].projects}</strong><span>Across production</span></div>
-              <div className="dash-card"><small>PENDING APPROVALS</small><strong>{dashboardProjects[dashboardIndex].approvals}</strong><span>Client review</span></div>
-              <div className="dash-card"><small>ASSETS READY</small><strong>{dashboardProjects[dashboardIndex].assets}</strong><span>Ready to deliver</span></div>
-              <div className="dash-card dash-progress-card">
-                <div><small>PROJECT PROGRESS</small><strong>{dashboardProjects[dashboardIndex].progress}%</strong></div>
-                <div className="progress"><i style={{ width: `${dashboardProjects[dashboardIndex].progress}%` }} /></div>
-                <span>Brief → Produce → {dashboardProjects[dashboardIndex].activeStage} → Deliver</span>
-              </div>
-            </div>
-
-            <div className="dash-lower">
-              <div className="activity-panel">
-                <small>RECENT ACTIVITY</small>
-                {dashboardProjects[dashboardIndex].activity.map(([activity, time]) => (
-                  <div key={activity}><b>{activity}</b><span>{time}</span></div>
-                ))}
-              </div>
-              <div className="approval-panel">
-                <small>APPROVAL QUEUE</small>
-                <div className="approval-row"><span>Summer PDP set</span><b>Review</b></div>
-                <div className="approval-row"><span>Hero video cut</span><b>Review</b></div>
-                <div className="approval-row"><span>Marketplace exports</span><em>Ready</em></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="platform-side-list floating-side-panel">
-            <div className="side-list-head"><small>ONE CONNECTED WORKSPACE</small><span>360°</span></div>
-            {platformItems.map((item) => (
-              <div className="platform-list-item" key={item[1]}>
-                <span>{item[0]}</span>
-                <div><b>{item[1]}</b><p>{item[2]}</p></div>
-                <strong>{item[3]}</strong>
-              </div>
-            ))}
-            <button type="button" onClick={() => navigate("/login")} className="side-link">Open Client Portal ↗</button>
-          </div>
-        </div>
-      </section>
-
-      <section className="work-section" id="work">
-        <div className="section-heading work-heading">
-          <div>
-            <small>THE WORK</small>
-            <h2>See what the platform helps teams <em>create.</em></h2>
-          </div>
-          <p>Real creative output should be as visible as the system that manages it. Browse the visual categories below.</p>
-        </div>
-
-        <div className="work-filters" role="tablist" aria-label="Work categories">
+        <motion.div className="work-filters" variants={fadeUp} role="tablist" aria-label="Work categories">
           {filters.map((filter) => (
-            <button key={filter} type="button" className={workFilter === filter ? "active" : ""} onClick={() => setWorkFilter(filter)}>{filter}</button>
+            <motion.button key={filter} whileTap={{ scale: 0.96 }} type="button" className={workFilter === filter ? "active" : ""} onClick={() => setWorkFilter(filter)}>{filter}</motion.button>
           ))}
-        </div>
+        </motion.div>
 
-        <div className="work-grid">
+        <motion.div className="work-grid" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
           {visibleWork.map((item) => (
-            <button type="button" className={`work-card ${item.size}`} key={item.title} onClick={() => setWorkModal(item)}>
+            <motion.button type="button" className={`work-card ${item.size}`} key={item.title} variants={fadeUp} whileHover={{ y: -6 }} whileTap={{ scale: 0.985 }} transition={{ type: "spring", stiffness: 280, damping: 24 }} onClick={() => setWorkModal(item)}>
               <img src={item.image} alt={item.title} loading="lazy" />
               <span className="work-overlay" />
               <span className="work-tag">{item.tag}</span>
               <span className="work-copy"><small>{item.category}</small><b>{item.title}</b><em>View work ↗</em></span>
-            </button>
+            </motion.button>
           ))}
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
-      <section className="operation-section">
-        <div className="operation-copy">
-          <small>THE OPERATING MODEL</small>
-          <h2>Creative production without the <em>tool sprawl.</em></h2>
-          <p>
-            PhotoStreets brings the brief, production, feedback, approvals and final assets into one operating layer so brands spend less time chasing updates and more time moving content forward.
-          </p>
-          <div className="operation-points">
-            <span><b>01</b> One source of truth</span>
-            <span><b>02</b> Client-ready approvals</span>
-            <span><b>03</b> Delivery that stays organised</span>
-            <span><b>04</b> Visibility across every project</span>
-          </div>
-        </div>
-        <div className="operation-visual">
-          <div className="operation-window">
-            <div className="window-top"><span>PROJECT / SUMMER COLLECTION</span><b>68%</b></div>
-            <div className="window-line"><i style={{ width: "68%" }} /></div>
-            <div className="operation-flow">
-              {steps.slice(0, 5).map((item, index) => <span className={index <= step ? "active" : ""} key={item[0]}>{item[1]}</span>)}
+      <motion.section className="enquiry-section" id="contact" aria-label="Contact and project enquiry" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
+        <span className="enquiry-orb enquiry-orb-a" aria-hidden="true" />
+        <span className="enquiry-orb enquiry-orb-b" aria-hidden="true" />
+        <div className="enquiry-wrap">
+          <motion.div className="enquiry-copy" variants={fadeUp}>
+            <motion.small variants={fadeUp}>START A PROJECT</motion.small>
+            <motion.h2 variants={fadeUp}>Tell us where you<br />want to <em>grow.</em></motion.h2>
+            <motion.p variants={fadeUp}>Share a few details about your goals and we’ll reply with honest next steps — the right services, a clear timeline and a transparent quote. No obligation.</motion.p>
+            <div className="enquiry-contact-rows">
+              <motion.a className="enquiry-contact-row" variants={fadeUp} href="mailto:hello@photostreets.com">
+                <span className="enquiry-contact-icon" aria-hidden="true">✉</span>
+                <span><strong>Email us</strong><small>hello@photostreets.com</small></span>
+                <span className="enquiry-contact-arrow" aria-hidden="true">↗</span>
+              </motion.a>
+              <motion.a className="enquiry-contact-row" variants={fadeUp} href="/login">
+                <span className="enquiry-contact-icon" aria-hidden="true">☎</span>
+                <span><strong>Existing client?</strong><small>Open your client portal</small></span>
+                <span className="enquiry-contact-arrow" aria-hidden="true">↗</span>
+              </motion.a>
+              <motion.div className="enquiry-contact-row" variants={fadeUp}>
+                <span className="enquiry-contact-icon" aria-hidden="true">◷</span>
+                <span><strong>Replies within one business day</strong><small>Usually much faster</small></span>
+              </motion.div>
             </div>
-            <div className="asset-preview-grid">
-              {workItems.slice(0, 4).map((item) => <img src={item.image} alt="Project asset preview" key={item.title} loading="lazy" />)}
-            </div>
-          </div>
-        </div>
-      </section>
+            <motion.p className="enquiry-note" variants={fadeUp}>WEB DEVELOPMENT · SEO · BRAND MANAGEMENT · BRAND PHOTOGRAPHY · SOCIAL MEDIA · ADS</motion.p>
+          </motion.div>
 
-      <section className="workflow-section" id="workflow">
-        <div className="section-heading">
-          <div>
-            <small>HOW IT WORKS</small>
-            <h2>One flow. From brief to <em>approved delivery.</em></h2>
-          </div>
-          <p>Click a stage to see what happens inside the PhotoStreets workflow.</p>
-        </div>
-
-        <div className="workflow-track">
-          <div className="workflow-line"><i style={{ width: `${(step / (steps.length - 1)) * 100}%` }} /></div>
-          <div className="workflow-steps">
-            {steps.map((item, index) => (
-              <button type="button" key={item[0]} className={index === step ? "active" : ""} onClick={() => setStep(index)}>
-                <span>{item[0]}</span><b>{item[1]}</b><small>{item[2]}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="workflow-detail">
-          <strong>{steps[step][0]}</strong>
-          <div><small>CURRENT WORKFLOW STAGE</small><h3>{steps[step][1]}</h3><p>{steps[step][2]}</p></div>
-          <span><i /> LIVE PROJECT FLOW</span>
-        </div>
-      </section>
-
-      <section className="ai-section" id="ai">
-        <div className="section-heading ai-heading">
-          <div>
-            <small>PHOTOSTREETS AI LAYER</small>
-            <h2>Intelligence on top of the <em>workflow.</em></h2>
-          </div>
-          <p>Use a lightweight creative assistant for briefs, scene ideas, moodboards and e-commerce content direction — all inside the same PhotoStreets experience.</p>
-        </div>
-
-        <div className="ai-workbench">
-          <div className="ai-feature-list">
-            {aiFeatures.map((item, index) => (
-              <button type="button" key={item.key} className={aiFeature === index ? "active" : ""} onClick={() => { setAiFeature(index); setAiResult(null); }}>
-                <span>0{index + 1}</span>
-                <div><b>{item.title}</b><small>{item.desc}</small></div>
-                <em>↗</em>
-              </button>
-            ))}
-          </div>
-
-          <div className="ai-live-console">
-            <div className="ai-console-top">
-              <span><i /> PHOTOSTREETS / AI ASSISTANT</span>
-              <b>{aiGenerating ? "THINKING" : "READY"}</b>
-            </div>
-            <div className="ai-console-body">
-              <small>ACTIVE AI MODULE</small>
-              <h3>{aiFeatures[aiFeature].title}</h3>
-              <p>{aiFeatures[aiFeature].desc}</p>
-
-              <div className="ai-input-row">
-                <textarea
-                  value={aiPrompt}
-                  onChange={(event) => setAiPrompt(event.target.value)}
-                  placeholder="Try: Create a premium skincare shoot with clean studio lighting and 3 marketplace-ready frames..."
-                  rows={3}
-                  aria-label="AI creative prompt"
-                />
-                <button type="button" className="ai-generate" onClick={generateAi} disabled={aiGenerating}>
-                  {aiGenerating ? "Creating…" : "Generate"}
-                </button>
-              </div>
-
-              {!aiResult ? (
-                <div className="ai-empty-state">
-                  <span>✦</span>
-                  <div><b>Creative assistant ready.</b><p>Enter a product direction and generate a quick production concept.</p></div>
+          <motion.div className="enquiry-card" variants={fadeUp} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 240, damping: 24 }}>
+            {enquirySent ? (
+              <motion.div className="enquiry-success" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }}>
+                <span className="enquiry-success-icon" aria-hidden="true">✓</span>
+                <h3>Enquiry received</h3>
+                <p>Thanks{form.name ? `, ${form.name.split(" ")[0]}` : ""} — we’ve noted your interest in <b>{form.projectType}</b>. Our team will get back to you within one business day.</p>
+                <div className="enquiry-success-actions">
+                  <button type="button" className="enquiry-ghost-btn" onClick={resetEnquiry}>Send another enquiry</button>
+                  <a className="enquiry-ghost-btn" href="mailto:hello@photostreets.com">Email us instead ↗</a>
                 </div>
-              ) : (
-                <div className="ai-result-card">
-                  <div className="ai-result-head">
-                    <div><small>AI OUTPUT</small><b>{aiResult.title}</b></div>
-                    <span>DEMO</span>
-                  </div>
-                  <p className="ai-result-summary">{aiResult.summary}</p>
-                  <div className="ai-result-grid">
-                    {aiResult.items.map((item, index) => <div key={`${item}-${index}`}><small>0{index + 1}</small><b>{item}</b></div>)}
-                  </div>
-                  <div className="ai-visual-result">
-                    <img src={services[aiResult.visual % services.length].image} alt="AI creative concept preview" />
-                    <div><small>VISUAL CONCEPT</small><b>{aiResult.prompt}</b><span>Concept preview · replace with your image-generation API when connected.</span></div>
-                  </div>
+              </motion.div>
+            ) : (
+              <motion.form className="enquiry-form" variants={stagger} onSubmit={submitEnquiry}>
+                <motion.div className="enquiry-form-head" variants={fadeUp}>
+                  <small>PROJECT ENQUIRY</small>
+                  <h3>Let’s plan your growth.</h3>
+                </motion.div>
+                <div className="enquiry-fields">
+                  <motion.div className="enquiry-field" variants={fadeUp}>
+                    <label htmlFor="enquiry-name">Your name *</label>
+                    <input id="enquiry-name" name="name" type="text" placeholder="Full name" value={form.name} onChange={change} required />
+                  </motion.div>
+                  <motion.div className="enquiry-field" variants={fadeUp}>
+                    <label htmlFor="enquiry-company">Company / brand</label>
+                    <input id="enquiry-company" name="company" type="text" placeholder="Company or brand name" value={form.company} onChange={change} />
+                  </motion.div>
+                  <motion.div className="enquiry-field" variants={fadeUp}>
+                    <label htmlFor="enquiry-email">Email *</label>
+                    <input id="enquiry-email" name="email" type="email" placeholder="you@company.com" value={form.email} onChange={change} required />
+                  </motion.div>
+                  <motion.div className="enquiry-field" variants={fadeUp}>
+                    <label htmlFor="enquiry-phone">Phone / WhatsApp *</label>
+                    <input id="enquiry-phone" name="phone" type="tel" placeholder="+91 …" value={form.phone} onChange={change} required />
+                  </motion.div>
+                  <motion.div className="enquiry-field" variants={fadeUp}>
+                    <label htmlFor="enquiry-service">I’m interested in *</label>
+                    <select id="enquiry-service" name="projectType" value={form.projectType} onChange={change} required>
+                      <option value="">Select a service</option>
+                      {services.map((item) => <option key={item.code} value={item.title}>{item.title}</option>)}
+                      <option value="Complete Growth Package">Complete Growth Package</option>
+                    </select>
+                  </motion.div>
+                  <motion.div className="enquiry-field" variants={fadeUp}>
+                    <label htmlFor="enquiry-budget">Monthly budget</label>
+                    <select id="enquiry-budget" name="budget" value={form.budget} onChange={change}>
+                      <option value="">Select a range (optional)</option>
+                      <option>Under ₹25,000</option>
+                      <option>₹25,000 – ₹75,000</option>
+                      <option>₹75,000 – ₹2,00,000</option>
+                      <option>₹2,00,000+</option>
+                      <option>Not sure yet</option>
+                    </select>
+                  </motion.div>
+                  <motion.div className="enquiry-field" variants={fadeUp}>
+                    <label htmlFor="enquiry-timeline">Timeline</label>
+                    <select id="enquiry-timeline" name="timeline" value={form.timeline} onChange={change}>
+                      <option value="">Select a timeline (optional)</option>
+                      <option>As soon as possible</option>
+                      <option>Within 1 month</option>
+                      <option>1 – 3 months</option>
+                      <option>Just exploring</option>
+                    </select>
+                  </motion.div>
+                  <motion.div className="enquiry-field" variants={fadeUp}>
+                    <label htmlFor="enquiry-website">Current website</label>
+                    <input id="enquiry-website" name="website" type="text" placeholder="yourwebsite.com (optional)" value={form.website} onChange={change} />
+                  </motion.div>
+                  <motion.div className="enquiry-field enquiry-field-wide" variants={fadeUp}>
+                    <label htmlFor="enquiry-details">Project details *</label>
+                    <textarea id="enquiry-details" name="details" rows="5" placeholder="Tell us about your brand, your goals, and what success looks like…" value={form.details} onChange={change} required />
+                  </motion.div>
                 </div>
-              )}
-
-              <div className="ai-console-foot">
-                <span>AI-assisted concepting · human creative review remains in control.</span>
-                <button type="button" onClick={() => { setAiPrompt(""); setAiResult(null); }}>Clear</button>
-              </div>
-            </div>
-          </div>
+                <motion.button type="submit" className="enquiry-submit" variants={fadeUp} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>Submit enquiry <span aria-hidden="true">↗</span></motion.button>
+                <motion.p className="enquiry-form-note" variants={fadeUp}>No spam, no obligation — just a clear plan and quote.</motion.p>
+              </motion.form>
+            )}
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="why-section">
-        <div className="why-head"><small>WHY PHOTOSTREETS</small><h2>A creative production system that behaves like a <em>platform.</em></h2></div>
-        <div className="why-grid">
-          <div><strong>ONE</strong><span>WORKSPACE</span><p>Content, projects, clients and teams connected.</p></div>
-          <div><strong>360°</strong><span>WORKFLOW</span><p>Brief → Produce → Review → Approve → Deliver.</p></div>
-          <div><strong>REAL-TIME</strong><span>VISIBILITY</span><p>Know what is moving, blocked, waiting or ready.</p></div>
-          <div><strong>END-TO-END</strong><span>CONTROL</span><p>From product brief to marketplace-ready assets.</p></div>
-        </div>
-      </section>
-
-      <section className="comparison-section">
-        <div className="section-heading"><div><small>WHY THE MODEL WORKS</small><h2>Replace scattered tools with one <em>connected operation.</em></h2></div><p>Keep the creative quality of a production partner while adding the visibility and control of a modern platform.</p></div>
-        <div className="comparison-table">
-          <div className="comparison-row comparison-head"><b>WORKFLOW</b><b>SCATTERED SETUP</b><b className="ps-col">PHOTOSTREETS</b></div>
-          {[
-            ["Project visibility", "Email + spreadsheets + chat", "One project workspace"],
-            ["Production", "Separate tools and updates", "Assignments + status in one flow"],
-            ["Client review", "Messages and file links", "Review + approvals"],
-            ["Deliverables", "Folders across platforms", "Organised approved assets"],
-            ["E-commerce", "Manual coordination", "Content workflow built around commerce"],
-          ].map((row) => <div className="comparison-row" key={row[0]}><span>{row[0]}</span><span>{row[1]}</span><strong className="ps-col">{row[2]}</strong></div>)}
-        </div>
-      </section>
-
-      <section className="builder-section">
-        <div className="builder-copy">
-          <small>E-COMMERCE CONSULTATION</small>
-          <h2>Turn your product brief into a <em>production plan.</em></h2>
-          <p>Tell us what you sell and what content you need. The ₹500 consultation maps your current workflow, content gaps and the right production approach.</p>
-          <div className="builder-checks"><span>✓ E-commerce audit</span><span>✓ Production planning</span><span>✓ Workflow mapping</span><span>✓ Proposal & next steps</span></div>
-        </div>
-        <div className="builder-card">
-          <small>CONSULTATION / STEP 01</small>
-          <h3>What does your e-commerce brand need?</h3>
-          <div className="builder-picks">
-            {services.slice(0, 4).map((item, index) => <button type="button" className={service === index ? "active" : ""} onClick={() => setService(index)} key={item.title}><span>{item.code}</span>{item.title}<b>→</b></button>)}
-          </div>
-          <button type="button" className="primary wide" onClick={openProjectModal}>Continue to ₹500 Consultation →</button>
-        </div>
-      </section>
-
-      <section className="review-section" aria-label="Client reviews">
-        <div className="review-heading"><small>CLIENT VOICE</small><h2>Built around the way <em>teams work.</em></h2><p>Use verified client stories here as they become available. The loop is ready for real review content.</p></div>
-        <div className="review-viewport">
-          <div className="review-track">
-            {[...reviews, ...reviews].map((review, index) => <article className="review-card" key={`${review.name}-${index}`}><span>“</span><p>{review.quote}</p><div><b>{review.name}</b><small>{review.role}</small><strong>★★★★★</strong></div></article>)}
-          </div>
-        </div>
-        <div className="review-dots">{reviews.map((_, index) => <button type="button" aria-label={`Show review ${index + 1}`} className={reviewIndex === index ? "active" : ""} onClick={() => setReviewIndex(index)} key={index} />)}</div>
-      </section>
-
-      <section className="contact-section" id="contact">
-        <div className="contact-copy">
-          <small>PHOTOSTREETS 2.0 · E-COMMERCE CONSULTATION</small>
-          <h2>Let's connect your next <em>content operation.</em></h2>
-          <p>Book a ₹500 e-commerce consultation. We understand your products, content needs and current workflow, then map the right production approach.</p>
-          <div className="contact-flow"><span>Brief</span><i /><span>Audit</span><i /><span>Proposal</span><i /><span>Production</span></div>
-          <button type="button" className="login-link" onClick={() => navigate("/login")}>Already a client? Login ↗</button>
-        </div>
-
-        <div className="form-card">
-          {!sent ? (
-            <>
-              <small>BOOK E-COMMERCE CONSULTATION · ₹500</small>
-              <h3>Tell us what you want to build.</h3>
-              <p>Your consultation request becomes the starting point for the PhotoStreets lead and production workflow.</p>
-              <form onSubmit={submit}>
-                <div className="row">
-                  <label>Full Name *<input name="name" value={form.name} onChange={change} placeholder="Your full name" autoComplete="name" /></label>
-                  <label>Company / Brand *<input name="company" value={form.company} onChange={change} placeholder="Company or brand" autoComplete="organization" /></label>
-                </div>
-                <div className="row">
-                  <label>Work Email *<input type="email" name="email" value={form.email} onChange={change} placeholder="you@company.com" autoComplete="email" /></label>
-                  <label>Phone *<input name="phone" value={form.phone} onChange={change} placeholder="+91 XXXXX XXXXX" autoComplete="tel" required /></label>
-                </div>
-                <div className="row">
-                  <label>Website / Brand Link<input name="website" value={form.website} onChange={change} placeholder="https://yourbrand.com" autoComplete="url" /></label>
-                  <label>Project Type *<select name="projectType" value={form.projectType} onChange={change}><option value="">Select project type</option>{services.map((item) => <option key={item.title} value={item.title}>{item.title}</option>)}</select></label>
-                </div>
-                <div className="row">
-                  <label>Number of Products / SKUs *<input type="number" min="1" name="numberOfProducts" value={form.numberOfProducts} onChange={change} placeholder="e.g. 50" /></label>
-                  <label>Current Marketplace<select name="currentMarketplace" value={form.currentMarketplace} onChange={change}><option value="">Select marketplace</option><option>Amazon</option><option>Flipkart</option><option>Myntra</option><option>Shopify</option><option>Own Website</option><option>Multiple</option><option>Not Live Yet</option></select></label>
-                </div>
-                <div className="row">
-                  <label>Preferred Consultation Date<input type="date" name="preferredConsultationDate" value={form.preferredConsultationDate} onChange={change} /></label>
-                  <label>Preferred Consultation Time<input type="time" name="preferredConsultationTime" value={form.preferredConsultationTime} onChange={change} /></label>
-                </div>
-                <div className="row">
-                  <label>Estimated Budget<select name="budget" value={form.budget} onChange={change}><option value="">Select budget range</option><option>₹25,000 – ₹50,000</option><option>₹50,000 – ₹1,00,000</option><option>₹1,00,000 – ₹2,50,000</option><option>₹2,50,000 – ₹5,00,000</option><option>₹5,00,000+</option></select></label>
-                  <label>Required Timeline<select name="timeline" value={form.timeline} onChange={change}><option value="">Select timeline</option><option>Within 1 week</option><option>1–2 weeks</option><option>2–4 weeks</option><option>1–2 months</option><option>Flexible</option></select></label>
-                </div>
-                <label>What do you need help with? *<textarea name="details" value={form.details} onChange={change} rows={5} placeholder="Tell us about your products, SKUs, marketplaces, current content and what you want to improve..." /></label>
-                <div className="payment-section">
-                  <div className="payment-heading"><div><small>CONSULTATION FEE</small><h4>₹500 E-commerce Consultation</h4></div><span>Secure booking</span></div>
-                  <div className="payment-grid">{paymentMethods.map((method) => <button type="button" key={method[0]} className={paymentMethod === method[0] ? "payment-option active" : "payment-option"} onClick={() => selectPayment(method[0])}><span>{method[3]}</span><div><strong>{method[1]}</strong><small>{method[2]}</small></div><b>{paymentMethod === method[0] ? "✓" : ""}</b></button>)}</div>
-                  <p className="payment-note">The ₹500 consultation fee confirms your booking. After payment, your lead and consultation are created in the PhotoStreets workflow.</p>
-                </div>
-                {paymentError && (
-                  <div
-                    role="alert"
-                    style={{
-                      marginTop: "12px",
-                      padding: "12px 14px",
-                      border: "1px solid rgba(220, 38, 38, 0.25)",
-                      borderRadius: "12px",
-                      background: "rgba(220, 38, 38, 0.06)",
-                      color: "#991B1B",
-                      fontSize: "13px",
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    {paymentError}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  className="primary wide consultancy-submit"
-                  disabled={paymentLoading}
-                  aria-busy={paymentLoading}
-                  style={{
-                    opacity: paymentLoading ? 0.7 : 1,
-                    cursor: paymentLoading ? "wait" : "pointer",
-                  }}
-                >
-                  {paymentLoading
-                    ? "Opening secure payment…"
-                    : "Book Consultation — ₹500 →"}
-                </button>
-
-                <em className="form-security">
-                  Your information stays secure and confidential.
-                </em>
-              </form>
-            </>
-          ) : (
-            <div className="success"><strong>✓</strong><small>APPLICATION RECEIVED</small><h3>Let's create something great.</h3><p>Thanks {form.name}. Your consultation request has been received by PhotoStreets.</p><div className="success-details"><span>SERVICE<b>{form.projectType}</b></span><span>PAYMENT<b>{paymentMethods.find((item) => item[0] === paymentMethod)?.[1]}</b></span></div><button type="button" onClick={resetApplication}>Submit another application →</button></div>
-          )}
-        </div>
-      </section>
-
-      <footer className="site-footer">
+      <motion.footer className="site-footer" variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce}>
         <div className="footer-marquee" aria-hidden="true">
-          <div><span>PRODUCT PHOTOGRAPHY</span><i>×</i><span>PRODUCTION</span><i>×</i><span>APPROVALS</span><i>×</i><span>E-COMMERCE CONTENT</span><i>×</i><span>AI CREATIVE INTELLIGENCE</span><i>×</i><span>DELIVERY</span><i>×</i></div>
+          <div><span>WEB DEVELOPMENT</span><i>×</i><span>SEO</span><i>×</i><span>BRAND MANAGEMENT</span><i>×</i><span>BRAND PHOTOGRAPHY</span><i>×</i><span>SOCIAL MEDIA</span><i>×</i><span>ADS</span><i>×</i></div>
         </div>
 
         <div className="footer-main">
           <div className="footer-brand">
             <img src="/logo/photostreets.png" alt="PhotoStreets" />
-            <p>E-commerce content production,<br />connected in one workspace.</p>
-            <div className="footer-brand-badge"><span className="badge-dot" /><div><b>PHOTOSTREETS 2.0</b><small>E-commerce operating system</small></div></div>
+            <p>Websites, SEO, branding, photography,<br />social media and ads — one team.</p>
+            <div className="footer-brand-badge"><span className="badge-dot" /><div><b>PHOTOSTREETS</b><small>Digital growth agency</small></div></div>
           </div>
 
           <div className="footer-column">
-            <div className="footer-group"><h4>WORK</h4><a href="#work">Product Photography</a><a href="#work">Product Video</a><a href="#work">E-commerce Content</a><a href="#work">UGC</a></div>
+            <div className="footer-group"><h4>SERVICES</h4><a href="#services">Web Development</a><a href="#services">SEO</a><a href="#services">Brand Management</a><a href="#services">Brand Photography</a></div>
           </div>
           <div className="footer-column">
-            <div className="footer-group"><h4>PLATFORM</h4><a href="#platform">Client Workspace</a><a href="#platform">Projects</a><a href="#workflow">Workflow</a><a href="#contact">Consultation</a></div>
+            <div className="footer-group"><h4>GROWTH</h4><a href="#services">Social Media Management</a><a href="#services">Ads &amp; Performance</a><a href="#work">Selected Work</a><a href="#services">All Services</a></div>
           </div>
           <div className="footer-column">
-            <div className="footer-group"><h4>INTELLIGENCE</h4><a href="#ai">Moodboards</a><a href="#ai">Creative Assist</a><a href="#ai">Listing Insights</a><a href="#ai">Automation</a></div>
+            <div className="footer-group"><h4>CONNECT</h4><a href="mailto:hello@photostreets.com">hello@photostreets.com</a><a href="/login">Client Login</a><button type="button" onClick={openProjectModal}>Book a Call</button><button type="button" onClick={openProjectModal}>Start a Project</button></div>
           </div>
           <div className="footer-column">
             <div className="footer-group"><h4>COMPANY</h4><button type="button" onClick={() => openInfoModal("about")}>About PhotoStreets</button><button type="button" onClick={() => openInfoModal("contact")}>Contact</button><button type="button" onClick={() => openInfoModal("support")}>Support</button><button type="button" onClick={() => openInfoModal("collective")}>Join the Collective</button></div>
           </div>
         </div>
 
-        <div className="footer-highlight">
-          <div><small>ONE CONNECTED OPERATION</small><h3>From product brief to final delivery.</h3><p>PhotoStreets connects creative production, client collaboration, approvals and e-commerce delivery in one operating layer.</p></div>
-          <button type="button" onClick={openProjectModal}>Start a project <span>↗</span></button>
-        </div>
-
-        <div className="footer-newsletter">
-          <div><small>THE PHOTOSTREETS EDIT</small><h3>Stay close to the creative work.</h3><p>Production insights, platform updates and useful e-commerce content ideas.</p></div>
-          <form onSubmit={(event) => { event.preventDefault(); alert("Thanks! You have been added to the PhotoStreets updates."); }}><input type="email" placeholder="Email address" aria-label="Email address" required /><button type="submit">Sign up ↗</button></form>
-        </div>
-
         <div className="footer-bottom">
           <div className="footer-legal"><button type="button" onClick={() => openInfoModal("privacy")}>Privacy Policy</button><button type="button" onClick={() => openInfoModal("terms")}>Terms of Use</button><button type="button" onClick={() => openInfoModal("cookies")}>Cookie Policy</button><button type="button" onClick={() => openInfoModal("contact")}>Contact</button></div>
           <div className="footer-social"><span>@photostreets</span><a href="#top" aria-label="Instagram">◎</a><a href="#top" aria-label="LinkedIn">in</a><a href="#top" aria-label="YouTube">▶</a></div>
         </div>
-        <div className="footer-copyright">© 2026 PhotoStreets · E-commerce Content Operating System</div>
-      </footer>
+        <div className="footer-copyright">© 2026 PhotoStreets · Digital Growth Agency</div>
+      </motion.footer>
+
+      <a
+        className="whatsapp-fab"
+        href="https://wa.me/917488605560?text=Hi%20PhotoStreets!%20I%27d%20like%20to%20enquire%20about%20your%20services%20for%20our%20brand."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with PhotoStreets on WhatsApp"
+      >
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" /></svg>
+        <span className="whatsapp-fab-label">Talk on WhatsApp</span>
+      </a>
 
       {modal && (
         <div className="modal-bg" onClick={closeProjectModal} role="presentation">
           <div className="modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="consultation-modal-title">
             <button type="button" className="modal-close" onClick={closeProjectModal} aria-label="Close">×</button>
-            <small>E-COMMERCE CONSULTATION</small>
-            <h3 id="consultation-modal-title">Start with a ₹500 consultation.</h3>
-            <p>You selected <b>{services[service].title}</b>. We’ll use the consultation to understand your products, content workflow and marketplace needs.</p>
+            <small>PROJECT CONSULTATION</small>
+            <h3 id="consultation-modal-title">Start with a strategy call.</h3>
+            <p>You selected <b>{services[service].title}</b>. Tell us your goals and budget — we’ll recommend the right mix of web, SEO, branding, content and ads.</p>
             <button type="button" className="primary wide" onClick={continueToConsultancy}>Continue to Consultation →</button>
           </div>
         </div>
@@ -1313,7 +1135,7 @@ function Application() {
           <div className="work-modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true">
             <button type="button" className="modal-close" onClick={() => setWorkModal(null)} aria-label="Close">×</button>
             <img src={workModal.image} alt={workModal.title} />
-            <div><small>{workModal.category}</small><h3>{workModal.title}</h3><p>Explore this type of production inside the PhotoStreets workflow — from brief and production to review, approval and final delivery.</p><button type="button" className="primary" onClick={openProjectModal}>Plan a project like this →</button></div>
+            <div><small>{workModal.category}</small><h3>{workModal.title}</h3><p>Like what you see? We can plan the same kind of work for your brand — from first sketch to launch and measured growth.</p><button type="button" className="primary" onClick={openProjectModal}>Plan a project like this →</button></div>
           </div>
         </div>
       )}
@@ -1322,8 +1144,8 @@ function Application() {
         <div className="info-modal-bg" onClick={closeInfoModal} role="presentation">
           <div className="info-modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
             <button type="button" className="modal-close" onClick={closeInfoModal} aria-label="Close">×</button>
-            {infoModal === "about" && <><small>ABOUT PHOTOSTREETS</small><h3 id="info-modal-title">An operating system for e-commerce content.</h3><p>PhotoStreets 2.0 brings product briefs, creative production, client review, approvals, assets and marketplace delivery into one connected workspace.</p><div className="info-points"><span><b>01</b> Creative production</span><span><b>02</b> Client collaboration</span><span><b>03</b> Approval & delivery</span></div></>}
-            {infoModal === "contact" && <><small>CONTACT PHOTOSTREETS</small><h3 id="info-modal-title">Let's talk about your next content operation.</h3><p>For a project, consultation or production requirement, use the ₹500 consultation flow and our team can map the right production approach.</p><div className="info-actions"><a href="mailto:hello@photostreets.com">Email PhotoStreets ↗</a><button type="button" onClick={() => { closeInfoModal(); scrollToSection("contact"); }}>Open consultation →</button></div></>}
+            {infoModal === "about" && <><small>ABOUT PHOTOSTREETS</small><h3 id="info-modal-title">One team for your entire online presence.</h3><p>PhotoStreets is a digital growth agency covering web development, SEO, brand management, brand photography, social media management and advertising.</p><div className="info-points"><span><b>01</b> Build — web & brand</span><span><b>02</b> Create — photo & social</span><span><b>03</b> Grow — SEO & ads</span></div></>}
+            {infoModal === "contact" && <><small>CONTACT PHOTOSTREETS</small><h3 id="info-modal-title">Let's talk about your next project.</h3><p>Tell us what you're building — a website, a brand, better search rankings or your next campaign — and we'll map the right approach.</p><div className="info-actions"><a href="mailto:hello@photostreets.com">Email PhotoStreets ↗</a><button type="button" onClick={() => { closeInfoModal(); scrollToSection("contact"); }}>Open consultation →</button></div></>}
             {infoModal === "support" && <><small>PHOTO STREETS SUPPORT</small><h3 id="info-modal-title">Need help with the workspace?</h3><p>For platform access, client portal questions, project reviews or delivery support, reach the PhotoStreets support team.</p><div className="info-actions"><a href="mailto:support@photostreets.com">support@photostreets.com ↗</a><button type="button" onClick={() => { closeInfoModal(); navigate("/login"); }}>Client login →</button></div></>}
             {infoModal === "collective" && <><small>JOIN THE COLLECTIVE</small><h3 id="info-modal-title">Work with the PhotoStreets production network.</h3><p>Creators, photographers, editors, video teams and production partners can connect with the PhotoStreets ecosystem for future opportunities.</p><div className="info-actions"><a href="mailto:hello@photostreets.com?subject=Join%20the%20PhotoStreets%20Collective">Introduce yourself ↗</a></div></>}
             {infoModal === "privacy" && <><small>PRIVACY</small><h3 id="info-modal-title">Your project information stays private.</h3><p>Consultation details are collected to understand your project and coordinate the PhotoStreets production workflow. Connect your production backend and final privacy policy here before launch.</p></>}
