@@ -1475,22 +1475,6 @@ body{font-family:ui-sans-serif,system-ui,sans-serif}
 .application-page .hero-copy h1{margin-top:0}
 
 /* Light streak where the proof strip was */
-.application-page .hero-proof-light{
-  position:relative;width:min(430px,85%);height:26px;margin-top:36px;pointer-events:none
-}
-.application-page .hero-proof-light-halo{
-  position:absolute;inset:6px 0;border-radius:999px;
-  background:linear-gradient(90deg,transparent,rgba(217,255,69,.35),rgba(34,211,238,.28),transparent);
-  filter:blur(10px)
-}
-.application-page .hero-proof-light-core{
-  position:absolute;left:4%;right:14%;top:50%;height:2px;transform:translateY(-50%);
-  border-radius:99px;
-  background:linear-gradient(90deg,transparent,var(--accent) 30%,#67e8f9 75%,transparent);
-  box-shadow:0 0 18px rgba(217,255,69,.65),0 0 34px rgba(34,211,238,.35);
-  animation:heroProofGlow 3.2s ease-in-out infinite
-}
-@keyframes heroProofGlow{0%,100%{opacity:.75}50%{opacity:1}}
 
 /* Pause only the hovered strip (per-strip, not the whole window) */
 .application-page .brand-marquee-window:hover .brand-marquee-track{animation-play-state:running}
@@ -1541,4 +1525,27 @@ body{font-family:ui-sans-serif,system-ui,sans-serif}
 }
 @media(prefers-reduced-motion:reduce){
   .application-page .whatsapp-fab::after{animation:none}
+}
+/* WhatsApp carpet-roll: icon-only circle unrolling to reveal its label */
+.application-page .whatsapp-fab{
+  height:56px;padding:0 16px 0 15px;overflow:hidden;
+  border-radius:28px;font-size:16px
+}
+.application-page .whatsapp-fab-label{font-size:16px;font-weight:600;white-space:nowrap;line-height:1}
+/* Carpet roll on hover/focus only (CSS-driven, no JS animation) */
+.application-page .whatsapp-fab{
+  width:56px;
+  transition:width .55s cubic-bezier(.22,.68,.24,1),filter .25s ease,transform .25s ease;
+  animation:waIn .6s cubic-bezier(.22,.68,.24,1) .9s both
+}
+.application-page .whatsapp-fab:hover,.application-page .whatsapp-fab:focus-visible{width:208px;transform:translateY(-2px)}
+.application-page .whatsapp-fab-label{
+  opacity:0;transform:translateX(-10px);
+  transition:opacity .3s ease .25s,transform .35s ease .25s
+}
+.application-page .whatsapp-fab:hover .whatsapp-fab-label,
+.application-page .whatsapp-fab:focus-visible .whatsapp-fab-label{opacity:1;transform:translateX(0)}
+@keyframes waIn{from{opacity:0;transform:translateY(16px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:560px){
+  .application-page .whatsapp-fab:hover{width:56px}
 }
