@@ -1438,3 +1438,6 @@ body{font-family:ui-sans-serif,system-ui,sans-serif}
 .application-page .brand-marquee-window .brand-marquee-track:nth-child(2){border-top:0}
 .application-page .site-footer{border-top:0}
 .application-page .site-footer::before{display:none}
+/* Hero photo flip deck affordance */
+.application-page .hero-feature-card{cursor:pointer}
+.application-page .hero-feature-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px}

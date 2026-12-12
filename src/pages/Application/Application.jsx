@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import "./Application.css";
 
 const services = [
@@ -65,6 +65,13 @@ const services = [
     meta: "Meta · Google · Remarketing",
     subServices: ["Meta (FB/IG) Ads", "Google Search Ads", "YouTube Ads", "Remarketing", "Offer & Funnel Strategy", "Analytics & ROAS Reporting"],
   },
+];
+
+// Hero photo flip deck (brand photography frames, cycled on click)
+const heroPhotos = [
+  { src: services[3].image, alt: "Minimal watch photographed for a brand photography campaign" },
+  { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85", alt: "Red sneaker photographed for an editorial brand campaign" },
+  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85", alt: "Lifestyle shopping photography for a fashion brand campaign" },
 ];
 
 // Fictional sample wordmarks; each entry can be replaced by a logo asset later.
@@ -288,6 +295,8 @@ function Application() {
   const [modal, setModal] = useState(false);
   const [sent, setSent] = useState(false);
   const [enquirySent, setEnquirySent] = useState(false);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroFlipping, setHeroFlipping] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiGenerating, setAiGenerating] = useState(false);
@@ -409,6 +418,52 @@ function Application() {
     : { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 0.68, 0.24, 1] } } };
   const stagger = { show: { transition: { staggerChildren: reduceMotion ? 0 : 0.09, delayChildren: 0.05 } } };
   const viewportOnce = { once: true, margin: "-80px" };
+
+  // Hero photo page-flip: hinged at the top-left corner, the current photo
+  // swings up and toward the viewer (out of the screen, top-right), then
+  // the next photo swings in on the same hinge and settles into place.
+  const heroFlipControls = useAnimationControls();
+  const heroPreloads = useRef({});
+  useEffect(() => {
+    heroPhotos.forEach((photo, index) => {
+      const img = new Image();
+      img.src = photo.src;
+      heroPreloads.current[index] = img;
+    });
+  }, []);
+  const flipHeroPhoto = async () => {
+    if (heroFlipping) return;
+    if (reduceMotion) {
+      setHeroIndex((current) => (current + 1) % heroPhotos.length);
+      return;
+    }
+    setHeroFlipping(true);
+    // Out: swing up over the hinge toward top-right and toward the viewer
+    await heroFlipControls.start({
+      rotate: [0, -105, -150],
+      rotateX: [0, 10, 16],
+      rotateY: [0, -20, -30],
+      x: [0, 90, 150],
+      y: [0, -42, -70],
+      scale: [1, 1.08, 1.14],
+      opacity: [1, 1, 0],
+      transition: { duration: 0.75, times: [0, 0.7, 1], ease: [0.55, 0, 0.85, 0.35] },
+    });
+    // Swap to the next photo (waiting only if it has not decoded yet),
+    // posed at the swung-out position, then swing in
+    const nextIndex = (heroIndex + 1) % heroPhotos.length;
+    const cached = heroPreloads.current[nextIndex];
+    if (cached && !cached.complete) {
+      await new Promise((resolve) => { cached.onload = resolve; cached.onerror = resolve; });
+    }
+    setHeroIndex(nextIndex);
+    heroFlipControls.set({ rotate: -150, rotateX: 16, rotateY: -30, x: 150, y: -70, scale: 1.14, opacity: 0 });
+    await heroFlipControls.start({
+      rotate: 0, rotateX: 0, rotateY: 0, x: 0, y: 0, scale: 1, opacity: 1,
+      transition: { type: "spring", stiffness: 75, damping: 12.5, mass: 1.1 },
+    });
+    setHeroFlipping(false);
+  };
 
   const submitEnquiry = (event) => {
     event.preventDefault();
@@ -757,10 +812,10 @@ function Application() {
 
         <div className="hero-visual" aria-label="Featured product campaign">
           <div className="hero-card-stack">
-            <motion.article className="hero-feature-card" whileHover={{ y: -7 }} transition={{ type: "spring", stiffness: 260, damping: 22 }}>
-              <img src={services[3].image} alt="Minimal watch photographed for a brand photography campaign" />
+            <motion.article className="hero-feature-card" animate={heroFlipControls} style={{ transformOrigin: "0% 0%", transformPerspective: 1100 }} whileHover={heroFlipping ? undefined : { y: -7 }} whileTap={{ scale: 0.985 }} transition={{ type: "spring", stiffness: 260, damping: 22 }} onClick={flipHeroPhoto} role="button" tabIndex={0} aria-label="Flip photo to show the next brand photography image" title="Click to flip photo" onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flipHeroPhoto(); } }}>
+              <img src={heroPhotos[heroIndex].src} alt={heroPhotos[heroIndex].alt} />
               <div className="hero-feature-shade" />
-              <span className="hero-feature-index">01 / PHOTOSTREET STUDIO</span>
+              <span className="hero-feature-index">0{heroIndex + 1} / PHOTOSTREET STUDIO</span>
               <div className="hero-feature-caption">
                 <small>Brand photography</small>
                 <strong>Made to be remembered.</strong>
