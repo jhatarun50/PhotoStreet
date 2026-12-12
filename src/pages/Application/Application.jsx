@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import "./Application.css";
 
 const services = [
@@ -73,6 +73,85 @@ const heroPhotos = [
   { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85", alt: "Red sneaker photographed for an editorial brand campaign" },
   { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85", alt: "Lifestyle shopping photography for a fashion brand campaign" },
 ];
+
+function renderHeroCard(photo, label, decorative = false) {
+  return (
+    <>
+      <img src={photo.src} alt={decorative ? "" : photo.alt} draggable={false} />
+      <div className="hero-feature-shade" />
+      <span className="hero-feature-index">{label}</span>
+      <div className="hero-feature-caption">
+        <small>Brand photography</small>
+        <strong>Made to be remembered.</strong>
+        <span className="hero-feature-tags" aria-hidden="true"><span>Product</span><span>Lifestyle</span><span>Campaigns</span></span>
+      </div>
+    </>
+  );
+}
+
+// One sheet of the stapled stack. progress 0 = flat on top of the stack,
+// 1 = fully turned over about the diagonal axis through the top-left staple.
+// Axis (1, -1, 0) (equivalent landing spot to (-1, 1, 0)) is chosen so the
+// bottom-right corner lifts TOWARD the viewer first (verified in browser).
+function HeroFlipPage({ photo, label, flipped, isTop, zIndex, liftPeak, reduceMotion, onAdvance }) {
+  const progress = useMotionValue(0);
+
+  useEffect(() => {
+    const controls = animate(progress, flipped ? 1 : 0, {
+      duration: reduceMotion ? 0.2 : 1.0,
+      ease: [0.45, 0, 0.2, 1],
+    });
+    return () => controls.stop();
+  }, [flipped, progress, reduceMotion]);
+
+  const angle = useTransform(progress, [0, 1], [0, 180]);
+  const lift = useTransform(progress, [0, 0.5, 1], [0, liftPeak, 0]);
+  const transform = useMotionTemplate`translateZ(${lift}px) rotate3d(1, -1, 0, ${angle}deg)`;
+  const opacity = useTransform(progress, [0, 0.75, 1], [1, 1, 0]);
+  const edgeShade = useTransform(progress, [0, 0.5, 1], [0, 0.35, 0]);
+  const shadowOpacity = useTransform(progress, [0, 0.5, 1], [0.15, 0.5, 0]);
+  const boxShadow = useMotionTemplate`0 ${lift}px ${lift}px rgba(0,0,0,${shadowOpacity})`;
+
+  return (
+    <motion.div
+      className="hero-flip-page"
+      style={{
+        zIndex,
+        transformOrigin: "0% 0%",
+        transformStyle: "preserve-3d",
+        transform,
+        opacity,
+        pointerEvents: isTop ? "auto" : "none",
+        cursor: isTop ? "pointer" : "default",
+      }}
+      onClick={isTop ? onAdvance : undefined}
+      role={isTop ? "button" : undefined}
+      tabIndex={isTop ? 0 : undefined}
+      aria-label={isTop ? "Flip photo to show the next brand photography image" : undefined}
+      aria-hidden={!isTop || undefined}
+      title={isTop ? "Click to flip photo" : undefined}
+      onKeyDown={isTop ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onAdvance(); } } : undefined}
+    >
+      {/* FRONT FACE: the photo */}
+      <motion.div
+        className="hero-feature-card"
+        style={{ backfaceVisibility: "hidden", boxShadow }}
+      >
+        {renderHeroCard(photo, label, !isTop)}
+        <motion.div className="hero-flip-shade" style={{ opacity: edgeShade }} />
+      </motion.div>
+      {/* BACK FACE: blank paper, pre-rotated 180° about the same axis so it reads upright after the flip */}
+      <div
+        className="hero-flip-back"
+        aria-hidden="true"
+        style={{ backfaceVisibility: "hidden", transform: "rotate3d(1, -1, 0, 180deg)" }}
+      >
+        <img src={photo.src} alt="" draggable={false} />
+        <div className="hero-flip-sheen" />
+      </div>
+    </motion.div>
+  );
+}
 
 // Fictional sample wordmarks; each entry can be replaced by a logo asset later.
 const brandMarqueeRows = [
@@ -418,9 +497,9 @@ function Application() {
   const stagger = { show: { transition: { staggerChildren: reduceMotion ? 0 : 0.09, delayChildren: 0.05 } } };
   const viewportOnce = { once: true, margin: "-80px" };
 
-  // Hero photo page-flip stack: the next photo is always mounted underneath.
-  // Clicking advances the monotonic counter immediately; AnimatePresence
-  // plays the top card's exit (peel away) while the new top card mounts on top.
+  // Hero stapled-page stack: pages [counter-3 ... counter+1] stay mounted;
+  // clicking advances the counter immediately, each flipped page animates
+  // its own progress 0 -> 1 about the diagonal top-left axis.
   const heroPreloads = useRef({});
   useEffect(() => {
     heroPhotos.forEach((photo, index) => {
@@ -430,24 +509,11 @@ function Application() {
     });
   }, []);
   const heroCount = heroPhotos.length;
-  const heroCurrent = heroPhotos[heroCounter % heroCount];
-  const heroNext = heroPhotos[(heroCounter + 1) % heroCount];
   const heroIsSmall = typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches;
-  const heroExitRotate = heroIsSmall ? -92 : -110;
-  const heroExitScale = heroIsSmall ? 1.08 : 1.15;
+  const heroLiftPeak = reduceMotion ? 0 : heroIsSmall ? 50 : 90;
   const advanceHeroPhoto = () => setHeroCounter((current) => current + 1);
-  const renderHeroCard = (photo, label, decorative = false) => (
-    <>
-      <img src={photo.src} alt={decorative ? "" : photo.alt} />
-      <div className="hero-feature-shade" />
-      <span className="hero-feature-index">{label}</span>
-      <div className="hero-feature-caption">
-        <small>Brand photography</small>
-        <strong>Made to be remembered.</strong>
-        <span className="hero-feature-tags" aria-hidden="true"><span>Product</span><span>Lifestyle</span><span>Campaigns</span></span>
-      </div>
-    </>
-  );
+  const heroPageIds = [];
+  for (let id = heroCounter - 3; id <= heroCounter + 1; id++) if (id >= 0) heroPageIds.push(id);
 
   const submitEnquiry = (event) => {
     event.preventDefault();
@@ -796,50 +862,22 @@ function Application() {
 
         <div className="hero-visual" aria-label="Featured product campaign">
           <div className="hero-card-stack">
-            {/* Next photo: always mounted underneath, visible from the first frame of every flip */}
-            <motion.div
-              key={`under-${heroCounter + 1}`}
-              className="hero-card-under"
-              aria-hidden="true"
-              initial={reduceMotion ? false : { scale: 0.95 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.9, ease: [0.45, 0, 0.2, 1] }}
-            >
-              <div className="hero-feature-card">{renderHeroCard(heroNext, `0${(heroCounter + 1) % heroCount + 1} / PHOTOSTREET STUDIO`, true)}</div>
-            </motion.div>
-            <AnimatePresence initial={false}>
-              <motion.article
-                key={heroCounter}
-                className="hero-flip-card"
-                style={{ transformOrigin: "0% 0%", transformStyle: "preserve-3d" }}
-                onClick={advanceHeroPhoto}
-                role="button"
-                tabIndex={0}
-                aria-label="Flip photo to show the next brand photography image"
-                title="Click to flip photo"
-                onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); advanceHeroPhoto(); } }}
-                exit={reduceMotion ? { opacity: 0, transition: { duration: 0.2 } } : {
-                  rotateZ: heroExitRotate,
-                  scale: heroExitScale,
-                  opacity: [1, 1, 0],
-                  pointerEvents: "none",
-                  transition: { duration: 0.9, ease: [0.45, 0, 0.2, 1], opacity: { duration: 0.9, times: [0, 0.75, 1] } },
-                }}
-              >
-                <motion.div
-                  className="hero-feature-card"
-                  style={{ transformOrigin: "0% 0%", backfaceVisibility: "hidden" }}
-                  exit={reduceMotion ? undefined : {
-                    rotateX: 18,
-                    rotateY: -22,
-                    boxShadow: "0 60px 90px rgba(0,0,0,0.45)",
-                    transition: { duration: 0.9, ease: [0.45, 0, 0.2, 1] },
-                  }}
-                >
-                  {renderHeroCard(heroCurrent, `0${(heroCounter % heroCount) + 1} / PHOTOSTREET STUDIO`)}
-                </motion.div>
-              </motion.article>
-            </AnimatePresence>
+            {heroPageIds.map((id) => {
+              const photoIndex = ((id % heroCount) + heroCount) % heroCount;
+              return (
+                <HeroFlipPage
+                  key={id}
+                  photo={heroPhotos[photoIndex]}
+                  label={`0${photoIndex + 1} / PHOTOSTREET STUDIO`}
+                  flipped={id < heroCounter}
+                  isTop={id === heroCounter}
+                  zIndex={id < heroCounter ? 20 + id : id === heroCounter ? 10 : 5}
+                  liftPeak={heroLiftPeak}
+                  reduceMotion={reduceMotion}
+                  onAdvance={advanceHeroPhoto}
+                />
+              );
+            })}
           </div>
         </div>
 
