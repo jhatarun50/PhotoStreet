@@ -501,10 +501,6 @@ h1,h2,h3,h4,h5,h6,.nav-wordmark,.work-copy b,.hero-feature-caption strong{font-f
 .brand-type-heavy{font-weight:700}
 .brand-type-serif{font-family:"Fraunces","Newsreader",Georgia,serif}
 .brand-marquee{padding-bottom:31px}
-.brand-marquee.is-paused .brand-marquee-track,.image-marquee.is-paused .image-marquee-track{animation-play-state:paused}
-.motion-toggle{min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(255,255,255,.035);color:rgba(255,255,255,.72);font:500 12px/1 "Newsreader",Georgia,serif;transition:color .2s,border-color .2s}
-.motion-toggle:hover,.motion-toggle:focus-visible{border-color:rgba(217,255,69,.55);color:var(--accent)}
-.brand-motion-toggle{display:block;width:max-content;margin:16px auto 0}
 .services-editorial-section,.image-marquee{width:min(var(--container),90%);margin-inline:auto}
 .services-editorial-section{padding:112px 0 94px}
 .services-editorial-heading,.image-marquee-heading{display:flex;align-items:end;justify-content:space-between;gap:36px;margin-bottom:36px}
@@ -573,3 +569,872 @@ h1,h2,h3,h4,h5,h6,.nav-wordmark,.work-copy b,.hero-feature-caption strong{font-f
 }
 @media(max-width:390px){.services-editorial-list{grid-template-columns:1fr}.service-editorial-tab{min-height:52px}.services-editorial-panel,.service-editorial-image{min-height:370px}}
 @media(prefers-reduced-motion:reduce){.brand-marquee-track,.image-marquee-track{animation:none!important;transform:none!important}.hero-feature-card,.service-editorial-image,.image-marquee-item img{transition:none!important}}
+
+/* =========================================================
+   HERO — REFINED STYLING
+   Layered backdrop, masked headline reveal, glass details,
+   floating campaign card. Overrides the hero rules above.
+   ========================================================= */
+.application-page .hero{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);
+  gap:clamp(24px,4vw,64px);align-items:center;height:auto;min-height:100svh;
+  padding:128px clamp(28px,5.5vw,88px) 76px;
+  background:
+    radial-gradient(ellipse 55% 45% at 82% 6%,rgba(217,255,69,.10),transparent 60%),
+    radial-gradient(ellipse 45% 55% at 95% 70%,rgba(158,124,255,.07),transparent 65%),
+    linear-gradient(180deg,#070808 0%,#050505 55%,#040404 100%);
+}
+.application-page .hero::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:130px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(4,4,4,.88))
+}
+.hero-backdrop{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.hero-glow{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.hero-glow-a{
+  width:560px;height:560px;right:-120px;top:-180px;
+  background:radial-gradient(circle,rgba(217,255,69,.20),rgba(217,255,69,.05) 55%,transparent 70%);
+  animation:heroGlowDrift 11s ease-in-out infinite alternate
+}
+.hero-glow-b{
+  width:520px;height:520px;left:-200px;bottom:-260px;
+  background:radial-gradient(circle,rgba(158,124,255,.13),rgba(158,124,255,.04) 55%,transparent 70%);
+  animation:heroGlowDrift 13s ease-in-out infinite alternate-reverse
+}
+@keyframes heroGlowDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(-36px,28px) scale(1.08)}}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:76px 76px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 75% at 72% 22%,#000 0%,transparent 72%);
+  mask-image:radial-gradient(ellipse 85% 75% at 72% 22%,#000 0%,transparent 72%)
+}
+.hero-backdrop .hero-grain{
+  inset:0;z-index:auto;opacity:.05;background-size:4px 4px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 75% 20%,#000,transparent 75%);
+  mask-image:radial-gradient(ellipse 70% 60% at 75% 20%,#000,transparent 75%)
+}
+.hero-word{
+  position:absolute;left:2.5vw;bottom:-.14em;z-index:0;white-space:nowrap;user-select:none;
+  font-family:"Fraunces","Newsreader",Georgia,serif;font-style:italic;font-weight:500;
+  font-size:clamp(110px,16vw,245px);line-height:.78;letter-spacing:-.035em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.075);opacity:.6
+}
+
+/* --- Copy --- */
+.application-page .hero-copy{position:relative;z-index:5;width:min(100%,760px);padding:0;justify-self:start}
+.application-page .hero-copy>small.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:100%;
+  padding:9px 16px 9px 13px;border:1px solid rgba(217,255,69,.30);border-radius:999px;
+  background:rgba(217,255,69,.07);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.22);
+  color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.20em;line-height:1.4;text-transform:uppercase;
+  animation:heroFadeUp .7s cubic-bezier(.2,.7,.2,1) .05s both
+}
+.hero-eyebrow i{
+  position:relative;flex:0 0 auto;width:7px;height:7px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 10px rgba(217,255,69,.8)
+}
+.hero-eyebrow i::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(217,255,69,.55);animation:heroPulse 2.2s ease-out infinite
+}
+@keyframes heroPulse{0%{transform:scale(.55);opacity:1}70%,100%{transform:scale(1.7);opacity:0}}
+.application-page .hero-copy h1{
+  max-width:760px;margin-top:26px;font-size:clamp(52px,5.8vw,88px);
+  line-height:.99;letter-spacing:-.032em;font-weight:500;color:#f5f3ec
+}
+.hero-line{display:block;overflow:hidden;padding-bottom:.13em;margin-bottom:-.13em}
+.hero-line-inner{
+  display:block;padding-right:.09em;will-change:transform;
+  animation:heroLineReveal 1s cubic-bezier(.16,.84,.24,1) both
+}
+.hero-line:nth-child(1) .hero-line-inner{animation-delay:.14s}
+.hero-line:nth-child(2) .hero-line-inner{animation-delay:.26s}
+.hero-line:nth-child(3) .hero-line-inner{animation-delay:.38s}
+.hero-line:nth-child(4) .hero-line-inner{animation-delay:.50s}
+@keyframes heroLineReveal{from{transform:translateY(112%) rotate(.6deg)}to{transform:translateY(0) rotate(0)}}
+.application-page .hero-copy h1 em{
+  position:relative;font-style:italic;font-weight:500;
+  background:linear-gradient(94deg,#efff9a 0%,var(--accent) 48%,#a9e01f 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent
+}
+.application-page .hero-copy h1 em::after{
+  content:"";position:absolute;left:.02em;right:.06em;bottom:.03em;height:.085em;border-radius:99px;
+  background:linear-gradient(90deg,rgba(217,255,69,.85),rgba(217,255,69,.15));
+  transform-origin:left;animation:heroUnderline 0.9s cubic-bezier(.2,.7,.2,1) 1s both
+}
+@keyframes heroUnderline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.application-page .hero-copy>p.hero-lede{
+  max-width:560px;margin-top:26px;font-size:clamp(16px,1.25vw,18px);line-height:1.72;
+  color:rgba(255,255,255,.72);animation:heroFadeUp .7s cubic-bezier(.2,.7,.2,1) .62s both
+}
+@keyframes heroFadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* --- Actions --- */
+.application-page .hero-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:32px;
+  animation:heroFadeUp .7s cubic-bezier(.2,.7,.2,1) .74s both
+}
+.application-page .hero-actions .hero-btn-primary,
+.application-page .hero-actions .hero-btn-secondary{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
+  min-height:56px;padding:0 28px;gap:10px;border-radius:999px;
+  font-size:14px;font-weight:800;letter-spacing:.015em;
+  transition:transform .25s ease,box-shadow .25s ease,background .25s ease,border-color .25s ease
+}
+.application-page .hero-actions .hero-btn-primary{
+  border:1px solid rgba(233,255,138,.7);color:#050505;
+  background:linear-gradient(135deg,#efff9a 0%,var(--accent) 55%,#b9e62c 100%);
+  box-shadow:0 14px 34px rgba(217,255,69,.20),inset 0 1px 0 rgba(255,255,255,.55)
+}
+.application-page .hero-actions .hero-btn-primary::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(-130%);transition:transform .65s ease
+}
+.application-page .hero-actions .hero-btn-primary:hover{
+  background:linear-gradient(135deg,#f6ffb8 0%,#e4ff70 55%,#c8f038 100%);
+  transform:translateY(-2px);box-shadow:0 18px 42px rgba(217,255,69,.28),inset 0 1px 0 rgba(255,255,255,.6)
+}
+.application-page .hero-actions .hero-btn-primary:hover::after{transform:translateX(130%)}
+.application-page .hero-actions .hero-btn-secondary{
+  border:1px solid rgba(255,255,255,.20);color:#fff;
+  background:rgba(255,255,255,.055);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09)
+}
+.application-page .hero-actions .hero-btn-secondary:hover{
+  background:rgba(255,255,255,.11);border-color:rgba(217,255,69,.45);
+  transform:translateY(-2px);box-shadow:0 16px 36px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.12)
+}
+.application-page .hero-actions .hero-btn-primary:active,
+.application-page .hero-actions .hero-btn-secondary:active{transform:translateY(0) scale(.98)}
+.application-page .hero-actions .hero-btn-primary:focus-visible,
+.application-page .hero-actions .hero-btn-secondary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hero-btn-arrow{display:inline-block;position:relative;z-index:1;font-size:15px;line-height:1;transition:transform .25s ease}
+.application-page .hero-actions .hero-btn-primary:hover .hero-btn-arrow{transform:translate(2px,-2px)}
+.application-page .hero-actions .hero-btn-secondary:hover .hero-btn-arrow{transform:translateY(3px)}
+
+/* --- Proof strip --- */
+.application-page .hero-proof{
+  display:flex;align-items:stretch;width:max-content;max-width:100%;
+  margin-top:34px;padding:15px 20px;border:1px solid rgba(255,255,255,.10);border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.22);
+  animation:heroFadeUp .7s cubic-bezier(.2,.7,.2,1) .86s both
+}
+.hero-proof-item{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.hero-proof-item strong{
+  font-family:"Fraunces","Newsreader",Georgia,serif;font-size:16px;font-weight:600;
+  letter-spacing:-.01em;color:#f5f3ec;white-space:nowrap
+}
+.hero-proof-item small{display:block;margin-top:3px;font-size:10px;line-height:1.45;color:rgba(255,255,255,.48);white-space:nowrap}
+.application-page .hero-proof>i{
+  flex:0 0 auto;width:1px;margin:2px 20px;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.20),transparent)
+}
+
+/* --- Feature card --- */
+.application-page .hero-visual{
+  position:relative;z-index:5;display:grid;place-items:center;height:clamp(450px,40vw,570px);
+  animation:heroFadeUp .9s cubic-bezier(.2,.7,.2,1) .35s both
+}
+.hero-card-stack{
+  position:relative;width:min(100%,510px);height:100%;max-height:550px;
+  animation:heroFloat 6.5s ease-in-out infinite
+}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hero-card-stack::before{
+  content:"";position:absolute;inset:14px -14px -14px 14px;z-index:0;border-radius:36px;
+  border:1px solid rgba(217,255,69,.22);
+  background:linear-gradient(145deg,rgba(217,255,69,.10),rgba(217,255,69,.015));
+  transform:rotate(-3.2deg)
+}
+.hero-card-stack::after{
+  content:"";position:absolute;left:12%;right:12%;bottom:-34px;height:44px;z-index:0;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);filter:blur(10px)
+}
+.application-page .hero-feature-card{
+  position:relative;z-index:2;width:100%;height:100%;max-height:550px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.20);border-radius:clamp(26px,3vw,38px);background:#171817;
+  box-shadow:0 42px 100px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)
+}
+.application-page .hero-feature-card>img{filter:saturate(.88) contrast(1.05)}
+.application-page .hero-feature-shade{
+  background:
+    radial-gradient(circle at 88% 8%,rgba(217,255,69,.14),transparent 42%),
+    linear-gradient(180deg,rgba(0,0,0,.34),transparent 34%,rgba(0,0,0,.84))
+}
+.application-page .hero-feature-index{
+  top:20px;left:20px;display:inline-flex;align-items:center;gap:8px;
+  padding:8px 13px;border:1px solid rgba(255,255,255,.22);border-radius:999px;
+  background:rgba(0,0,0,.30);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  color:rgba(255,255,255,.88);font-size:9px;font-weight:800;letter-spacing:.18em
+}
+.application-page .hero-feature-index::before{
+  content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 10px rgba(217,255,69,.75);flex:0 0 auto
+}
+.application-page .hero-feature-caption{left:26px;right:26px;bottom:24px;gap:9px}
+.application-page .hero-feature-caption small{
+  display:flex;align-items:center;gap:10px;font-size:10px;font-weight:800;letter-spacing:.20em;text-transform:uppercase
+}
+.application-page .hero-feature-caption small::after{
+  content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(217,255,69,.55),transparent)
+}
+.application-page .hero-feature-caption strong{font-size:clamp(28px,2.9vw,40px);line-height:1.06}
+.hero-feature-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.hero-feature-tags span{
+  padding:6px 11px;border:1px solid rgba(255,255,255,.22);border-radius:999px;
+  background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:rgba(255,255,255,.85);font-size:9px;font-weight:700;letter-spacing:.10em;text-transform:uppercase
+}
+
+/* --- Scroll cue --- */
+.hero-scroll-cue{
+  position:absolute;z-index:6;left:50%;bottom:20px;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  padding:6px 10px;border:0;background:transparent;cursor:pointer;
+  color:rgba(255,255,255,.52);font-size:9px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;
+  animation:heroFadeUp .8s ease 1.25s both;transition:color .25s ease
+}
+.hero-scroll-cue:hover,.hero-scroll-cue:focus-visible{color:var(--accent);outline:none}
+.hero-scroll-line{
+  position:relative;display:block;width:1px;height:42px;overflow:hidden;
+  background:rgba(255,255,255,.16)
+}
+.hero-scroll-line::after{
+  content:"";position:absolute;left:0;top:0;width:100%;height:16px;background:var(--accent);
+  animation:heroScrollDrop 2s cubic-bezier(.65,0,.35,1) infinite
+}
+@keyframes heroScrollDrop{0%{transform:translateY(-18px)}55%,100%{transform:translateY(44px)}}
+
+/* --- Hero responsive --- */
+@media(max-width:1100px){
+  .hero-chip-top{left:-18px}
+  .hero-chip-bottom{right:-14px}
+  .hero-orbit-badge{top:-22px;right:-14px;width:98px;height:98px}
+}
+@media(max-width:1050px){
+  .application-page .hero{grid-template-columns:minmax(0,1fr) minmax(330px,.85fr);gap:20px;padding:118px 34px 68px}
+  .application-page .hero-copy h1{font-size:clamp(46px,6vw,70px)}
+  .application-page .hero-visual{height:460px}
+}
+@media(max-width:850px){
+  .application-page .hero{grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);padding-inline:28px}
+  .hero-scroll-cue{display:none}
+}
+@media(max-width:760px){
+  .application-page .hero{
+    grid-template-columns:1fr;gap:38px;min-height:0;height:auto;
+    padding:122px 22px 62px
+  }
+  .application-page .hero-copy{width:100%}
+  .application-page .hero-copy h1{max-width:680px;font-size:clamp(48px,10vw,68px)}
+  .application-page .hero-visual{height:clamp(380px,82vw,490px)}
+  .hero-word{font-size:clamp(96px,24vw,170px)}
+}
+@media(max-width:650px){
+  .application-page .hero-actions{flex-direction:column;align-items:stretch}
+  .application-page .hero-actions .hero-btn-primary,
+  .application-page .hero-actions .hero-btn-secondary{width:100%}
+  .application-page .hero-proof{width:100%;padding:14px 16px}
+  .hero-proof-item{flex:1 1 0}
+  .application-page .hero-proof>i{margin:2px 13px}
+  .hero-proof-item strong{font-size:14px}
+  .hero-proof-item small{font-size:9px}
+  .hero-chip{padding:10px 12px 10px 10px;border-radius:14px}
+  .hero-chip strong{font-size:11px}
+  .hero-chip small{font-size:9px}
+  .hero-chip-icon{width:30px;height:30px;flex-basis:30px;border-radius:9px;font-size:13px}
+  .hero-chip-top{top:-16px;left:8px}
+  .application-page .hero-feature-index{top:58px}
+  .hero-chip-bottom{right:8px;bottom:-16px}
+  .hero-orbit-badge{top:-18px;right:-6px;width:86px;height:86px}
+  .hero-orbit-badge>span{font-size:20px}
+}
+@media(max-width:430px){
+  .application-page .hero{padding:116px 17px 54px}
+  .application-page .hero-copy h1{font-size:clamp(43px,12vw,56px)}
+  .application-page .hero-visual{height:360px}
+  .hero-proof-item strong{white-space:normal}
+  .hero-proof-item small{white-space:normal}
+  .hero-feature-tags span{padding:5px 9px;font-size:8px}
+}
+@media(max-height:980px) and (min-width:851px){
+  .hero-scroll-cue{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-glow-a,.hero-glow-b,.hero-card-stack,.hero-chip-top,.hero-chip-bottom,
+  .hero-orbit-badge svg,.hero-scroll-line::after,.hero-eyebrow i::after{animation:none!important}
+}
+
+/* =========================================================
+   NAVBAR — SANS-SERIF, UPPERCASE, SLIGHTLY LARGER
+   Applies to the whole nav (wordmark, links, contact and
+   the Services dropdown panels inside it).
+   ========================================================= */
+.application-page>nav{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-weight:400;
+  text-transform:uppercase
+}
+.application-page>nav .nav-wordmark{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:28px;font-weight:400;letter-spacing:.05em;text-transform:uppercase
+}
+.application-page>nav .nav-wordmark span{font-weight:400}
+.application-page>nav .nav-links>a,
+.application-page>nav .nav-service-menu>a{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:15px;font-weight:400;letter-spacing:.07em;text-transform:uppercase
+}
+.application-page>nav .nav-contact{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:14px;font-weight:400;letter-spacing:.07em;text-transform:uppercase
+}
+.application-page>nav .nav-contact span{font-size:17px}
+.application-page>nav .service-menu-group strong{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:14px;font-weight:400;letter-spacing:.05em;text-transform:uppercase
+}
+.application-page>nav .service-submenu a{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:14px;letter-spacing:.04em;text-transform:uppercase
+}
+.application-page>nav .nav-login,
+.application-page>nav .nav-cta{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:13px;font-weight:400;letter-spacing:.06em;text-transform:uppercase
+}
+.application-page>nav .login-dropdown-item strong{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:15px;font-weight:400;letter-spacing:.05em;text-transform:uppercase
+}
+.application-page>nav .login-dropdown-item small{
+  font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:12px
+}
+@media(max-width:1100px){
+  .application-page>nav .nav-wordmark{font-size:25px}
+}
+@media(max-width:760px){
+  .application-page>nav .nav-links>a,
+  .application-page>nav .nav-service-menu>a{font-size:13px}
+  .application-page>nav .service-submenu a{font-size:13px}
+}
+@media(max-width:430px){
+  .application-page>nav .nav-wordmark{font-size:23px}
+  .application-page>nav .nav-links>a,
+  .application-page>nav .nav-service-menu>a{font-size:12px}
+}
+
+/* =========================================================
+   BRAND MARQUEE — PREMIUM RESTYLE (no pause button;
+   hover still pauses via the existing window rule)
+   ========================================================= */
+.application-page .brand-marquee{
+  position:relative;overflow:hidden;padding:46px 0 54px;
+  border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.09);
+  background:
+    radial-gradient(ellipse 60% 90% at 50% -40%,rgba(217,255,69,.08),transparent 60%),
+    radial-gradient(ellipse 45% 70% at 88% 120%,rgba(158,124,255,.05),transparent 65%),
+    linear-gradient(180deg,#0a0b0b,#060707 55%,#0a0b0b)
+}
+.application-page .brand-marquee::before{
+  content:"";position:absolute;top:0;left:12%;right:12%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(217,255,69,.45),transparent)
+}
+.application-page .brand-marquee-label{
+  display:flex;align-items:center;gap:20px;width:min(var(--container),90%);margin:0 auto 26px;
+  color:rgba(255,255,255,.52);font-size:10px;font-weight:800;letter-spacing:.34em;text-align:center
+}
+.application-page .brand-marquee-label::before,
+.application-page .brand-marquee-label::after{content:"";flex:1;height:1px}
+.application-page .brand-marquee-label::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.22))}
+.application-page .brand-marquee-label::after{background:linear-gradient(90deg,rgba(255,255,255,.22),transparent)}
+.application-page .brand-marquee-window{
+  gap:24px;padding:4px 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)
+}
+.application-page .brand-marquee-track{gap:clamp(56px,7vw,118px);padding:0 40px}
+.application-page .brand-marquee-left{animation-duration:56s}
+.application-page .brand-marquee-right{animation-duration:48s}
+.application-page .brand-marquee-window .brand-marquee-track:nth-child(2){
+  padding-top:24px;border-top:1px solid rgba(255,255,255,.05)
+}
+.application-page .brand-wordmark{
+  color:rgba(245,245,242,.52);
+  transition:color .35s ease,transform .35s ease,opacity .35s ease
+}
+.application-page .brand-wordmark:hover{color:#fff;transform:translateY(-2px)}
+.application-page .brand-marquee-track:nth-child(2) .brand-wordmark{opacity:.6}
+.application-page .brand-marquee-track:nth-child(2) .brand-wordmark:hover{opacity:1}
+.application-page .brand-wordmark img{display:block;max-width:160px;max-height:32px;opacity:.85;transition:opacity .35s ease}
+.application-page .brand-wordmark:hover img{opacity:1}
+.application-page .brand-type-wide{font-size:clamp(17px,1.5vw,22px)}
+.application-page .brand-type-serif{font-size:clamp(21px,1.95vw,29px)}
+.application-page .brand-type-condensed{font-size:clamp(18px,1.65vw,24px)}
+.application-page .brand-type-heavy{font-size:clamp(22px,2vw,30px)}
+.application-page .brand-type-spaced{font-size:clamp(14px,1.2vw,17px)}
+.application-page .brand-type-clean{font-size:clamp(16px,1.4vw,20px)}
+@media(max-width:760px){
+  .application-page .brand-marquee{padding:38px 0 44px}
+  .application-page .brand-marquee-label{width:calc(100% - 36px);margin-bottom:20px;font-size:9px;letter-spacing:.28em;gap:14px}
+  .application-page .brand-marquee-window{gap:18px}
+  .application-page .brand-marquee-track{gap:48px;padding-left:20px;padding-right:20px}
+  .application-page .brand-marquee-window .brand-marquee-track:nth-child(2){padding-top:18px}
+  .application-page .brand-wordmark img{max-width:118px;max-height:26px}
+}
+
+/* Image strips: second row moves opposite to the first */
+.application-page .image-marquee-track-2{
+  animation-name:image-marquee-left;animation-duration:92s
+}
+@keyframes image-marquee-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Hero card index pill returns to its corner (floating chip removed) */
+@media(max-width:650px){
+  .application-page .hero-feature-index{top:20px}
+}
+
+/* =========================================================
+   GLOBAL SANS-SERIF UI
+   Bold for headings, labels and buttons; normal weight
+   for body copy. (Navbar keeps its normal-weight rule.)
+   ========================================================= */
+:root{--display:ui-sans-serif,system-ui,sans-serif;--body:ui-sans-serif,system-ui,sans-serif}
+body{font-family:ui-sans-serif,system-ui,sans-serif}
+.application-page h1,.application-page h2,.application-page h3,
+.application-page h4,.application-page h5,.application-page h6{
+  font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700
+}
+.application-page .hero-copy h1{
+  font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700;
+  font-size:clamp(50px,5vw,76px);line-height:1.02;letter-spacing:-.02em
+}
+.application-page .hero-feature-caption strong{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700}
+.application-page .hero-proof-item strong{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700}
+.application-page .services-editorial-heading h2,
+.application-page .image-marquee-heading h2{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700;letter-spacing:-.03em}
+.application-page .service-tab-title{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600}
+.application-page .service-image-copy h3{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700}
+.application-page .work-copy b{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700}
+
+/* Sub-service chips inside the services panel */
+.application-page .service-sub-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-width:560px}
+.application-page .service-sub-list span{
+  padding:8px 13px;border:1px solid rgba(255,255,255,.24);border-radius:999px;
+  background:rgba(0,0,0,.30);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#fff;font-size:12px;font-weight:600;letter-spacing:.02em
+}
+@media(max-width:650px){
+  .application-page .service-sub-list span{font-size:11px;padding:7px 11px}
+}
+
+/* =========================================================
+   ONE FONT, MANY VARIATIONS / PHOTO TEXT GLASS /
+   SETTLED PHOTO GRID / LIME + CYAN + PER-SERVICE ACCENTS
+   ========================================================= */
+/* --- One family everywhere (brand wordmarks vary by weight/tracking) --- */
+.application-page .brand-wordmark,
+.application-page .brand-type-wide,.application-page .brand-type-serif,
+.application-page .brand-type-condensed,.application-page .brand-type-heavy,
+.application-page .brand-type-spaced,.application-page .brand-type-clean,
+.application-page .service-explore-button,
+.application-page .hero-word{
+  font-family:ui-sans-serif,system-ui,sans-serif
+}
+.application-page .brand-type-wide{font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.application-page .brand-type-serif{font-style:italic;font-weight:600;letter-spacing:-.02em}
+.application-page .brand-type-condensed{font-weight:600;letter-spacing:.12em}
+.application-page .brand-type-heavy{font-weight:800;letter-spacing:-.03em}
+.application-page .brand-type-spaced{font-weight:500;letter-spacing:.36em}
+.application-page .brand-type-clean{font-weight:500;letter-spacing:.08em}
+.application-page .service-explore-button{font-weight:600}
+.application-page .hero-word{font-weight:700}
+
+/* --- Frosted, light-backed panels behind every photo text overlay --- */
+.application-page .hero-feature-caption,
+.application-page .service-image-copy,
+.application-page .work-copy{
+  border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(155deg,rgba(12,14,14,.42),rgba(12,14,14,.60));
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 18px 44px rgba(0,0,0,.30)
+}
+.application-page .hero-feature-caption{padding:18px 20px 16px;border-radius:20px}
+.application-page .hero-feature-caption strong{text-shadow:0 2px 20px rgba(0,0,0,.55)}
+.application-page .hero-feature-caption small{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.application-page .service-image-copy{
+  padding:24px 26px;border-radius:24px;
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%)
+}
+.application-page .service-image-copy h3{text-shadow:0 3px 24px rgba(0,0,0,.55)}
+.application-page .service-image-copy p{color:rgba(255,255,255,.92);text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.application-page .service-image-copy>small{
+  color:var(--svc-accent,var(--accent));text-shadow:0 1px 10px rgba(0,0,0,.6)
+}
+.application-page .work-copy{padding:14px 16px;border-radius:16px}
+.application-page .work-copy small{color:rgba(255,255,255,.80)}
+.application-page .work-copy b{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.application-page .work-copy em{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.application-page .work-tag{background:rgba(0,0,0,.48)}
+
+/* --- Settled, uniform photo grid --- */
+.application-page .work-section .work-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:auto;gap:18px
+}
+.application-page .work-section .work-card,
+.application-page .work-section .work-card.wide,
+.application-page .work-section .work-card.tall{
+  grid-column:auto;grid-row:auto;width:100%;aspect-ratio:4/3
+}
+@media(max-width:1050px){
+  .application-page .work-section .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:430px){
+  .application-page .work-section .work-grid{grid-template-columns:1fr}
+}
+.application-page .image-marquee-item{width:clamp(190px,21vw,290px);height:auto;aspect-ratio:16/11}
+@media(max-width:650px){
+  .application-page .image-marquee-item{width:210px}
+}
+
+/* --- Color variety: cyan alongside lime, per-section ambience --- */
+.application-page .hero-glow-b{
+  background:radial-gradient(circle,rgba(34,211,238,.17),rgba(34,211,238,.05) 55%,transparent 70%)
+}
+.application-page .brand-marquee{
+  background:
+    radial-gradient(ellipse 60% 90% at 50% -40%,rgba(217,255,69,.08),transparent 60%),
+    radial-gradient(ellipse 45% 70% at 88% 120%,rgba(34,211,238,.08),transparent 65%),
+    linear-gradient(180deg,#0a0b0b,#060707 55%,#0a0b0b)
+}
+.application-page .services-editorial-card{
+  background:
+    radial-gradient(ellipse 50% 40% at 15% 100%,rgba(34,211,238,.07),transparent 60%),
+    radial-gradient(ellipse at 78% 5%,rgba(217,255,69,.065),transparent 34%),
+    linear-gradient(145deg,#121312,#090a09)
+}
+.application-page .work-section{position:relative;isolation:isolate}
+.application-page .work-section::before{
+  content:"";position:absolute;top:30px;left:-140px;width:480px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,211,238,.10),transparent 65%);
+  filter:blur(30px);z-index:-1;pointer-events:none
+}
+.application-page .image-marquee{position:relative}
+.application-page .image-marquee::before{
+  content:"";position:absolute;top:-30px;right:-160px;width:460px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,211,238,.09),transparent 65%);
+  filter:blur(30px);pointer-events:none
+}
+.application-page .work-card:hover{border-color:rgba(34,211,238,.45)}
+.application-page .work-filters button:hover{border-color:rgba(34,211,238,.55)}
+.application-page .site-footer{position:relative}
+.application-page .site-footer::before{
+  content:"";position:absolute;top:-1px;left:0;right:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(217,255,69,.55),rgba(34,211,238,.55),transparent)
+}
+/* Footer column heading accents */
+.application-page .footer-main .footer-column:nth-child(2) h4{color:rgba(217,255,69,.8)}
+.application-page .footer-main .footer-column:nth-child(3) h4{color:rgba(34,211,238,.85)}
+.application-page .footer-main .footer-column:nth-child(4) h4{color:rgba(167,139,250,.85)}
+.application-page .footer-main .footer-column:nth-child(5) h4{color:rgba(244,114,182,.85)}
+/* Work card tag accents by position: amber, cyan, lime, violet, pink, coral... */
+.application-page .work-card:nth-child(1) .work-tag{border-color:rgba(251,191,36,.6);color:#fde68a}
+.application-page .work-card:nth-child(2) .work-tag{border-color:rgba(34,211,238,.6);color:#a5f3fc}
+.application-page .work-card:nth-child(3) .work-tag{border-color:rgba(217,255,69,.55);color:#ecfccb}
+.application-page .work-card:nth-child(4) .work-tag{border-color:rgba(167,139,250,.6);color:#ddd6fe}
+.application-page .work-card:nth-child(5) .work-tag{border-color:rgba(244,114,182,.6);color:#fbcfe8}
+.application-page .work-card:nth-child(6) .work-tag{border-color:rgba(251,113,133,.6);color:#fecdd3}
+.application-page .work-card:nth-child(7) .work-tag{border-color:rgba(251,191,36,.6);color:#fde68a}
+.application-page .work-card:nth-child(8) .work-tag{border-color:rgba(34,211,238,.6);color:#a5f3fc}
+.application-page .work-card:nth-child(9) .work-tag{border-color:rgba(251,191,36,.6);color:#fde68a}
+
+/* --- Per-service accent color (set inline via --svc-accent) --- */
+.application-page .service-editorial-tab .service-tab-arrow{color:var(--svc-accent,var(--accent))}
+.application-page .service-editorial-tab.active{border-color:color-mix(in srgb,var(--svc-accent,var(--accent)) 55%,transparent)}
+.application-page .service-editorial-tab.active .service-tab-number{color:var(--svc-accent,var(--accent))}
+.application-page .service-sub-list span{
+  border-color:color-mix(in srgb,var(--svc-accent,var(--accent)) 55%,transparent)
+}
+.application-page .service-explore-button:hover{
+  background:var(--svc-accent,var(--accent));border-color:transparent;color:#111
+}
+
+/* =========================================================
+   SPLASH LIGHT BEHIND PHOTO TEXT (no panel, border or
+   shape) / MINIMAL CORNERS / REMOVED UNNECESSARY BOLD
+   ========================================================= */
+.application-page .hero-feature-caption,
+.application-page .service-image-copy,
+.application-page .work-copy{
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;isolation:isolate
+}
+.application-page .hero-feature-caption{padding:10px 6px 6px}
+.application-page .service-image-copy{padding:14px 12px}
+.application-page .work-copy{padding:8px 10px}
+.application-page .hero-feature-caption::before,
+.application-page .service-image-copy::before,
+.application-page .work-copy::before{
+  content:"";position:absolute;inset:-38% -14%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 65% at 28% 38%,rgba(255,255,255,.30),transparent 62%),
+    radial-gradient(ellipse 45% 55% at 78% 72%,rgba(255,255,255,.18),transparent 60%),
+    radial-gradient(ellipse 70% 60% at 55% 90%,rgba(0,0,0,.32),transparent 65%);
+  filter:blur(20px)
+}
+.application-page .service-image-copy::before{inset:-30% -12%;filter:blur(26px)}
+.application-page .work-copy::before{inset:-45% -16%;filter:blur(16px)}
+
+/* Minimal corner roundness on pictures */
+.application-page .hero-feature-card{border-radius:8px}
+.application-page .hero-card-stack::before{border-radius:10px}
+.application-page .services-editorial-card{border-radius:12px}
+.application-page .service-editorial-image{border-radius:8px}
+.application-page .work-section .work-card{border-radius:8px}
+.application-page .image-marquee-item{border-radius:8px}
+.application-page .work-modal>img{border-radius:8px}
+.application-page .work-tag,
+.application-page .service-image-code,
+.application-page .hero-feature-index,
+.application-page .service-sub-list span{border-radius:6px}
+
+/* Consistent font weights: bold only where it earns its place */
+.application-page h1,.application-page h2,.application-page h3,
+.application-page h4,.application-page h5,.application-page h6{font-weight:600}
+.application-page .hero-copy h1{font-weight:600}
+.application-page .services-editorial-heading h2,
+.application-page .image-marquee-heading h2{font-weight:600}
+.application-page .hero-feature-caption strong,
+.application-page .hero-proof-item strong,
+.application-page .service-image-copy h3,
+.application-page .work-copy b{font-weight:600}
+.application-page .service-tab-title{font-weight:500}
+.application-page .service-sub-list span{font-weight:500}
+.application-page .service-explore-button{font-weight:500}
+.application-page .work-tag{font-weight:600}
+.application-page .work-filters button{font-weight:600}
+.application-page .work-copy em{font-weight:600}
+.application-page .primary,.application-page .secondary{font-weight:600}
+.application-page .hero-eyebrow{font-weight:600}
+.application-page .footer-column h4{font-weight:600}
+.application-page .footer-brand-badge b{font-weight:600}
+.application-page .brand-type-wide{font-weight:600}
+.application-page .brand-type-heavy{font-weight:700}
+.application-page .hero-actions .hero-btn-primary,
+.application-page .hero-actions .hero-btn-secondary{font-weight:600}
+
+/* =========================================================
+   CINEMATIC SECTION LIGHT THEMES
+   Hero = lemon · Marquee = blue · Services = violet ·
+   Photo strips = red · Work = cyan · Enquiry = blue-violet
+   ========================================================= */
+.application-page .hero-glow-a{
+  width:640px;height:640px;
+  background:radial-gradient(circle,rgba(217,255,69,.26),rgba(217,255,69,.07) 55%,transparent 70%)
+}
+.application-page .hero-feature-card{
+  box-shadow:0 42px 100px rgba(0,0,0,.55),0 0 90px rgba(217,255,69,.12),inset 0 1px 0 rgba(255,255,255,.14)
+}
+.application-page .brand-marquee{
+  background:
+    radial-gradient(ellipse 60% 90% at 50% -40%,rgba(59,130,246,.14),transparent 60%),
+    radial-gradient(ellipse 45% 70% at 88% 120%,rgba(34,211,238,.10),transparent 65%),
+    linear-gradient(180deg,#0a0b0d,#060708 55%,#0a0b0d)
+}
+.application-page .services-editorial-card{
+  background:
+    radial-gradient(ellipse 55% 45% at 12% 105%,rgba(139,92,246,.13),transparent 60%),
+    radial-gradient(ellipse at 78% 5%,rgba(217,255,69,.065),transparent 34%),
+    linear-gradient(145deg,#121312,#090a09)
+}
+.application-page .image-marquee::before{
+  background:radial-gradient(circle,rgba(239,68,68,.13),transparent 65%)
+}
+
+/* =========================================================
+   ENQUIRY / CONTACT CTA
+   ========================================================= */
+.application-page .enquiry-section{
+  position:relative;overflow:hidden;padding:120px 0 130px;color-scheme:dark;
+  background:
+    radial-gradient(ellipse 55% 50% at 10% 0%,rgba(59,130,246,.15),transparent 60%),
+    radial-gradient(ellipse 50% 55% at 92% 18%,rgba(139,92,246,.16),transparent 62%),
+    radial-gradient(ellipse 42% 45% at 55% 118%,rgba(239,68,68,.08),transparent 65%),
+    linear-gradient(180deg,#07080d,#05060a)
+}
+.application-page .enquiry-section::before{
+  content:"";position:absolute;top:0;left:10%;right:10%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(96,165,250,.55),rgba(167,139,250,.55),transparent)
+}
+.enquiry-orb{
+  position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;
+  animation:enquiryDrift 12s ease-in-out infinite alternate
+}
+.enquiry-orb-a{width:420px;height:420px;left:-120px;top:-120px;background:radial-gradient(circle,rgba(59,130,246,.22),transparent 65%)}
+.enquiry-orb-b{width:480px;height:480px;right:-160px;bottom:-180px;background:radial-gradient(circle,rgba(139,92,246,.20),transparent 65%);animation-delay:-6s}
+@keyframes enquiryDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(34px,26px) scale(1.07)}}
+.application-page .enquiry-wrap{
+  position:relative;width:min(var(--container),90%);margin-inline:auto;
+  display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);
+  gap:clamp(42px,6vw,92px);align-items:start
+}
+.application-page .enquiry-copy>small{
+  display:block;color:#60a5fa;font-size:10px;font-weight:600;letter-spacing:.22em
+}
+.application-page .enquiry-copy h2{
+  margin-top:16px;color:#f4f4f5;font-size:clamp(38px,4.4vw,62px);
+  line-height:1.02;letter-spacing:-.03em
+}
+.application-page .enquiry-copy h2 em{
+  font-style:normal;
+  background:linear-gradient(92deg,#60a5fa,#a78bfa);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent
+}
+.application-page .enquiry-copy>p{margin-top:20px;max-width:480px;color:rgba(255,255,255,.66);font-size:16.5px;line-height:1.7}
+.application-page .enquiry-contact-rows{display:grid;gap:10px;margin-top:34px;max-width:480px}
+.application-page .enquiry-contact-row{
+  display:flex;align-items:center;gap:14px;padding:15px 17px;
+  border:1px solid rgba(255,255,255,.11);border-radius:10px;
+  background:rgba(255,255,255,.035);color:#fff;
+  transition:border-color .25s ease,background .25s ease,transform .25s ease
+}
+.application-page .enquiry-contact-row:hover{
+  border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.07);transform:translateX(4px)
+}
+.application-page .enquiry-contact-icon{
+  display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:8px;
+  border:1px solid rgba(96,165,250,.35);background:rgba(59,130,246,.12);color:#93c5fd;font-size:16px
+}
+.application-page .enquiry-contact-row strong{display:block;font-size:14px;font-weight:600}
+.application-page .enquiry-contact-row small{display:block;margin-top:2px;color:rgba(255,255,255,.5);font-size:12px}
+.application-page .enquiry-contact-arrow{margin-left:auto;color:#a78bfa;transition:transform .25s ease}
+.application-page .enquiry-contact-row:hover .enquiry-contact-arrow{transform:translate(2px,-2px)}
+.application-page .enquiry-note{margin-top:26px;color:rgba(255,255,255,.42);font-size:11px;letter-spacing:.14em;line-height:1.8}
+.application-page .enquiry-card{
+  position:relative;overflow:hidden;padding:clamp(24px,3vw,36px);
+  border:1px solid rgba(255,255,255,.13);border-radius:12px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 35px 90px rgba(0,0,0,.45);
+  transition:border-color .3s ease
+}
+.application-page .enquiry-card:hover{border-color:rgba(129,140,248,.45)}
+.application-page .enquiry-card::before{
+  content:"";position:absolute;top:0;left:8%;right:8%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(96,165,250,.65),rgba(167,139,250,.65),transparent)
+}
+.application-page .enquiry-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.07) 50%,transparent 65%);
+  transform:translateX(-130%);transition:transform .8s ease
+}
+.application-page .enquiry-card:hover::after{transform:translateX(130%)}
+.application-page .enquiry-form-head small{color:#93c5fd;font-size:10px;font-weight:600;letter-spacing:.2em}
+.application-page .enquiry-form-head h3{margin-top:10px;color:#fff;font-size:26px;letter-spacing:-.02em}
+.application-page .enquiry-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.application-page .enquiry-field{min-width:0}
+.application-page .enquiry-field-wide{grid-column:1/-1}
+.application-page .enquiry-field label{
+  display:block;color:rgba(255,255,255,.72);font-size:11px;font-weight:600;
+  letter-spacing:.09em;text-transform:uppercase
+}
+.application-page .enquiry-field input,
+.application-page .enquiry-field select,
+.application-page .enquiry-field textarea{
+  display:block;width:100%;margin-top:8px;padding:13px 14px;
+  border:1px solid rgba(255,255,255,.14);border-radius:8px;outline:none;
+  background:rgba(5,6,10,.55);color:#fff;font-size:14px;line-height:1.5;
+  transition:border-color .25s ease,box-shadow .25s ease,background .25s ease
+}
+.application-page .enquiry-field input::placeholder,
+.application-page .enquiry-field textarea::placeholder{color:rgba(255,255,255,.32)}
+.application-page .enquiry-field input:hover,
+.application-page .enquiry-field select:hover,
+.application-page .enquiry-field textarea:hover{border-color:rgba(255,255,255,.28)}
+.application-page .enquiry-field input:focus,
+.application-page .enquiry-field select:focus,
+.application-page .enquiry-field textarea:focus{
+  border-color:#60a5fa;box-shadow:0 0 0 4px rgba(59,130,246,.16);background:rgba(5,6,10,.78)
+}
+.application-page .enquiry-field select option{background:#0d1017;color:#fff}
+.application-page .enquiry-field textarea{min-height:120px;resize:vertical}
+.application-page .enquiry-submit{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:56px;margin-top:22px;
+  border:1px solid rgba(147,197,253,.5);border-radius:999px;
+  background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;
+  font-size:15px;font-weight:600;
+  box-shadow:0 16px 40px rgba(79,70,229,.35);
+  transition:filter .25s ease,box-shadow .25s ease
+}
+.application-page .enquiry-submit:hover{filter:brightness(1.12);box-shadow:0 20px 48px rgba(124,58,237,.42)}
+.application-page .enquiry-submit:focus-visible{outline:2px solid #93c5fd;outline-offset:3px}
+.application-page .enquiry-form-note{margin-top:14px;color:rgba(255,255,255,.42);font-size:12px;text-align:center}
+.application-page .enquiry-success{text-align:center;padding:38px 16px 26px}
+.application-page .enquiry-success-icon{
+  display:grid;place-items:center;width:66px;height:66px;margin:0 auto;border-radius:50%;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:28px;
+  box-shadow:0 16px 40px rgba(79,70,229,.4)
+}
+.application-page .enquiry-success h3{margin-top:22px;color:#fff;font-size:28px}
+.application-page .enquiry-success p{max-width:440px;margin:12px auto 0;color:rgba(255,255,255,.65);font-size:14.5px;line-height:1.7}
+.application-page .enquiry-success p b{color:#93c5fd;font-weight:600}
+.application-page .enquiry-success-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.application-page .enquiry-ghost-btn{
+  display:inline-flex;align-items:center;min-height:46px;padding:0 20px;
+  border:1px solid rgba(255,255,255,.2);border-radius:999px;
+  background:rgba(255,255,255,.04);color:#fff;font-size:13px;font-weight:600;
+  transition:border-color .25s ease,background .25s ease,transform .25s ease
+}
+.application-page .enquiry-ghost-btn:hover{
+  border-color:rgba(96,165,250,.55);background:rgba(59,130,246,.10);transform:translateY(-2px)
+}
+@media(max-width:900px){
+  .application-page .enquiry-wrap{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .application-page .enquiry-section{padding:90px 0 100px}
+  .application-page .enquiry-fields{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .enquiry-orb{animation:none}
+}
+
+/* =========================================================
+   NAV CHEVRONS (proper SVG icons, centered, smooth flip)
+   + sections separated by color only — no separator lines
+   ========================================================= */
+.application-page>nav .nav-chevron{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  line-height:0;color:var(--accent);
+  transition:transform .38s cubic-bezier(.22,.68,.24,1)
+}
+.application-page>nav .nav-chevron svg{display:block;flex:none}
+.application-page>nav .nav-service-menu:hover .nav-chevron,
+.application-page>nav .nav-service-menu:focus-within .nav-chevron{transform:rotate(180deg)}
+.application-page .service-row-chevron{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  line-height:0;color:var(--accent);
+  transition:transform .3s cubic-bezier(.22,.68,.24,1)
+}
+.application-page .service-row-chevron svg{display:block;flex:none}
+.application-page .service-menu-group:hover .service-row-chevron,
+.application-page .service-menu-group:focus-within .service-row-chevron{transform:translateX(3px)}
+/* No separator lines — sections blend by color */
+.application-page .enquiry-section::before{display:none}
+.application-page .brand-marquee{border-top:0;border-bottom:0}
+.application-page .brand-marquee::before{display:none}
+.application-page .brand-marquee-window .brand-marquee-track:nth-child(2){border-top:0}
+.application-page .site-footer{border-top:0}
+.application-page .site-footer::before{display:none}
