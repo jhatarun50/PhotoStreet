@@ -573,3 +573,68 @@ h1,h2,h3,h4,h5,h6,.nav-wordmark,.work-copy b,.hero-feature-caption strong{font-f
 }
 @media(max-width:390px){.services-editorial-list{grid-template-columns:1fr}.service-editorial-tab{min-height:52px}.services-editorial-panel,.service-editorial-image{min-height:370px}}
 @media(prefers-reduced-motion:reduce){.brand-marquee-track,.image-marquee-track{animation:none!important;transform:none!important}.hero-feature-card,.service-editorial-image,.image-marquee-item img{transition:none!important}}
+
+/* Public site mobile navigation and small-screen refinements */
+.mobile-nav-toggle{display:none}
+.nav-contact-mobile{display:none}
+.service-menu-group> a{touch-action:manipulation}
+.application-page :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media(max-width:950px){
+  .application-page>nav{height:72px;min-height:72px;padding:0 18px;grid-template-columns:minmax(0,1fr) 48px;gap:12px;overflow:visible}
+  .application-page>nav.mobile-nav-open{background:rgba(8,9,9,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .nav-wordmark{grid-column:1;grid-row:1;font-size:23px}
+  .mobile-nav-toggle{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:46px;height:46px;border:1px solid rgba(255,255,255,.17);border-radius:50%;background:rgba(255,255,255,.045);color:#fff}
+  .mobile-nav-toggle span{width:17px;height:1px;background:currentColor;transition:transform .2s,opacity .2s}
+  .mobile-nav-open .mobile-nav-toggle span:first-child{transform:translateY(6px) rotate(45deg)}
+  .mobile-nav-open .mobile-nav-toggle span:nth-child(2){opacity:0}
+  .mobile-nav-open .mobile-nav-toggle span:last-child{transform:translateY(-6px) rotate(-45deg)}
+  .application-page>nav .nav-links{position:absolute;top:calc(100% + 8px);left:12px;right:12px;z-index:1001;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;max-height:0;overflow:auto;visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-7px);padding:0 12px;border:1px solid transparent;border-radius:18px;background:rgba(9,10,10,.97);box-shadow:0 18px 50px rgba(0,0,0,.45);transition:max-height .25s ease,opacity .2s ease,transform .2s ease,visibility .2s,padding .2s,border-color .2s}
+  .application-page>nav.mobile-nav-open .nav-links{max-height:calc(100svh - 98px);visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0);padding:12px;border-color:rgba(255,255,255,.13)}
+  .application-page>nav .nav-links>a,.application-page>nav .nav-service-menu>a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:12px 13px;border-radius:10px;color:rgba(255,255,255,.83);font-size:15px}
+  .application-page>nav .nav-links>a::after,.application-page>nav .nav-service-menu>a::after{display:none}
+  .application-page>nav .nav-service-menu{width:100%;padding:0}
+  .application-page>nav .nav-chevron{margin-left:auto}
+  .application-page>nav .service-menu-panel,.application-page>nav .nav-service-menu.is-open .service-menu-panel{position:static;display:none;width:100%;max-height:none;overflow:visible;margin:0;padding:4px 9px 9px;visibility:visible;opacity:1;transform:none;border:0;border-radius:10px;background:rgba(255,255,255,.035);box-shadow:none;transition:none}
+  .application-page>nav .nav-service-menu.is-open .service-menu-panel{display:block}
+  .application-page>nav .service-menu-groups{gap:2px}
+  .application-page>nav .service-menu-group>a{min-height:46px;padding:10px 9px}
+  .application-page>nav .service-menu-group strong{font-size:14px}
+  .application-page>nav .service-submenu,.application-page>nav .service-menu-group:hover .service-submenu,.application-page>nav .service-menu-group:focus-within .service-submenu{display:none;position:static;min-width:0;margin:0 0 5px 9px;padding:3px 4px;border:0;border-left:1px solid rgba(217,255,69,.35);border-radius:0;background:transparent;box-shadow:none;visibility:visible;opacity:1;transform:none}
+  .application-page>nav .service-menu-group.is-open .service-submenu{display:flex}
+  .application-page>nav .service-submenu a{min-height:44px;padding:11px 12px;font-size:14px;white-space:normal}
+  .nav-contact-desktop{display:none}
+  .application-page>nav .nav-contact-mobile{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:5px;padding:12px 13px;border-top:1px solid rgba(255,255,255,.11);color:var(--accent);font-size:15px;font-weight:700}
+  .application-page .hero{min-height:0;height:auto;min-height:100svh;padding-top:108px}
+  .application-page .hero-copy{padding-top:24px;padding-bottom:14px}
+  .application-page .hero-copy h1{font-size:clamp(43px,9.6vw,66px);line-height:1.04;letter-spacing:-.035em}
+  .application-page .hero-actions{flex-wrap:wrap}
+  .application-page .hero-actions .primary,.application-page .hero-actions .secondary{min-height:48px}
+  .hero-visual{height:clamp(300px,78vw,430px)}
+}
+@media(max-width:360px){
+  .services-editorial-section,.image-marquee{width:calc(100% - 28px)}
+  .service-editorial-tab{grid-template-columns:22px minmax(0,1fr) 16px}
+  .service-tab-title{font-size:15px}
+  .service-image-copy h3{font-size:32px}
+  .hero-feature-index{letter-spacing:.1em}
+}
+@media(max-width:850px){
+  .application-page .hero{grid-template-columns:1fr;height:auto;min-height:0;gap:14px;padding:112px 24px 40px}
+  .application-page .hero-copy{width:min(100%,700px);padding:18px 0 0}
+  .application-page .hero-copy h1{max-width:700px;font-size:clamp(48px,8.4vw,68px);line-height:1.03}
+  .hero-visual{height:clamp(320px,66vw,470px);margin:0}
+}
+@media(max-width:430px){
+  .application-page .hero{padding:103px 17px 36px}
+  .application-page .hero-copy{width:100%;padding-top:20px}
+  .application-page .hero-copy h1{font-size:clamp(40px,10.4vw,48px)}
+  .application-page .hero-copy>p{font-size:15px;line-height:1.55}
+  .application-page .hero-actions{display:grid;grid-template-columns:1fr;align-items:stretch;gap:9px}
+  .application-page .hero-actions button{width:100%;min-height:48px;padding-inline:16px;font-size:13px}
+  .application-page .hero-proof{gap:8px;font-size:8px}
+  .hero-feature-card{border-radius:24px}
+  .hero-feature-index{top:17px;left:17px;font-size:9px}
+  .hero-feature-caption{left:18px;right:18px;bottom:19px}
+  .services-editorial-heading h2{font-size:clamp(38px,11vw,48px)}
+  .service-image-copy p{font-size:15px}
+}

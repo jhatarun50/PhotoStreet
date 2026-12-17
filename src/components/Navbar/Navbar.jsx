@@ -10,11 +10,21 @@ function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 30);
     };
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const handleResize = () => {
+      if (window.innerWidth > 950) setMenuOpen(false);
+    };
 
     window.addEventListener("scroll", handleScroll);
+    window.addEventListener("keydown", handleEscape);
+    window.addEventListener("resize", handleResize);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
 
@@ -23,7 +33,7 @@ function Navbar() {
   };
 
   return (
-    <nav className={`navbar ${scrolled ? "navbar-scrolled" : ""}`}>
+    <nav className={`navbar ${scrolled ? "navbar-scrolled" : ""}`} aria-label="Client portal navigation">
       <NavLink
         to="/home"
         className="navbar-logo"
@@ -32,7 +42,7 @@ function Navbar() {
         <img src="/logo/photostreets.png" alt="PhotoStreets" />
       </NavLink>
 
-      <div className={`navbar-links ${menuOpen ? "mobile-open" : ""}`}>
+      <div className={`navbar-links ${menuOpen ? "mobile-open" : ""}`} id="client-navigation-links">
         <NavLink to="/home" onClick={closeMenu}>
           Home
         </NavLink>
@@ -80,6 +90,8 @@ function Navbar() {
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation menu"
+          aria-expanded={menuOpen}
+          aria-controls="client-navigation-links"
         >
           {menuOpen ? "✕" : "☰"}
         </button>

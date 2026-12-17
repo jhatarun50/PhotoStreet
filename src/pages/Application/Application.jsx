@@ -55,6 +55,13 @@ const services = [
   },
 ];
 
+const navigationServiceGroups = [
+  { title: "Product Photography", links: ["Studio photography", "Lifestyle imagery", "360° product views"] },
+  { title: "Product Video", links: ["Product reels", "Brand films", "Launch videos"] },
+  { title: "E-commerce Content", links: ["Marketplace listings", "PDP image systems", "Catalog production"] },
+  { title: "Campaigns & Social", links: ["Brand campaigns", "Creator / UGC content", "Social content packages"] },
+];
+
 // Fictional sample wordmarks; each entry can be replaced by a logo asset later.
 const brandMarqueeRows = [
   [
@@ -369,6 +376,9 @@ const paymentMethods = [
 function Application() {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [mobileServiceGroup, setMobileServiceGroup] = useState(null);
   const [activeSection, setActiveSection] = useState("platform");
   const [service, setService] = useState(0);
   const [activeServiceIndex, setActiveServiceIndex] = useState(0);
@@ -495,6 +505,42 @@ function Application() {
   const scrollToSection = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  const closeMobileNav = () => {
+    setMobileNavOpen(false);
+    setMobileServicesOpen(false);
+    setMobileServiceGroup(null);
+  };
+
+  const handleServiceGroupClick = (event, index) => {
+    event.preventDefault();
+    if (window.innerWidth <= 950) {
+      setMobileServiceGroup((group) => group === index ? null : index);
+      return;
+    }
+    closeMobileNav();
+    scrollToSection("services");
+  };
+
+  const handleServiceSubLinkClick = () => {
+    closeMobileNav();
+    scrollToSection("services");
+  };
+
+  useEffect(() => {
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") closeMobileNav();
+    };
+    const closeOnDesktop = () => {
+      if (window.innerWidth > 950) closeMobileNav();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", closeOnDesktop);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", closeOnDesktop);
+    };
+  }, []);
 
   const change = (event) => {
     const { name, value } = event.target;
@@ -771,25 +817,29 @@ function Application() {
 
   return (
     <div className="application-page">
-      <nav className={scrolled ? "scrolled" : ""} aria-label="Main navigation">
-        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Photo<span>Street</span></a>
-        <div className="nav-links">
-          <a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a>
-          <div className="nav-service-menu">
-            <a href="#work" aria-haspopup="true">Our Services <span className="nav-chevron" aria-hidden="true">⌄</span></a>
+      <nav className={`${scrolled ? "scrolled" : ""}${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="Main navigation">
+        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); closeMobileNav(); scrollToSection("top"); }}>Photo<span>Street</span></a>
+        <button className="mobile-nav-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileNavOpen} aria-controls="main-nav-links" onClick={() => setMobileNavOpen((open) => !open)}><span /><span /><span /></button>
+        <div className="nav-links" id="main-nav-links">
+          <a href="#top" onClick={(event) => { event.preventDefault(); closeMobileNav(); scrollToSection("top"); }}>Home</a>
+          <div className={`nav-service-menu${mobileServicesOpen ? " is-open" : ""}`}>
+            <a href="#services" aria-haspopup="true" aria-expanded={mobileServicesOpen} onClick={(event) => { if (window.innerWidth <= 950) { event.preventDefault(); setMobileServicesOpen((open) => !open); } else { event.preventDefault(); scrollToSection("services"); } }}>Our Services <span className="nav-chevron" aria-hidden="true">⌄</span></a>
             <div className="service-menu-panel">
               <div className="service-menu-groups">
-                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Product Photography</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Studio photography</a><a href="#work" onClick={() => scrollToSection("work")}>Lifestyle imagery</a><a href="#work" onClick={() => scrollToSection("work")}>360° product views</a></div></div>
-                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Product Video</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Product reels</a><a href="#work" onClick={() => scrollToSection("work")}>Brand films</a><a href="#work" onClick={() => scrollToSection("work")}>Launch videos</a></div></div>
-                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>E-commerce Content</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Marketplace listings</a><a href="#work" onClick={() => scrollToSection("work")}>PDP image systems</a><a href="#work" onClick={() => scrollToSection("work")}>Catalog production</a></div></div>
-                <div className="service-menu-group"><a href="#work" onClick={() => scrollToSection("work")}><strong>Campaigns &amp; Social</strong><span className="service-row-chevron" aria-hidden="true">›</span></a><div className="service-submenu"><a href="#work" onClick={() => scrollToSection("work")}>Brand campaigns</a><a href="#work" onClick={() => scrollToSection("work")}>Creator / UGC content</a><a href="#work" onClick={() => scrollToSection("work")}>Social content packages</a></div></div>
+                {navigationServiceGroups.map((group, index) => (
+                  <div className={`service-menu-group${mobileServiceGroup === index ? " is-open" : ""}`} key={group.title}>
+                    <a href="#services" aria-expanded={mobileServiceGroup === index} onClick={(event) => handleServiceGroupClick(event, index)}><strong>{group.title}</strong><span className="service-row-chevron" aria-hidden="true">›</span></a>
+                    <div className="service-submenu">{group.links.map((label) => <a href="#services" onClick={handleServiceSubLinkClick} key={label}>{label}</a>)}</div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
-          <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Case studies</a>
-          <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Our work</a>
+          <a href="#work" onClick={(event) => { event.preventDefault(); closeMobileNav(); scrollToSection("work"); }}>Case studies</a>
+          <a href="#work" onClick={(event) => { event.preventDefault(); closeMobileNav(); scrollToSection("work"); }}>Our work</a>
+          <a className="nav-contact-mobile" href="#contact" onClick={(event) => { event.preventDefault(); closeMobileNav(); scrollToSection("contact"); }}>Contact <span aria-hidden="true">↗</span></a>
         </div>
-        <a className="nav-contact" href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection("contact"); }}>Contact <span aria-hidden="true">↗</span></a>
+        <a className="nav-contact nav-contact-desktop" href="#contact" onClick={(event) => { event.preventDefault(); closeMobileNav(); scrollToSection("contact"); }}>Contact <span aria-hidden="true">↗</span></a>
       </nav>
 
       <section className="hero" id="top">
