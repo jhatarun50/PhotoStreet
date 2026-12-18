@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import SocialLinks from "../../components/Marketing/SocialLinks";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import "./Application.css";
@@ -389,6 +390,7 @@ const paymentMethods = [
 
 function Application() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("platform");
@@ -456,6 +458,17 @@ function Application() {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
+
+  // Arriving from another page with a hash (e.g. /#work from a service
+  // page): scroll to the section once the page has mounted.
+  useEffect(() => {
+    if (!location.hash) return undefined;
+    const id = location.hash.slice(1);
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [location.hash]);
 
   // Pause marquee animations while their strip is off-screen
   // (saves continuous compositing work for content nobody sees).
@@ -1195,10 +1208,10 @@ function Application() {
           </div>
 
           <div className="footer-column">
-            <div className="footer-group"><h4>SERVICES</h4><a href="#services">Web Development</a><a href="#services">SEO</a><a href="#services">Brand Management</a><a href="#services">Brand Photography</a></div>
+            <div className="footer-group"><h4>SERVICES</h4><a href="#services">Web Development</a><a href="/services/seo-services/">SEO Services</a><a href="/services/creative-communication/">Creative Communication</a><a href="#services">Brand Photography</a></div>
           </div>
           <div className="footer-column">
-            <div className="footer-group"><h4>GROWTH</h4><a href="#services">Social Media Management</a><a href="#services">Ads &amp; Performance</a><a href="#work">Selected Work</a><a href="#services">All Services</a></div>
+            <div className="footer-group"><h4>GROWTH</h4><a href="/services/digital-marketing/">Digital Marketing</a><a href="/services/performance-marketing/">Performance Marketing</a><a href="#work">Selected Work</a><a href="#services">All Services</a></div>
           </div>
           <div className="footer-column">
             <div className="footer-group"><h4>CONNECT</h4><a href="mailto:hello@photostreets.com">hello@photostreets.com</a><a href="/login">Client Login</a><button type="button" onClick={openProjectModal}>Book a Call</button><button type="button" onClick={openProjectModal}>Start a Project</button></div>
@@ -1210,7 +1223,7 @@ function Application() {
 
         <div className="footer-bottom">
           <div className="footer-legal"><button type="button" onClick={() => openInfoModal("privacy")}>Privacy Policy</button><button type="button" onClick={() => openInfoModal("terms")}>Terms of Use</button><button type="button" onClick={() => openInfoModal("cookies")}>Cookie Policy</button><button type="button" onClick={() => openInfoModal("contact")}>Contact</button></div>
-          <div className="footer-social"><span>@photostreets</span><a href="#top" aria-label="Instagram">◎</a><a href="#top" aria-label="LinkedIn">in</a><a href="#top" aria-label="YouTube">▶</a></div>
+          <div className="footer-social"><span>@photostreets_photography</span><SocialLinks /></div>
         </div>
         <div className="footer-copyright">© 2026 PhotoStreets · Digital Growth Agency</div>
       </motion.footer>
