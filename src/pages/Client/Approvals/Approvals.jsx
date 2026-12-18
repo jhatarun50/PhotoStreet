@@ -325,7 +325,7 @@ function Approvals() {
                           {content.media?.[0] ? (
                             contentType ===
                               "image" ? (
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={
                                   content.media[0]
                                 }
