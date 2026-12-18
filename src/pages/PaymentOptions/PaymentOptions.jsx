@@ -75,7 +75,7 @@ export default function PaymentOptions() {
         </button>
 
         <img
-          src="/logo/photostreets.png"
+          src="/logo/photostreets.webp"
           alt="PhotoStreets"
         />
 
@@ -295,7 +295,7 @@ export default function PaymentOptions() {
         <div>
 
           <img
-            src="/logo/photostreets.png"
+            src="/logo/photostreets.webp"
             alt="PhotoStreets"
           />
 

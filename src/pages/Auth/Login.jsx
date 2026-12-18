@@ -127,7 +127,7 @@ function Login() {
         ====================================== */}
 
         <img
-          src="/logo/photostreets.png"
+          src="/logo/photostreets.webp"
           alt="PhotoStreets Logo"
           className="auth-logo"
         />

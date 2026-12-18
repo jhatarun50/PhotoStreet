@@ -21,7 +21,7 @@ body {
 }
 
 .welcome-logo {
-  width: 180px;
+  width: 224px;
   margin-bottom: 25px;
 }
 
@@ -51,4 +51,23 @@ body {
 
 .enter-button:hover {
   transform: scale(1.05);
+}
+
+@media (max-width: 560px) {
+  .welcome-page {
+    padding: 24px;
+  }
+
+  .welcome-logo {
+    width: 180px;
+  }
+
+  .welcome-page h1 {
+    font-size: 34px;
+    letter-spacing: 1.5px;
+  }
+
+  .welcome-page p {
+    font-size: 16px;
+  }
 }

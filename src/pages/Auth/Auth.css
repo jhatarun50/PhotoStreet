@@ -20,7 +20,7 @@
 }
 
 .auth-logo {
-  width: 130px;
+  width: 168px;
   display: block;
   margin: 0 auto 25px;
 }
@@ -86,4 +86,28 @@
 .signup-text span {
   color: #f5c400;
   cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 20px 14px;
+  }
+
+  .auth-card {
+    padding: 32px 22px;
+    border-radius: 20px;
+  }
+
+  .auth-logo {
+    width: 148px;
+    margin-bottom: 20px;
+  }
+
+  .auth-card h1 {
+    font-size: 27px;
+  }
+
+  .auth-card input {
+    font-size: 16px;
+  }
 }

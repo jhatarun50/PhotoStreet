@@ -6,7 +6,7 @@ function Welcome() {
     <div className="welcome-page">
 
       <img
-        src="/logo/photostreets.png"
+        src="/logo/photostreets.webp"
         alt="PhotoStreets Logo"
         className="welcome-logo"
       />

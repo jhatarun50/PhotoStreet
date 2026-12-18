@@ -41,8 +41,8 @@
 }
 
 .payment-nav img {
-  width: 145px;
-  max-height: 44px;
+  width: 168px;
+  max-height: 52px;
   object-fit: contain;
 }
 
@@ -462,5 +462,37 @@
     width: calc(100% - 34px);
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Final mobile sizing (after the block above so it wins) */
+@media (max-width: 650px) {
+  .payment-heading {
+    display: block;
+  }
+
+  .payment-heading h1 {
+    font-size: 42px;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+
+  .payment-heading p {
+    font-size: 15.5px;
+  }
+
+  .payment-nav img {
+    width: 150px;
+    max-height: 48px;
+  }
+
+  .methods-heading h3 {
+    font-size: 23px;
+  }
+
+  .summary-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
 }

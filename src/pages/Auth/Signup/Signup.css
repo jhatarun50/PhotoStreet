@@ -21,7 +21,7 @@
 }
 
 .signup-logo {
-  width: 130px;
+  width: 168px;
   display: block;
   margin: 0 auto 25px;
 }
@@ -95,7 +95,25 @@
 }
 
 @media (max-width: 500px) {
+  .signup-page {
+    padding: 24px 14px;
+  }
+
   .signup-card {
     padding: 30px 22px;
+    border-radius: 20px;
+  }
+
+  .signup-logo {
+    width: 148px;
+    margin-bottom: 20px;
+  }
+
+  .signup-card h1 {
+    font-size: 27px;
+  }
+
+  .signup-card input {
+    font-size: 16px;
   }
 }
