@@ -10,6 +10,7 @@ const Welcome = lazy(() => import("./pages/Welcome/Welcome"));
 const Login = lazy(() => import("./pages/Auth/Login"));
 const Signup = lazy(() => import("./pages/Auth/Signup/Signup"));
 const PaymentOptions = lazy(() => import("./pages/PaymentOptions/PaymentOptions"));
+const ServicePage = lazy(() => import("./pages/Services/ServicePage"));
 
 const Home = lazy(() => import("./pages/Client/Home"));
 const Projects = lazy(() => import("./pages/Client/Projects/Projects"));
@@ -45,6 +46,9 @@ function App() {
 
         {/* Keep Welcome available */}
         <Route path="/welcome" element={<Welcome />} />
+
+        {/* Service landing pages (data-driven, one template) */}
+        <Route path="/services/:slug" element={<ServicePage />} />
 
         {/* ==================================================
             AUTHENTICATION
