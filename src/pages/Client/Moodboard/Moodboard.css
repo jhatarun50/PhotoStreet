@@ -838,4 +838,20 @@
   .submission-status {
     grid-template-columns: 1fr;
   }
+
+  .submission-success {
+    margin: 36px auto;
+    padding: 34px 20px;
+  }
+
+  .submission-success h1 {
+    font-size: 27px;
+    line-height: 1.25;
+  }
+
+  .moodboard-header h1 {
+    font-size: 34px;
+    letter-spacing: -1px;
+    line-height: 1.12;
+  }
 }

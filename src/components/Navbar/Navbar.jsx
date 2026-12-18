@@ -29,7 +29,7 @@ function Navbar() {
         className="navbar-logo"
         onClick={closeMenu}
       >
-        <img src="/logo/photostreets.png" alt="PhotoStreets" />
+        <img src="/logo/photostreets.webp" alt="PhotoStreets" />
       </NavLink>
 
       <div className={`navbar-links ${menuOpen ? "mobile-open" : ""}`}>

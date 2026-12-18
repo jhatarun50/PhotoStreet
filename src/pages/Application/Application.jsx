@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
@@ -12,7 +12,7 @@ const services = [
     eyebrow: "Build",
     desc: "Fast, conversion-ready websites and online stores, built to grow with your brand.",
     image:
-      "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fm=webp&fit=crop&w=1000&q=82",
     focal: "70% 35%",
     cta: "Explore web development",
     subServices: ["Business Websites", "E-commerce Stores", "Landing Pages", "Website Redesign", "CMS & Maintenance", "Speed & Performance"],
@@ -25,7 +25,7 @@ const services = [
     eyebrow: "Get Found",
     desc: "Get found on Google and turn search into steady, compounding traffic and enquiries.",
     image:
-      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fm=webp&fit=crop&w=1000&q=82",
     focal: "65% 40%",
     cta: "Explore SEO",
     subServices: ["Technical SEO Audits", "Keyword Research", "On-Page SEO", "Local SEO", "Content Strategy", "Rank & Traffic Reporting"],
@@ -38,7 +38,7 @@ const services = [
     eyebrow: "Identity",
     desc: "A clear identity and consistent voice that make your brand easy to remember and trust.",
     image:
-      "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fm=webp&fit=crop&w=1000&q=82",
     focal: "60% 45%",
     cta: "Explore brand management",
     subServices: ["Brand Strategy", "Logo & Identity", "Brand Guidelines", "Naming & Messaging", "Rebranding", "Campaign Creatives"],
@@ -51,7 +51,7 @@ const services = [
     eyebrow: "Visuals",
     desc: "Scroll-stopping product, lifestyle and campaign photography for every channel.",
     image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fm=webp&fit=crop&w=1000&q=82",
     focal: "65% 40%",
     cta: "Explore brand photography",
     subServices: ["Product Photography", "Lifestyle Shoots", "Fashion & Model Shoots", "Corporate Photography", "Creative Direction", "Retouching & Delivery"],
@@ -64,7 +64,7 @@ const services = [
     eyebrow: "Engage",
     desc: "Always-on content and community management that keeps your audience engaged and growing.",
     image:
-      "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fm=webp&fit=crop&w=1000&q=82",
     focal: "60% 40%",
     cta: "Explore social media",
     subServices: ["Content Calendars", "Reels & Short Video", "Post & Story Design", "Community Management", "Influencer Collabs", "Monthly Reporting"],
@@ -77,7 +77,7 @@ const services = [
     eyebrow: "Convert",
     desc: "Targeted Meta and Google campaigns engineered for leads, sales and measurable ROI.",
     image:
-      "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fm=webp&fit=crop&w=1000&q=82",
     focal: "60% 40%",
     cta: "Explore ads & performance",
     subServices: ["Meta (FB/IG) Ads", "Google Search Ads", "YouTube Ads", "Remarketing", "Offer & Funnel Strategy", "Analytics & ROAS Reporting"],
@@ -85,91 +85,31 @@ const services = [
   },
 ];
 
-// Hero photo flip deck (brand photography frames, cycled on click)
+// Hero photos: three brand photography frames shown as a static layered
+// stack (front photo straight, the ones behind tilted about the shared
+// bottom-left corner — see .hero-photo-* rules in Application.css).
 const heroPhotos = [
   { src: services[3].image, alt: "Minimal watch photographed for a brand photography campaign" },
-  { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85", alt: "Red sneaker photographed for an editorial brand campaign" },
-  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85", alt: "Lifestyle shopping photography for a fashion brand campaign" },
+  { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fm=webp&fit=crop&w=900&q=82", alt: "Red sneaker photographed for an editorial brand campaign" },
+  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fm=webp&fit=crop&w=900&q=82", alt: "Lifestyle shopping photography for a fashion brand campaign" },
 ];
 
 function renderHeroCard(photo, label, decorative = false) {
   return (
     <>
-      <img src={photo.src} alt={decorative ? "" : photo.alt} draggable={false} />
+      <img src={photo.src} alt={decorative ? "" : photo.alt} draggable={false} decoding="async" loading={decorative ? "lazy" : "eager"} fetchPriority={decorative ? "low" : "high"} />
       <div className="hero-feature-shade" />
-      <span className="hero-feature-index">{label}</span>
-      <div className="hero-feature-caption">
-        <small>Brand photography</small>
-        <strong>Made to be remembered.</strong>
-        <span className="hero-feature-tags" aria-hidden="true"><span>Product</span><span>Lifestyle</span><span>Campaigns</span></span>
-      </div>
+      {!decorative && (
+        <>
+          <span className="hero-feature-index">{label}</span>
+          <div className="hero-feature-caption">
+            <small>Brand photography</small>
+            <strong>Made to be remembered.</strong>
+            <span className="hero-feature-tags" aria-hidden="true"><span>Product</span><span>Lifestyle</span><span>Campaigns</span></span>
+          </div>
+        </>
+      )}
     </>
-  );
-}
-
-// One sheet of the stapled stack. progress 0 = flat on top of the stack,
-// 1 = fully turned over about the diagonal axis through the top-left staple.
-// Axis (1, -1, 0) (equivalent landing spot to (-1, 1, 0)) is chosen so the
-// bottom-right corner lifts TOWARD the viewer first (verified in browser).
-function HeroFlipPage({ photo, label, flipped, isTop, zIndex, liftPeak, reduceMotion, onAdvance }) {
-  const progress = useMotionValue(0);
-
-  useEffect(() => {
-    const target = flipped ? 1 : 0;
-    if (progress.get() === target) return undefined;
-    const controls = animate(progress, target, {
-      duration: reduceMotion ? 0.2 : 1.0,
-      ease: [0.45, 0, 0.2, 1],
-    });
-    return () => controls.stop();
-  }, [flipped, progress, reduceMotion]);
-
-  const angle = useTransform(progress, [0, 1], [0, 180]);
-  const lift = useTransform(progress, [0, 0.5, 1], [0, liftPeak, 0]);
-  const transform = useMotionTemplate`translateZ(${lift}px) rotate3d(1, -1, 0, ${angle}deg)`;
-  const opacity = useTransform(progress, [0, 0.75, 1], [1, 1, 0]);
-  const edgeShade = useTransform(progress, [0, 0.5, 1], [0, 0.35, 0]);
-  const shadowOpacity = useTransform(progress, [0, 0.5, 1], [0.15, 0.5, 0]);
-  const boxShadow = useMotionTemplate`0 ${lift}px ${lift}px rgba(0,0,0,${shadowOpacity})`;
-
-  return (
-    <motion.div
-      className="hero-flip-page"
-      style={{
-        zIndex,
-        transformOrigin: "0% 0%",
-        transformStyle: "preserve-3d",
-        transform,
-        opacity,
-        pointerEvents: isTop ? "auto" : "none",
-        cursor: isTop ? "pointer" : "default",
-      }}
-      onClick={isTop ? onAdvance : undefined}
-      role={isTop ? "button" : undefined}
-      tabIndex={isTop ? 0 : undefined}
-      aria-label={isTop ? "Flip photo to show the next brand photography image" : undefined}
-      aria-hidden={!isTop || undefined}
-      title={isTop ? "Click to flip photo" : undefined}
-      onKeyDown={isTop ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onAdvance(); } } : undefined}
-    >
-      {/* FRONT FACE: the photo */}
-      <motion.div
-        className="hero-feature-card"
-        style={{ backfaceVisibility: "hidden", boxShadow }}
-      >
-        {renderHeroCard(photo, label, !isTop)}
-        <motion.div className="hero-flip-shade" style={{ opacity: edgeShade }} />
-      </motion.div>
-      {/* BACK FACE: blank paper, pre-rotated 180° about the same axis so it reads upright after the flip */}
-      <div
-        className="hero-flip-back"
-        aria-hidden="true"
-        style={{ backfaceVisibility: "hidden", transform: "rotate3d(1, -1, 0, 180deg)" }}
-      >
-        <img src={photo.src} alt="" draggable={false} />
-        <div className="hero-flip-sheen" />
-      </div>
-    </motion.div>
   );
 }
 
@@ -221,7 +161,7 @@ function ServiceScenePage({ service, flipped, isTop, zIndex, liftPeak, reduceMot
           transition={{ duration: 1.4, ease: "easeOut" }}
           style={{ x: imgX, y: imgY }}
         >
-          <img src={service.image} alt={isTop ? `${service.title} visual` : ""} draggable={false} style={{ objectPosition: service.focal }} />
+          <img src={service.image} alt={isTop ? `${service.title} visual` : ""} draggable={false} decoding="async" loading="lazy" style={{ objectPosition: service.focal }} />
         </motion.div>
         <div className="svc-grade-color" />
         <div className="svc-grade-hi" />
@@ -234,7 +174,7 @@ function ServiceScenePage({ service, flipped, isTop, zIndex, liftPeak, reduceMot
         <motion.div className="svc-edge-shade" style={{ opacity: edgeShade }} />
       </motion.div>
       <div className="svc-page-back" aria-hidden="true" style={{ backfaceVisibility: "hidden", transform: "rotate3d(1, -1, 0, 180deg)" }}>
-        <img src={service.image} alt="" draggable={false} style={{ objectPosition: service.focal }} />
+        <img src={service.image} alt="" draggable={false} loading="lazy" decoding="async" style={{ objectPosition: service.focal }} />
         <div className="hero-flip-sheen" />
       </div>
     </motion.div>
@@ -312,21 +252,21 @@ const workItems = [
     category: "Brand Photography",
     title: "Lifestyle product stories",
     tag: "LIFESTYLE",
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=88",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fm=webp&fit=crop&w=900&q=82",
     size: "standard",
   },
   {
     category: "Web Development",
     title: "Catalog & checkout-ready",
     tag: "E-COMMERCE",
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=88",
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fm=webp&fit=crop&w=900&q=82",
     size: "standard",
   },
   {
     category: "Brand Photography",
     title: "Editorial product frames",
     tag: "EDITORIAL",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=88",
+    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fm=webp&fit=crop&w=900&q=82",
     size: "wide",
   },
 ];
@@ -450,10 +390,10 @@ const paymentMethods = [
 function Application() {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("platform");
   const [service, setService] = useState(0);
   const [svcCounter, setSvcCounter] = useState(0);
-  const [svcManual, setSvcManual] = useState(false);
   const [svcHoverPaused, setSvcHoverPaused] = useState(false);
   const [svcDocHidden, setSvcDocHidden] = useState(false);
   const [step, setStep] = useState(2);
@@ -465,7 +405,6 @@ function Application() {
   const [modal, setModal] = useState(false);
   const [sent, setSent] = useState(false);
   const [enquirySent, setEnquirySent] = useState(false);
-  const [heroCounter, setHeroCounter] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiGenerating, setAiGenerating] = useState(false);
@@ -491,48 +430,43 @@ function Application() {
     paymentMethod: "upi",
   });
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
+  // One rAF-throttled scroll handler (nav glass + active section):
+  // runs at most once per frame instead of on every scroll event.
   useEffect(() => {
     const sections = ["work", "platform", "workflow", "ai", "contact"];
+    let rafId = 0;
     const onScroll = () => {
-      const position = window.scrollY + 220;
-      let current = "work";
-      sections.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && position >= el.offsetTop) current = id;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        setScrolled(window.scrollY > 40);
+        const position = window.scrollY + 220;
+        let current = "work";
+        sections.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && position >= el.offsetTop) current = id;
+        });
+        setActiveSection(current);
       });
-      setActiveSection(current);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
+  // Pause marquee animations while their strip is off-screen
+  // (saves continuous compositing work for content nobody sees).
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setReviewIndex((current) => (current + 1) % reviews.length);
-    }, 4200);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setAiFeature((current) => (current + 1) % aiFeatures.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setDashboardIndex((current) => (current + 1) % dashboardProjects.length);
-    }, 5200);
-    return () => window.clearInterval(timer);
+    const wins = document.querySelectorAll(".brand-marquee-window, .image-marquee-window");
+    if (!wins.length) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.target.classList.toggle("mw-paused", !entry.isIntersecting));
+    }, { rootMargin: "200px" });
+    wins.forEach((win) => io.observe(win));
+    return () => io.disconnect();
   }, []);
 
   const openInfoModal = (type) => setInfoModal(type);
@@ -587,26 +521,6 @@ function Application() {
     : { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 0.68, 0.24, 1] } } };
   const stagger = { show: { transition: { staggerChildren: reduceMotion ? 0 : 0.09, delayChildren: 0.05 } } };
   const viewportOnce = { once: true, margin: "-80px" };
-
-  // Hero stapled-page stack: pages [counter-3 ... counter+1] stay mounted;
-  // clicking advances the counter immediately, each flipped page animates
-  // its own progress 0 -> 1 about the diagonal top-left axis.
-  const heroPreloads = useRef({});
-  useEffect(() => {
-    heroPhotos.forEach((photo, index) => {
-      const img = new Image();
-      img.src = photo.src;
-      heroPreloads.current[index] = img;
-    });
-  }, []);
-  const heroCount = heroPhotos.length;
-  const heroIsSmall = typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches;
-  const heroLiftPeak = reduceMotion ? 0 : heroIsSmall ? 50 : 90;
-  const advanceHeroPhoto = () => setHeroCounter((current) => current + 1);
-
-  // WhatsApp float: CSS-only carpet roll on hover/focus (see .whatsapp-fab styles).
-  const heroPageIds = [];
-  for (let id = heroCounter - 3; id <= heroCounter + 1; id++) if (id >= 0) heroPageIds.push(id);
 
   const submitEnquiry = (event) => {
     event.preventDefault();
@@ -897,7 +811,6 @@ function Application() {
   const selectService = (nextIndex) => {
     const n = services.length;
     const target = ((nextIndex % n) + n) % n;
-    setSvcManual(true);
     setSvcCounter((current) => {
       const delta = (target - (current % n) + n) % n;
       return delta === 0 ? current : current + delta;
@@ -910,12 +823,8 @@ function Application() {
     document.getElementById(`service-tab-${next}`)?.focus();
   };
   const svcAutoPaused = svcHoverPaused || svcDocHidden;
-  const svcAutoRunning = !svcManual && !svcAutoPaused && !reduceMotion;
-  useEffect(() => {
-    if (!svcAutoRunning) return undefined;
-    const t = setTimeout(() => setSvcCounter((current) => current + 1), 7000);
-    return () => clearTimeout(t);
-  }, [svcCounter, svcAutoRunning]);
+  // No auto-advance: the services scene only changes when a service
+  // tab/bar is clicked (or navigated to with the keyboard).
   useEffect(() => {
     const onVisibility = () => setSvcDocHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
@@ -949,15 +858,15 @@ function Application() {
   };
   const svcLiftPeak = reduceMotion ? 0 : 90;
   const svcPageIds = [];
-  for (let id = svcCounter - 3; id <= svcCounter + 1; id++) if (id >= 0) svcPageIds.push(id);
+  for (let id = svcCounter - 1; id <= svcCounter + 1; id++) if (id >= 0) svcPageIds.push(id);
   const svcTextInit = reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18 };
   const svcTextShow = (delay) => ({ opacity: 1, y: 0, transition: { duration: reduceMotion ? 0.2 : 0.5, delay: reduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] } });
 
   return (
     <div className="application-page">
-      <motion.nav className={scrolled ? "scrolled" : ""} aria-label="Main navigation" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}>
-        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Photo<span>Street</span></a>
-        <div className="nav-links">
+      <motion.nav className={`${scrolled ? "scrolled " : ""}${navOpen ? "open" : ""}`.trim()} aria-label="Main navigation" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}>
+        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); setNavOpen(false); scrollToSection("top"); }} aria-label="PhotoStreets — home"><img className="nav-logo-img" src="/logo/photostreets.webp" alt="PhotoStreets" /></a>
+        <div className="nav-links" onClick={() => setNavOpen(false)}>
           <a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a>
           <div className="nav-service-menu">
             <a href="#services" aria-haspopup="true">Our Services <span className="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></a>
@@ -973,7 +882,8 @@ function Application() {
           <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Case studies</a>
           <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Our work</a>
         </div>
-        <a className="nav-contact" href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection("contact"); }}>Contact <span aria-hidden="true">↗</span></a>
+        <a className="nav-contact" href="#contact" onClick={(event) => { event.preventDefault(); setNavOpen(false); scrollToSection("contact"); }}>Contact <span aria-hidden="true">↗</span></a>
+        <button type="button" className="nav-toggle" aria-expanded={navOpen} aria-label={navOpen ? "Close menu" : "Open menu"} onClick={() => setNavOpen((open) => !open)}>{navOpen ? "✕" : "☰"}</button>
       </motion.nav>
 
       <section className="hero" id="top">
@@ -1003,22 +913,13 @@ function Application() {
 
         <div className="hero-visual" aria-label="Featured product campaign">
           <div className="hero-card-stack">
-            {heroPageIds.map((id) => {
-              const photoIndex = ((id % heroCount) + heroCount) % heroCount;
-              return (
-                <HeroFlipPage
-                  key={id}
-                  photo={heroPhotos[photoIndex]}
-                  label={`0${photoIndex + 1} / PHOTOSTREET STUDIO`}
-                  flipped={id < heroCounter}
-                  isTop={id === heroCounter}
-                  zIndex={id < heroCounter ? 20 + id : id === heroCounter ? 10 : 5}
-                  liftPeak={heroLiftPeak}
-                  reduceMotion={reduceMotion}
-                  onAdvance={advanceHeroPhoto}
-                />
-              );
-            })}
+            {heroPhotos.map((photo, index) => (
+              <div className={`hero-photo hero-photo-${index + 1}`} key={photo.src}>
+                <div className="hero-feature-card">
+                  {renderHeroCard(photo, `0${index + 1} / PHOTOSTREET STUDIO`, index > 0)}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -1037,7 +938,7 @@ function Application() {
               <div className={"brand-marquee-track " + trackDirection} key={rowIndex}>
                 {repeatedBrands.map((brand, index) => (
                   <div className={"brand-wordmark " + brand.style} key={brand.name + "-" + index}>
-                    {brand.logo ? <img src={brand.logo} alt="" /> : <span>{brand.name}</span>}
+                    {brand.logo ? <img src={brand.logo} alt="" loading="lazy" decoding="async" /> : <span>{brand.name}</span>}
                   </div>
                 ))}
               </div>
@@ -1075,14 +976,7 @@ function Application() {
               }}>
                 <span className="service-tab-number">0{index + 1}</span><span className="service-tab-title">{item.title}</span><span className="service-tab-arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
                 {index === activeServiceIndex && (
-                  <>
-                    <motion.span layoutId="svc-indicator" className="service-tab-indicator" transition={{ type: "spring", stiffness: 380, damping: 34 }} />
-                    {svcAutoRunning && (
-                      <span className="service-tab-progress-track" aria-hidden="true">
-                        <span key={`${svcCounter}-${svcManual}`} className="service-tab-progress" />
-                      </span>
-                    )}
-                  </>
+                  <motion.span layoutId="svc-indicator" className="service-tab-indicator" transition={{ type: "spring", stiffness: 380, damping: 34 }} />
                 )}
               </motion.button>
             ))}
@@ -1295,7 +1189,7 @@ function Application() {
 
         <div className="footer-main">
           <div className="footer-brand">
-            <img src="/logo/photostreets.png" alt="PhotoStreets" />
+            <img src="/logo/photostreets.webp" alt="PhotoStreets" />
             <p>Websites, SEO, branding, photography,<br />social media and ads — one team.</p>
             <div className="footer-brand-badge"><span className="badge-dot" /><div><b>PHOTOSTREETS</b><small>Digital growth agency</small></div></div>
           </div>

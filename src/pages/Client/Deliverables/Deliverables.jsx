@@ -533,7 +533,7 @@ function Deliverables() {
 
     if (previewType === "image") {
       return (
-        <img
+        <img loading="lazy" decoding="async"
           src={currentPreviewFile.url}
           alt={
             currentPreviewFile.name ||

@@ -2032,7 +2032,7 @@ function Moodboard() {
                       >
                         <div className="product-placeholder">
                           {product.imageUrl ? (
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={
                                 product.imageUrl
                               }
@@ -2396,7 +2396,7 @@ function Moodboard() {
                     }}
                   >
                     {image.url ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={image.url}
                         alt={`AI generated moodboard ${index + 1}`}
                         style={{

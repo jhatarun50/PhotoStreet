@@ -311,7 +311,7 @@ function ApprovalReview() {
           <div className="review-image-placeholder">
 
             {media.length > 0 ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={media[0]}
                 alt={title}
                 className="review-media-image"

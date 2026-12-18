@@ -42,7 +42,7 @@
 }
 
 .navbar-logo img {
-  width: 92px;
+  width: 150px;
   display: block;
   transition:
     transform 0.3s ease,
@@ -54,7 +54,7 @@
 }
 
 .navbar-scrolled .navbar-logo img {
-  width: 82px;
+  width: 132px;
 }
 
 /* NAVIGATION */
@@ -264,11 +264,11 @@
   }
 
   .navbar-logo img {
-    width: 76px;
+    width: 118px;
   }
 
   .navbar-scrolled .navbar-logo img {
-    width: 70px;
+    width: 104px;
   }
 
   .navbar-user {

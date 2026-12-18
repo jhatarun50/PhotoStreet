@@ -1,46 +1,40 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-// ======================================================
-// PUBLIC / AUTH
-// ======================================================
-
-import Welcome from "./pages/Welcome/Welcome";
+// Landing page is the entry route — loaded eagerly. Every other route is
+// code-split so first paint only downloads/parses the landing bundle;
+// portal/auth/payment chunks (JS + their CSS) load on demand.
 import Application from "./pages/Application/Application";
-import Login from "./pages/Auth/Login";
-import Signup from "./pages/Auth/Signup/Signup";
 
-// ======================================================
-// CLIENT PORTAL
-// ======================================================
+const Welcome = lazy(() => import("./pages/Welcome/Welcome"));
+const Login = lazy(() => import("./pages/Auth/Login"));
+const Signup = lazy(() => import("./pages/Auth/Signup/Signup"));
+const PaymentOptions = lazy(() => import("./pages/PaymentOptions/PaymentOptions"));
 
-import Home from "./pages/Client/Home";
+const Home = lazy(() => import("./pages/Client/Home"));
+const Projects = lazy(() => import("./pages/Client/Projects/Projects"));
+const ActiveProjects = lazy(() => import("./pages/Client/Projects/ActiveProjects/ActiveProjects"));
+const UpcomingProjects = lazy(() => import("./pages/Client/Projects/UpcomingProjects/UpcomingProjects"));
+const CompletedProjects = lazy(() => import("./pages/Client/Projects/CompletedProjects/CompletedProjects"));
+const ProjectDetails = lazy(() => import("./pages/Client/ProjectDetails/ProjectDetails"));
+const Moodboard = lazy(() => import("./pages/Client/Moodboard/Moodboard"));
+const Approvals = lazy(() => import("./pages/Client/Approvals/Approvals"));
+const ApprovalReview = lazy(() => import("./pages/Client/ApprovalReview/ApprovalReview"));
+const Deliverables = lazy(() => import("./pages/Client/Deliverables/Deliverables"));
+const Messages = lazy(() => import("./pages/Client/Messages/Messages"));
+const Notifications = lazy(() => import("./pages/Client/Notifications/Notifications"));
+const Invoices = lazy(() => import("./pages/Client/Invoices/Invoices"));
+const Profile = lazy(() => import("./pages/Client/Profile/Profile"));
+const NewProject = lazy(() => import("./pages/Client/NewProject/NewProject"));
 
-import Projects from "./pages/Client/Projects/Projects";
-import ActiveProjects from "./pages/Client/Projects/ActiveProjects/ActiveProjects";
-import UpcomingProjects from "./pages/Client/Projects/UpcomingProjects/UpcomingProjects";
-import CompletedProjects from "./pages/Client/Projects/CompletedProjects/CompletedProjects";
-
-import ProjectDetails from "./pages/Client/ProjectDetails/ProjectDetails";
-
-import Moodboard from "./pages/Client/Moodboard/Moodboard";
-import Approvals from "./pages/Client/Approvals/Approvals";
-import ApprovalReview from "./pages/Client/ApprovalReview/ApprovalReview";
-import Deliverables from "./pages/Client/Deliverables/Deliverables";
-import Messages from "./pages/Client/Messages/Messages";
-import Notifications from "./pages/Client/Notifications/Notifications";
-import Invoices from "./pages/Client/Invoices/Invoices";
-import Profile from "./pages/Client/Profile/Profile";
-import NewProject from "./pages/Client/NewProject/NewProject";
-
-// ======================================================
-// PAYMENT
-// ======================================================
-
-import PaymentOptions from "./pages/PaymentOptions/PaymentOptions";
+function RouteFallback() {
+  return <main aria-hidden="true" style={{ minHeight: "100vh", background: "#0b0b0b" }} />;
+}
 
 function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<RouteFallback />}>
       <Routes>
 
         {/* ==================================================
@@ -201,6 +195,7 @@ function App() {
         />
 
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

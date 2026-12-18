@@ -48,7 +48,7 @@ function Signup() {
     <div className="signup-page">
       <div className="signup-card">
         <img
-          src="/logo/photostreets.png"
+          src="/logo/photostreets.webp"
           alt="PhotoStreets Logo"
           className="signup-logo"
         />

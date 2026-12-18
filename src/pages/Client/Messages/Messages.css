@@ -571,3 +571,20 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+@media (max-width: 600px) {
+  .messages-header h1 {
+    font-size: 34px;
+    letter-spacing: -1.5px;
+    line-height: 1.12;
+  }
+
+  .chat-box {
+    min-height: 440px;
+  }
+
+  .empty-chat {
+    min-height: 180px;
+    padding: 22px;
+  }
+}
