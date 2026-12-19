@@ -14,7 +14,10 @@
 //  - from the browser: unsigned upload preset via cloudinaryUpload.js
 // See docs/cloudinary.md for the full setup.
 
-const CLOUD_NAME = (import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || "").trim();
+// Cloud name is a public identifier (it appears in every delivery URL).
+// Env var overrides the default so other environments can point elsewhere.
+const DEFAULT_CLOUD_NAME = "ggxrmtqr";
+const CLOUD_NAME = (import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || "").trim() || DEFAULT_CLOUD_NAME;
 export const cloudinaryConfigured = Boolean(CLOUD_NAME);
 const CDN = cloudinaryConfigured ? `https://res.cloudinary.com/${CLOUD_NAME}` : null;
 
@@ -60,6 +63,10 @@ export function cldAssetUrl(publicId, { type = "image", width, quality = "auto",
   if (extra) transforms.push(extra);
   return `${CDN}/${type}/upload/${transforms.join(",")}/${encodePublicId(publicId)}.${format}`;
 }
+
+/** Header/footer/auth logo, served from Cloudinary (same-origin file as fallback). */
+export const LOGO_URL =
+  cldAssetUrl("photostreets/site/logo", { width: 600 }) || "/logo/photostreets.webp";
 
 /**
  * Site image by logical key, with width transform on Cloudinary and a

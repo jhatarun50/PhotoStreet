@@ -21,8 +21,12 @@ VITE_CLOUDINARY_CLOUD_NAME=<your cloud name>
   variables → add `VITE_CLOUDINARY_CLOUD_NAME`, then redeploy.
 
 The cloud name is a public identifier — it appears in every image URL,
-so exposing it via `VITE_` is safe. Until it is set, the site falls
-back to the previous Unsplash URLs (`src/lib/media.js`), so nothing breaks.
+so exposing it via `VITE_` is safe. The production cloud (`ggxrmtqr`)
+is also the built-in default in `src/lib/media.js` and `index.html`,
+so the site serves from Cloudinary even without the env var (the env
+var overrides it for other environments). If the cloud name were
+removed entirely, the site would fall back to the previous Unsplash
+URLs (`src/lib/media.js`), so nothing breaks.
 
 ## 2. Put the site's own photos on Cloudinary (one-time)
 
@@ -108,9 +112,9 @@ sensitive, prefer the signed local scripts above.
 
 ## Notes
 
-- The header logo (`/logo/photostreets.webp`) intentionally stays a
-  same-origin asset: it is 65KB, above the fold on every page, and
-  same-origin delivery is faster than any CDN round trip.
-- `public/photo.png` (5.5MB, added via GitHub upload on `main`) is no
-  longer referenced (favicon now uses `public/favicon.webp`). Safe to
-  delete from `public/` to stop shipping it on every deploy.
+- The header/footer logo is served from Cloudinary
+  (`photostreets/site/logo`, via `LOGO_URL` in `src/lib/media.js`) with
+  the same-origin `/logo/photostreets.webp` as a fallback if the cloud
+  name is ever removed.
+- `public/photo.png` (5.5MB) was removed: the favicon now uses the
+  optimized Cloudinary square-mark asset instead.

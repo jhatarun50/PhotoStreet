@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { LOGO_URL } from "../../lib/media";
 import "./Welcome.css";
 
 function Welcome() {
@@ -6,7 +7,7 @@ function Welcome() {
     <div className="welcome-page">
 
       <img
-        src="/logo/photostreets.webp"
+        src={LOGO_URL}
         alt="PhotoStreets Logo"
         className="welcome-logo"
       />

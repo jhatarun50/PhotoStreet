@@ -1,5 +1,6 @@
 import { servicePages } from "../../pages/Services/serviceData";
 import SocialLinks from "./SocialLinks";
+import { LOGO_URL } from "../../lib/media";
 import "./Marketing.css";
 
 export default function MarketingFooter() {
@@ -7,7 +8,7 @@ export default function MarketingFooter() {
     <footer className="mk-footer">
       <div className="mk-footer-main">
         <div className="mk-footer-brand">
-          <img src="/logo/photostreets.webp" alt="PhotoStreets" loading="lazy" decoding="async" />
+          <img src={LOGO_URL} alt="PhotoStreets" loading="lazy" decoding="async" />
           <p>Websites, SEO, branding, photography, social media and ads — one team.</p>
           <div className="mk-social-row">
             <SocialLinks />

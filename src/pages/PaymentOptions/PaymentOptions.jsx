@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LOGO_URL } from "../../lib/media";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./PaymentOptions.css";
 
@@ -75,7 +76,7 @@ export default function PaymentOptions() {
         </button>
 
         <img
-          src="/logo/photostreets.webp"
+          src={LOGO_URL}
           alt="PhotoStreets"
         />
 
@@ -295,7 +296,7 @@ export default function PaymentOptions() {
         <div>
 
           <img
-            src="/logo/photostreets.webp"
+            src={LOGO_URL}
             alt="PhotoStreets"
           />
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import SocialLinks from "../../components/Marketing/SocialLinks";
-import { cldImg, cldSrcSet } from "../../lib/media";
+import { cldImg, cldSrcSet, LOGO_URL } from "../../lib/media";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import "./Application.css";
@@ -894,7 +894,7 @@ function Application() {
   return (
     <div className="application-page">
       <motion.nav className={`${scrolled ? "scrolled " : ""}${navOpen ? "open" : ""}`.trim()} aria-label="Main navigation" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}>
-        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); setNavOpen(false); scrollToSection("top"); }} aria-label="PhotoStreets — home"><img className="nav-logo-img" src="/logo/photostreets.webp" alt="PhotoStreets" /></a>
+        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); setNavOpen(false); scrollToSection("top"); }} aria-label="PhotoStreets — home"><img className="nav-logo-img" src={LOGO_URL} alt="PhotoStreets" /></a>
         <div className="nav-links" onClick={() => setNavOpen(false)}>
           <a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a>
           <div className="nav-service-menu">
@@ -1218,7 +1218,7 @@ function Application() {
 
         <div className="footer-main">
           <div className="footer-brand">
-            <img src="/logo/photostreets.webp" alt="PhotoStreets" />
+            <img src={LOGO_URL} alt="PhotoStreets" />
             <p>Websites, SEO, branding, photography,<br />social media and ads — one team.</p>
             <div className="footer-brand-badge"><span className="badge-dot" /><div><b>PHOTOSTREETS</b><small>Digital growth agency</small></div></div>
           </div>

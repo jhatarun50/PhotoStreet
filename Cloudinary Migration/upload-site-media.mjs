@@ -13,6 +13,10 @@
 
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 if (!process.env.CLOUDINARY_URL) {
   console.error("Missing CLOUDINARY_URL env var (cloudinary://KEY:SECRET@CLOUD_NAME).");
@@ -63,6 +67,35 @@ for (const asset of ASSETS) {
   } catch (e) {
     console.error(`FAIL ${asset.key}: ${e.message || JSON.stringify(e)}`);
     results.push({ key: asset.key, public_id: publicId, error: e.message || String(e) });
+  }
+}
+
+// Local site assets (already optimized WebP files in the repo).
+const LOCAL_ASSETS = [
+  { key: "logo", file: path.join(ROOT, "public/logo/photostreets.webp"), publicId: "photostreets/site/logo" },
+  { key: "favicon", file: path.join(ROOT, "public/favicon.webp"), publicId: "photostreets/site/favicon" },
+  { key: "hero-local", file: path.join(ROOT, "src/assets/hero.webp"), publicId: "photostreets/site/hero-local" },
+];
+
+for (const asset of LOCAL_ASSETS) {
+  if (!fs.existsSync(asset.file)) {
+    console.error(`MISSING ${asset.file}`);
+    results.push({ key: asset.key, public_id: asset.publicId, error: "local file not found" });
+    continue;
+  }
+  try {
+    const res = await cloudinary.uploader.upload(asset.file, {
+      resource_type: "image",
+      public_id: asset.publicId,
+      unique_filename: false,
+      overwrite: false,
+      timeout: 120000,
+    });
+    results.push({ key: asset.key, public_id: res.public_id, secure_url: res.secure_url, existed: Boolean(res.existing) });
+    console.log(`${res.existing ? "SKIP (exists)" : "OK  "} ${asset.key} -> ${res.secure_url}`);
+  } catch (e) {
+    console.error(`FAIL ${asset.key}: ${e.message || JSON.stringify(e)}`);
+    results.push({ key: asset.key, public_id: asset.publicId, error: e.message || String(e) });
   }
 }
 
