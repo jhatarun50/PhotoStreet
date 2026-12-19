@@ -102,6 +102,28 @@ const heroPhotos = [
   { imgKey: 'lifestyle', src: cldImg('lifestyle', { width: 900 }), alt: "Lifestyle shopping photography for a fashion brand campaign" },
 ];
 
+// Dedicated service landing pages (see src/pages/Services) — used by the
+// nav "Our Services" dropdown and linked from the services stage below.
+const navServiceLinks = [
+  { name: "Performance Marketing", href: "/services/performance-marketing/", desc: "Paid media that converts" },
+  { name: "Ecommerce Management", href: "/services/ecommerce-management/", desc: "Stores run end to end" },
+  { name: "Creative Communication", href: "/services/creative-communication/", desc: "One voice, every channel" },
+  { name: "SEO Services", href: "/services/seo-services/", desc: "Get found, compound growth" },
+  { name: "Display Advertising", href: "/services/display-advertising/", desc: "Seen everywhere that matters" },
+  { name: "Creative Tech", href: "/services/creative-tech/", desc: "Interactive brand experiences" },
+  { name: "White Label Digital Marketing", href: "/services/white-label-marketing/", desc: "Your brand, our engine room" },
+  { name: "Digital Marketing", href: "/services/digital-marketing/", desc: "The full growth system" },
+];
+
+const SERVICE_PAGE_LINKS = {
+  web: "/services/creative-tech/",
+  seo: "/services/seo-services/",
+  brand: "/services/creative-communication/",
+  photo: "/services/creative-communication/",
+  social: "/services/digital-marketing/",
+  ads: "/services/performance-marketing/",
+};
+
 function renderHeroCard(photo, label, decorative = false) {
   return (
     <>
@@ -898,14 +920,19 @@ function Application() {
         <div className="nav-links" onClick={() => setNavOpen(false)}>
           <a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a>
           <div className="nav-service-menu">
-            <a href="#services" aria-haspopup="true">Our Services <span className="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></a>
+            <a href="#services" aria-haspopup="true" onClick={(event) => { if (window.innerWidth <= 760) { event.preventDefault(); event.stopPropagation(); } }}>Our Services <span className="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></a>
             <div className="service-menu-panel">
-              <div className="service-menu-groups">
-                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Web Development</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Business websites</a><a href="#services" onClick={() => scrollToSection("services")}>E-commerce stores</a><a href="#services" onClick={() => scrollToSection("services")}>Landing pages</a></div></div>
-                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>SEO</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Technical audits</a><a href="#services" onClick={() => scrollToSection("services")}>On-page SEO</a><a href="#services" onClick={() => scrollToSection("services")}>Local SEO</a></div></div>
-                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Brand Management</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Logo &amp; identity</a><a href="#services" onClick={() => scrollToSection("services")}>Brand guidelines</a><a href="#services" onClick={() => scrollToSection("services")}>Rebranding</a></div></div>
-                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Photography &amp; Social</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Brand photography</a><a href="#services" onClick={() => scrollToSection("services")}>Social media management</a><a href="#services" onClick={() => scrollToSection("services")}>Reels &amp; short video</a></div></div>
-              </div>
+              {navServiceLinks.map((link) => (
+                <a
+                  key={link.href}
+                  className="service-menu-link"
+                  href={link.href}
+                  onClick={(event) => { event.preventDefault(); setNavOpen(false); navigate(link.href); }}
+                >
+                  <strong>{link.name}</strong>
+                  <span>{link.desc}</span>
+                </a>
+              ))}
             </div>
           </div>
           <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Case studies</a>
@@ -1047,6 +1074,15 @@ function Application() {
                       {selectedService.cta}
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
                     </button>
+                  </motion.div>
+                  <motion.div initial={svcTextInit} animate={svcTextShow(0.82)}>
+                    <a
+                      className="svc-page-link"
+                      href={SERVICE_PAGE_LINKS[selectedService.id]}
+                      onClick={(event) => { event.preventDefault(); navigate(SERVICE_PAGE_LINKS[selectedService.id]); }}
+                    >
+                      Explore {selectedService.title} services <span aria-hidden="true">→</span>
+                    </a>
                   </motion.div>
                 </motion.div>
               </AnimatePresence>
@@ -1224,7 +1260,7 @@ function Application() {
           </div>
 
           <div className="footer-column">
-            <div className="footer-group"><h4>SERVICES</h4><a href="#services">Web Development</a><a href="/services/seo-services/">SEO Services</a><a href="/services/creative-communication/">Creative Communication</a><a href="#services">Brand Photography</a></div>
+            <div className="footer-group"><h4>SERVICES</h4><a href="/services/creative-tech/">Web Development</a><a href="/services/seo-services/">SEO Services</a><a href="/services/creative-communication/">Creative Communication</a><a href="/services/creative-communication/#offerings">Brand Photography</a></div>
           </div>
           <div className="footer-column">
             <div className="footer-group"><h4>GROWTH</h4><a href="/services/digital-marketing/">Digital Marketing</a><a href="/services/performance-marketing/">Performance Marketing</a><a href="#work">Selected Work</a><a href="#services">All Services</a></div>

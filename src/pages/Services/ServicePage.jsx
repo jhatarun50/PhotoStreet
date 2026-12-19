@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import MarketingHeader from "../../components/Marketing/MarketingHeader";
 import MarketingFooter from "../../components/Marketing/MarketingFooter";
@@ -97,9 +97,21 @@ const WHY_PHOTOSTREETS = [
 
 export default function ServicePage() {
   const { slug } = useParams();
+  const location = useLocation();
   const data = servicePages[slug] || null;
   const reduceMotion = useReducedMotion();
   useServiceSeo(data, slug);
+
+  // Deep links (e.g. /services/seo-services/#offerings): scroll to the
+  // section on mount and whenever the hash changes.
+  useEffect(() => {
+    if (!location.hash) return undefined;
+    const id = location.hash.slice(1);
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [location.hash, slug]);
 
   const fadeUp = reduceMotion
     ? { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.3 } } }
@@ -160,7 +172,7 @@ export default function ServicePage() {
         </section>
 
         {/* Introduction */}
-        <motion.section className="sp-section" variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce} aria-labelledby="sp-intro-title">
+        <motion.section className="sp-section" variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce} id="overview" aria-labelledby="sp-intro-title">
           <small>Overview</small>
           <h2 id="sp-intro-title">{data.name} at PhotoStreets</h2>
           {data.intro.map((paragraph) => (
@@ -169,7 +181,7 @@ export default function ServicePage() {
         </motion.section>
 
         {/* Offerings */}
-        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} aria-labelledby="sp-offerings-title">
+        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} id="offerings" aria-labelledby="sp-offerings-title">
           <motion.small variants={fadeUp}>What we cover</motion.small>
           <motion.h2 id="sp-offerings-title" variants={fadeUp}>Everything the service includes</motion.h2>
           <div className="sp-card-grid">
@@ -184,7 +196,7 @@ export default function ServicePage() {
         </motion.section>
 
         {/* Benefits */}
-        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} aria-labelledby="sp-benefits-title">
+        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} id="benefits" aria-labelledby="sp-benefits-title">
           <motion.small variants={fadeUp}>Benefits</motion.small>
           <motion.h2 id="sp-benefits-title" variants={fadeUp}>Why it matters for your brand</motion.h2>
           <div className="sp-benefit-grid">
@@ -201,7 +213,7 @@ export default function ServicePage() {
         </motion.section>
 
         {/* Process */}
-        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} aria-labelledby="sp-process-title">
+        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} id="process" aria-labelledby="sp-process-title">
           <motion.small variants={fadeUp}>Our process</motion.small>
           <motion.h2 id="sp-process-title" variants={fadeUp}>How we work</motion.h2>
           <ol className="sp-steps">
@@ -216,7 +228,7 @@ export default function ServicePage() {
         </motion.section>
 
         {/* Why PhotoStreets */}
-        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} aria-labelledby="sp-why-title">
+        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} id="why-photostreets" aria-labelledby="sp-why-title">
           <motion.small variants={fadeUp}>Why PhotoStreets</motion.small>
           <motion.h2 id="sp-why-title" variants={fadeUp}>One team for your entire online presence</motion.h2>
           <div className="sp-card-grid sp-card-grid-2">
@@ -230,7 +242,7 @@ export default function ServicePage() {
         </motion.section>
 
         {/* Portfolio */}
-        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} aria-labelledby="sp-work-title">
+        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} id="work" aria-labelledby="sp-work-title">
           <motion.small variants={fadeUp}>Selected work</motion.small>
           <motion.h2 id="sp-work-title" variants={fadeUp}>Relevant work from the studio</motion.h2>
           <div className="sp-work-grid">
@@ -248,7 +260,7 @@ export default function ServicePage() {
         </motion.section>
 
         {/* FAQs */}
-        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} aria-labelledby="sp-faq-title">
+        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} id="faqs" aria-labelledby="sp-faq-title">
           <motion.small variants={fadeUp}>FAQs</motion.small>
           <motion.h2 id="sp-faq-title" variants={fadeUp}>Questions, answered</motion.h2>
           <div className="sp-faqs">
@@ -262,7 +274,7 @@ export default function ServicePage() {
         </motion.section>
 
         {/* Related services */}
-        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} aria-labelledby="sp-related-title">
+        <motion.section className="sp-section" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce} id="related" aria-labelledby="sp-related-title">
           <motion.small variants={fadeUp}>Keep exploring</motion.small>
           <motion.h2 id="sp-related-title" variants={fadeUp}>Related services</motion.h2>
           <div className="sp-related-grid">
