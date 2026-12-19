@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import MarketingHeader from "../../components/Marketing/MarketingHeader";
 import MarketingFooter from "../../components/Marketing/MarketingFooter";
+import { cldSrcSet } from "../../lib/media";
 import { servicePages, canonicalFor, SITE_URL } from "./serviceData";
 import "./ServicePage.css";
 
@@ -154,7 +155,7 @@ export default function ServicePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 0.68, 0.24, 1] }}
           >
-            <img src={data.heroImage.src} alt={data.heroImage.alt} width="1200" height="900" fetchPriority="high" decoding="async" />
+            <img src={data.heroImage.src} alt={data.heroImage.alt} width="1200" height="900" fetchPriority="high" decoding="async" srcSet={cldSrcSet(data.heroImage.imgKey)} sizes="(max-width: 900px) 92vw, 46vw" />
           </motion.figure>
         </section>
 
@@ -235,7 +236,7 @@ export default function ServicePage() {
           <div className="sp-work-grid">
             {data.portfolio.map((item) => (
               <motion.figure className="sp-work-card" key={item.title} variants={fadeUp}>
-                <img src={item.image} alt={item.alt} width="900" height="675" loading="lazy" decoding="async" />
+                <img src={item.image} alt={item.alt} width="900" height="675" loading="lazy" decoding="async" srcSet={cldSrcSet(item.imgKey)} sizes="(max-width: 640px) 92vw, (max-width: 1050px) 46vw, 400px" />
                 <figcaption>
                   <small>{item.category}</small>
                   <strong>{item.title}</strong>

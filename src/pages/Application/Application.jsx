@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import SocialLinks from "../../components/Marketing/SocialLinks";
+import { cldImg, cldSrcSet } from "../../lib/media";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import "./Application.css";
@@ -13,7 +14,8 @@ const services = [
     eyebrow: "Build",
     desc: "Fast, conversion-ready websites and online stores, built to grow with your brand.",
     image:
-      "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('webDesk', { width: 1000 }),
+    imgKey: 'webDesk',
     focal: "70% 35%",
     cta: "Explore web development",
     subServices: ["Business Websites", "E-commerce Stores", "Landing Pages", "Website Redesign", "CMS & Maintenance", "Speed & Performance"],
@@ -26,7 +28,8 @@ const services = [
     eyebrow: "Get Found",
     desc: "Get found on Google and turn search into steady, compounding traffic and enquiries.",
     image:
-      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('seoDash', { width: 1000 }),
+    imgKey: 'seoDash',
     focal: "65% 40%",
     cta: "Explore SEO",
     subServices: ["Technical SEO Audits", "Keyword Research", "On-Page SEO", "Local SEO", "Content Strategy", "Rank & Traffic Reporting"],
@@ -39,7 +42,8 @@ const services = [
     eyebrow: "Identity",
     desc: "A clear identity and consistent voice that make your brand easy to remember and trust.",
     image:
-      "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('brandDesk', { width: 1000 }),
+    imgKey: 'brandDesk',
     focal: "60% 45%",
     cta: "Explore brand management",
     subServices: ["Brand Strategy", "Logo & Identity", "Brand Guidelines", "Naming & Messaging", "Rebranding", "Campaign Creatives"],
@@ -52,7 +56,8 @@ const services = [
     eyebrow: "Visuals",
     desc: "Scroll-stopping product, lifestyle and campaign photography for every channel.",
     image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('watch', { width: 1000 }),
+    imgKey: 'watch',
     focal: "65% 40%",
     cta: "Explore brand photography",
     subServices: ["Product Photography", "Lifestyle Shoots", "Fashion & Model Shoots", "Corporate Photography", "Creative Direction", "Retouching & Delivery"],
@@ -65,7 +70,8 @@ const services = [
     eyebrow: "Engage",
     desc: "Always-on content and community management that keeps your audience engaged and growing.",
     image:
-      "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('socialPhone', { width: 1000 }),
+    imgKey: 'socialPhone',
     focal: "60% 40%",
     cta: "Explore social media",
     subServices: ["Content Calendars", "Reels & Short Video", "Post & Story Design", "Community Management", "Influencer Collabs", "Monthly Reporting"],
@@ -78,7 +84,8 @@ const services = [
     eyebrow: "Convert",
     desc: "Targeted Meta and Google campaigns engineered for leads, sales and measurable ROI.",
     image:
-      "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('adsDesk', { width: 1000 }),
+    imgKey: 'adsDesk',
     focal: "60% 40%",
     cta: "Explore ads & performance",
     subServices: ["Meta (FB/IG) Ads", "Google Search Ads", "YouTube Ads", "Remarketing", "Offer & Funnel Strategy", "Analytics & ROAS Reporting"],
@@ -90,15 +97,15 @@ const services = [
 // stack (front photo straight, the ones behind tilted about the shared
 // bottom-left corner — see .hero-photo-* rules in Application.css).
 const heroPhotos = [
-  { src: services[3].image, alt: "Minimal watch photographed for a brand photography campaign" },
-  { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fm=webp&fit=crop&w=900&q=82", alt: "Red sneaker photographed for an editorial brand campaign" },
-  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fm=webp&fit=crop&w=900&q=82", alt: "Lifestyle shopping photography for a fashion brand campaign" },
+  { imgKey: 'watch', src: services[3].image, alt: "Minimal watch photographed for a brand photography campaign" },
+  { imgKey: 'sneaker', src: cldImg('sneaker', { width: 900 }), alt: "Red sneaker photographed for an editorial brand campaign" },
+  { imgKey: 'lifestyle', src: cldImg('lifestyle', { width: 900 }), alt: "Lifestyle shopping photography for a fashion brand campaign" },
 ];
 
 function renderHeroCard(photo, label, decorative = false) {
   return (
     <>
-      <img src={photo.src} alt={decorative ? "" : photo.alt} draggable={false} decoding="async" loading={decorative ? "lazy" : "eager"} fetchPriority={decorative ? "low" : "high"} />
+      <img src={photo.src} alt={decorative ? "" : photo.alt} draggable={false} decoding="async" loading={decorative ? "lazy" : "eager"} fetchPriority={decorative ? "low" : "high"} srcSet={cldSrcSet(photo.imgKey)} sizes="(max-width: 760px) 86vw, 510px" />
       <div className="hero-feature-shade" />
       {!decorative && (
         <>
@@ -162,7 +169,7 @@ function ServiceScenePage({ service, flipped, isTop, zIndex, liftPeak, reduceMot
           transition={{ duration: 1.4, ease: "easeOut" }}
           style={{ x: imgX, y: imgY }}
         >
-          <img src={service.image} alt={isTop ? `${service.title} visual` : ""} draggable={false} decoding="async" loading="lazy" style={{ objectPosition: service.focal }} />
+          <img src={service.image} alt={isTop ? `${service.title} visual` : ""} draggable={false} decoding="async" loading="lazy" srcSet={cldSrcSet(service.imgKey)} sizes="(max-width: 900px) 92vw, 62vw" style={{ objectPosition: service.focal }} />
         </motion.div>
         <div className="svc-grade-color" />
         <div className="svc-grade-hi" />
@@ -212,6 +219,7 @@ const workItems = [
     title: "Product-first visuals",
     tag: "STUDIO",
     image: services[3].image,
+    imgKey: 'watch',
     size: "tall",
   },
   {
@@ -219,6 +227,7 @@ const workItems = [
     title: "Storefront that converts",
     tag: "WEBSITE",
     image: services[0].image,
+    imgKey: 'webDesk',
     size: "wide",
   },
   {
@@ -226,6 +235,7 @@ const workItems = [
     title: "Search growth, measured",
     tag: "SEO",
     image: services[1].image,
+    imgKey: 'seoDash',
     size: "standard",
   },
   {
@@ -233,6 +243,7 @@ const workItems = [
     title: "Identity & campaign system",
     tag: "BRANDING",
     image: services[2].image,
+    imgKey: 'brandDesk',
     size: "wide",
   },
   {
@@ -240,6 +251,7 @@ const workItems = [
     title: "Always-on social content",
     tag: "SOCIAL",
     image: services[4].image,
+    imgKey: 'socialPhone',
     size: "tall",
   },
   {
@@ -247,27 +259,31 @@ const workItems = [
     title: "Launch campaign that sells",
     tag: "ADS",
     image: services[5].image,
+    imgKey: 'adsDesk',
     size: "wide",
   },
   {
     category: "Brand Photography",
     title: "Lifestyle product stories",
     tag: "LIFESTYLE",
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fm=webp&fit=crop&w=900&q=82",
+    image: cldImg('lifestyle', { width: 900 }),
+    imgKey: 'lifestyle',
     size: "standard",
   },
   {
     category: "Web Development",
     title: "Catalog & checkout-ready",
     tag: "E-COMMERCE",
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fm=webp&fit=crop&w=900&q=82",
+    image: cldImg('checkout', { width: 900 }),
+    imgKey: 'checkout',
     size: "standard",
   },
   {
     category: "Brand Photography",
     title: "Editorial product frames",
     tag: "EDITORIAL",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fm=webp&fit=crop&w=900&q=82",
+    image: cldImg('sneaker', { width: 900 }),
+    imgKey: 'sneaker',
     size: "wide",
   },
 ];
@@ -1056,7 +1072,7 @@ function Application() {
         <motion.div className="image-marquee-heading" variants={fadeUp}><div><small>MADE TO BE SEEN</small><h2>A few frames from <em>the studio.</em></h2></div></motion.div>
         <motion.div className="image-marquee-window" variants={fadeUp} aria-hidden="true">
           {[0, 1].map((row) => <div className={`image-marquee-track image-marquee-track-${row + 1}`} key={row}>
-            {[...workItems, ...workItems].map((item, index) => <motion.div className="image-marquee-item" key={`${row}-${item.title}-${index}`} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}><img src={item.image} alt="" loading="lazy" /></motion.div>)}
+            {[...workItems, ...workItems].map((item, index) => <motion.div className="image-marquee-item" key={`${row}-${item.title}-${index}`} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}><img src={item.image} alt="" loading="lazy" srcSet={cldSrcSet(item.imgKey)} sizes="(max-width: 640px) 62vw, 220px" /></motion.div>)}
           </div>)}
         </motion.div>
       </motion.section>
@@ -1079,7 +1095,7 @@ function Application() {
         <motion.div className="work-grid" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
           {visibleWork.map((item) => (
             <motion.button type="button" className={`work-card ${item.size}`} key={item.title} variants={fadeUp} whileHover={{ y: -6 }} whileTap={{ scale: 0.985 }} transition={{ type: "spring", stiffness: 280, damping: 24 }} onClick={() => setWorkModal(item)}>
-              <img src={item.image} alt={item.title} loading="lazy" />
+              <img src={item.image} alt={item.title} loading="lazy" srcSet={cldSrcSet(item.imgKey)} sizes="(max-width: 640px) 92vw, (max-width: 1050px) 46vw, 33vw" />
               <span className="work-overlay" />
               <span className="work-tag">{item.tag}</span>
               <span className="work-copy"><small>{item.category}</small><b>{item.title}</b><em>View work ↗</em></span>
