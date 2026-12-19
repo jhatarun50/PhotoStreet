@@ -1,0 +1,70 @@
+/* /contact — hero, contact rows and enquiry card on the shared
+   service-page layout (.sp-* from ServicePage.css). */
+
+.sp-contact-hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 8px; }
+
+.sp-contact-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.sp-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--sp-line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .035);
+  color: var(--sp-text);
+  text-decoration: none;
+  transition: border-color .25s ease, transform .25s ease;
+}
+a.sp-contact-row:hover { border-color: color-mix(in srgb, var(--sp-accent) 55%, transparent); transform: translateY(-2px); }
+.sp-contact-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--sp-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--sp-accent) 12%, transparent);
+  color: var(--sp-accent);
+  font-size: 16px;
+}
+.sp-contact-row strong { display: block; font-size: 14px; font-weight: 600; }
+.sp-contact-row small { display: block; margin-top: 2px; color: var(--sp-muted); font-size: 12px; }
+.sp-contact-arrow { margin-left: auto; color: var(--sp-accent); transition: transform .25s ease; }
+a.sp-contact-row:hover .sp-contact-arrow { transform: translate(2px, -2px); }
+
+.sp-contact-form-wrap {
+  width: min(880px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 24px 0 96px;
+}
+.sp-contact-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .018));
+  box-shadow: 0 35px 90px rgba(0, 0, 0, .45);
+}
+.sp-contact-note {
+  margin-top: 26px;
+  color: rgba(255, 255, 255, .42);
+  font-size: 11px;
+  letter-spacing: .14em;
+  line-height: 1.8;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .sp-contact-rows { grid-template-columns: minmax(0, 1fr); }
+  .sp-contact-form-wrap { width: calc(100% - 36px); padding-bottom: 72px; }
+  .sp-contact-card { padding: 22px 18px; }
+}

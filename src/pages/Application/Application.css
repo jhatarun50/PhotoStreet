@@ -1847,6 +1847,13 @@ body{font-family:ui-sans-serif,system-ui,sans-serif}
   .application-page>nav.open .nav-service-menu{width:100%;flex:0 0 auto}
   .application-page .service-menu-panel{left:0;width:100%}
 }
+
+/* --- Footer: brand + Services + Explore + Connect, legal anchors --- */
+@media(min-width:761px){
+  .application-page .footer-main{grid-template-columns:minmax(220px,1.35fr) repeat(3,minmax(0,1fr))}
+}
+.application-page .footer-legal a{color:#5e6267;font-size:10px;text-decoration:none;transition:color .2s ease}
+.application-page .footer-legal a:hover{color:#bbb}
 /* Isolate modal layout/paint work from the page behind */
 .application-page .modal,
 .application-page .work-modal,

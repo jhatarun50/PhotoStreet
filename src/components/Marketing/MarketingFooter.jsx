@@ -25,9 +25,8 @@ export default function MarketingFooter() {
         <nav className="mk-footer-col" aria-label="Explore">
           <h3>Explore</h3>
           <a href="/">Home</a>
-          <a href="/#services">All Services</a>
           <a href="/#work">Our Work</a>
-          <a href="/#contact">Contact</a>
+          <a href="/contact/">Contact</a>
         </nav>
 
         <div className="mk-footer-col">
@@ -35,13 +34,16 @@ export default function MarketingFooter() {
           <a href="mailto:hello@photostreets.com">hello@photostreets.com</a>
           <a href="/login">Client Login</a>
           <a href="/#contact">Book a Call</a>
-          <a href="/#contact">Start a Project</a>
         </div>
       </div>
 
       <div className="mk-footer-bottom">
+        <nav className="mk-footer-legal" aria-label="Legal">
+          <a href="/privacy-policy/">Privacy Policy</a>
+          <a href="/terms-of-use/">Terms of Use</a>
+          <a href="/cookie-policy/">Cookie Policy</a>
+        </nav>
         <p>© 2026 PhotoStreets · Digital Growth Agency</p>
-        <p className="mk-footer-handle">@photostreets_photography</p>
       </div>
     </footer>
   );

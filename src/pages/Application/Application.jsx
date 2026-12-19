@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import SocialLinks from "../../components/Marketing/SocialLinks";
 import { cldImg, cldSrcSet, LOGO_URL } from "../../lib/media";
+import EnquiryForm from "../../components/Enquiry/EnquiryForm";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import "./Application.css";
@@ -1168,81 +1169,7 @@ function Application() {
           </motion.div>
 
           <motion.div className="enquiry-card" variants={fadeUp} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 240, damping: 24 }}>
-            {enquirySent ? (
-              <motion.div className="enquiry-success" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }}>
-                <span className="enquiry-success-icon" aria-hidden="true">✓</span>
-                <h3>Enquiry received</h3>
-                <p>Thanks{form.name ? `, ${form.name.split(" ")[0]}` : ""} — we’ve noted your interest in <b>{form.projectType}</b>. Our team will get back to you within one business day.</p>
-                <div className="enquiry-success-actions">
-                  <button type="button" className="enquiry-ghost-btn" onClick={resetEnquiry}>Send another enquiry</button>
-                  <a className="enquiry-ghost-btn" href="mailto:hello@photostreets.com">Email us instead ↗</a>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.form className="enquiry-form" variants={stagger} onSubmit={submitEnquiry}>
-                <motion.div className="enquiry-form-head" variants={fadeUp}>
-                  <small>PROJECT ENQUIRY</small>
-                  <h3>Let’s plan your growth.</h3>
-                </motion.div>
-                <div className="enquiry-fields">
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-name">Your name *</label>
-                    <input id="enquiry-name" name="name" type="text" placeholder="Full name" value={form.name} onChange={change} required />
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-company">Company / brand</label>
-                    <input id="enquiry-company" name="company" type="text" placeholder="Company or brand name" value={form.company} onChange={change} />
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-email">Email *</label>
-                    <input id="enquiry-email" name="email" type="email" placeholder="you@company.com" value={form.email} onChange={change} required />
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-phone">Phone / WhatsApp *</label>
-                    <input id="enquiry-phone" name="phone" type="tel" placeholder="+91 …" value={form.phone} onChange={change} required />
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-service">I’m interested in *</label>
-                    <select id="enquiry-service" name="projectType" value={form.projectType} onChange={change} required>
-                      <option value="">Select a service</option>
-                      {services.map((item) => <option key={item.code} value={item.title}>{item.title}</option>)}
-                      <option value="Complete Growth Package">Complete Growth Package</option>
-                    </select>
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-budget">Monthly budget</label>
-                    <select id="enquiry-budget" name="budget" value={form.budget} onChange={change}>
-                      <option value="">Select a range (optional)</option>
-                      <option>Under ₹25,000</option>
-                      <option>₹25,000 – ₹75,000</option>
-                      <option>₹75,000 – ₹2,00,000</option>
-                      <option>₹2,00,000+</option>
-                      <option>Not sure yet</option>
-                    </select>
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-timeline">Timeline</label>
-                    <select id="enquiry-timeline" name="timeline" value={form.timeline} onChange={change}>
-                      <option value="">Select a timeline (optional)</option>
-                      <option>As soon as possible</option>
-                      <option>Within 1 month</option>
-                      <option>1 – 3 months</option>
-                      <option>Just exploring</option>
-                    </select>
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-website">Current website</label>
-                    <input id="enquiry-website" name="website" type="text" placeholder="yourwebsite.com (optional)" value={form.website} onChange={change} />
-                  </motion.div>
-                  <motion.div className="enquiry-field enquiry-field-wide" variants={fadeUp}>
-                    <label htmlFor="enquiry-details">Project details *</label>
-                    <textarea id="enquiry-details" name="details" rows="5" placeholder="Tell us about your brand, your goals, and what success looks like…" value={form.details} onChange={change} required />
-                  </motion.div>
-                </div>
-                <motion.button type="submit" className="enquiry-submit" variants={fadeUp} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>Submit enquiry <span aria-hidden="true">↗</span></motion.button>
-                <motion.p className="enquiry-form-note" variants={fadeUp}>No spam, no obligation — just a clear plan and quote.</motion.p>
-              </motion.form>
-            )}
+            <EnquiryForm />
           </motion.div>
         </div>
       </motion.section>
@@ -1260,21 +1187,18 @@ function Application() {
           </div>
 
           <div className="footer-column">
-            <div className="footer-group"><h4>SERVICES</h4><a href="/services/creative-tech/">Web Development</a><a href="/services/seo-services/">SEO Services</a><a href="/services/creative-communication/">Creative Communication</a><a href="/services/creative-communication/#offerings">Brand Photography</a></div>
+            <div className="footer-group"><h4>SERVICES</h4><a href="/services/performance-marketing/">Performance Marketing</a><a href="/services/ecommerce-management/">Ecommerce Management</a><a href="/services/creative-communication/">Creative Communication</a><a href="/services/seo-services/">SEO Services</a><a href="/services/display-advertising/">Display Advertising</a><a href="/services/creative-tech/">Creative Tech</a><a href="/services/white-label-marketing/">White Label Digital Marketing</a><a href="/services/digital-marketing/">Digital Marketing</a></div>
           </div>
           <div className="footer-column">
-            <div className="footer-group"><h4>GROWTH</h4><a href="/services/digital-marketing/">Digital Marketing</a><a href="/services/performance-marketing/">Performance Marketing</a><a href="#work">Selected Work</a><a href="#services">All Services</a></div>
+            <div className="footer-group"><h4>EXPLORE</h4><a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a><a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Our Work</a><a href="/contact/">Contact</a></div>
           </div>
           <div className="footer-column">
-            <div className="footer-group"><h4>CONNECT</h4><a href="mailto:hello@photostreets.com">hello@photostreets.com</a><a href="/login">Client Login</a><button type="button" onClick={openProjectModal}>Book a Call</button><button type="button" onClick={openProjectModal}>Start a Project</button></div>
-          </div>
-          <div className="footer-column">
-            <div className="footer-group"><h4>COMPANY</h4><button type="button" onClick={() => openInfoModal("about")}>About PhotoStreets</button><button type="button" onClick={() => openInfoModal("contact")}>Contact</button><button type="button" onClick={() => openInfoModal("support")}>Support</button><button type="button" onClick={() => openInfoModal("collective")}>Join the Collective</button></div>
+            <div className="footer-group"><h4>CONNECT</h4><a href="mailto:hello@photostreets.com">hello@photostreets.com</a><a href="/login">Client Login</a><button type="button" onClick={openProjectModal}>Book a Call</button></div>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <div className="footer-legal"><button type="button" onClick={() => openInfoModal("privacy")}>Privacy Policy</button><button type="button" onClick={() => openInfoModal("terms")}>Terms of Use</button><button type="button" onClick={() => openInfoModal("cookies")}>Cookie Policy</button><button type="button" onClick={() => openInfoModal("contact")}>Contact</button></div>
+          <div className="footer-legal"><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a></div>
           <div className="footer-social"><span>@photostreets_photography</span><SocialLinks /></div>
         </div>
         <div className="footer-copyright">© 2026 PhotoStreets · Digital Growth Agency</div>

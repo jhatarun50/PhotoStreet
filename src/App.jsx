@@ -11,6 +11,8 @@ const Login = lazy(() => import("./pages/Auth/Login"));
 const Signup = lazy(() => import("./pages/Auth/Signup/Signup"));
 const PaymentOptions = lazy(() => import("./pages/PaymentOptions/PaymentOptions"));
 const ServicePage = lazy(() => import("./pages/Services/ServicePage"));
+const LegalPage = lazy(() => import("./pages/Legal/LegalPage"));
+const ContactPage = lazy(() => import("./pages/Contact/ContactPage"));
 
 const Home = lazy(() => import("./pages/Client/Home"));
 const Projects = lazy(() => import("./pages/Client/Projects/Projects"));
@@ -49,6 +51,12 @@ function App() {
 
         {/* Service landing pages (data-driven, one template) */}
         <Route path="/services/:slug" element={<ServicePage />} />
+
+        {/* Legal + contact pages */}
+        <Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} />
+        <Route path="/terms-of-use" element={<LegalPage slug="terms-of-use" />} />
+        <Route path="/cookie-policy" element={<LegalPage slug="cookie-policy" />} />
+        <Route path="/contact" element={<ContactPage />} />
 
         {/* ==================================================
             AUTHENTICATION
