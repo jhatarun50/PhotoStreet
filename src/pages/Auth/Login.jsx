@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { LOGO_URL } from "../../lib/media";
 import { useState } from "react";
 import "./Auth.css";
 
@@ -127,7 +128,7 @@ function Login() {
         ====================================== */}
 
         <img
-          src="/logo/photostreets.webp"
+          src={LOGO_URL}
           alt="PhotoStreets Logo"
           className="auth-logo"
         />

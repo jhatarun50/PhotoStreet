@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import SocialLinks from "../../components/Marketing/SocialLinks";
+import { cldImg, cldSrcSet, LOGO_URL } from "../../lib/media";
+import EnquiryForm from "../../components/Enquiry/EnquiryForm";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import "./Application.css";
@@ -12,7 +15,8 @@ const services = [
     eyebrow: "Build",
     desc: "Fast, conversion-ready websites and online stores, built to grow with your brand.",
     image:
-      "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('webDesk', { width: 1000 }),
+    imgKey: 'webDesk',
     focal: "70% 35%",
     cta: "Explore web development",
     subServices: ["Business Websites", "E-commerce Stores", "Landing Pages", "Website Redesign", "CMS & Maintenance", "Speed & Performance"],
@@ -25,7 +29,8 @@ const services = [
     eyebrow: "Get Found",
     desc: "Get found on Google and turn search into steady, compounding traffic and enquiries.",
     image:
-      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('seoDash', { width: 1000 }),
+    imgKey: 'seoDash',
     focal: "65% 40%",
     cta: "Explore SEO",
     subServices: ["Technical SEO Audits", "Keyword Research", "On-Page SEO", "Local SEO", "Content Strategy", "Rank & Traffic Reporting"],
@@ -38,7 +43,8 @@ const services = [
     eyebrow: "Identity",
     desc: "A clear identity and consistent voice that make your brand easy to remember and trust.",
     image:
-      "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('brandDesk', { width: 1000 }),
+    imgKey: 'brandDesk',
     focal: "60% 45%",
     cta: "Explore brand management",
     subServices: ["Brand Strategy", "Logo & Identity", "Brand Guidelines", "Naming & Messaging", "Rebranding", "Campaign Creatives"],
@@ -51,7 +57,8 @@ const services = [
     eyebrow: "Visuals",
     desc: "Scroll-stopping product, lifestyle and campaign photography for every channel.",
     image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('watch', { width: 1000 }),
+    imgKey: 'watch',
     focal: "65% 40%",
     cta: "Explore brand photography",
     subServices: ["Product Photography", "Lifestyle Shoots", "Fashion & Model Shoots", "Corporate Photography", "Creative Direction", "Retouching & Delivery"],
@@ -64,7 +71,8 @@ const services = [
     eyebrow: "Engage",
     desc: "Always-on content and community management that keeps your audience engaged and growing.",
     image:
-      "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('socialPhone', { width: 1000 }),
+    imgKey: 'socialPhone',
     focal: "60% 40%",
     cta: "Explore social media",
     subServices: ["Content Calendars", "Reels & Short Video", "Post & Story Design", "Community Management", "Influencer Collabs", "Monthly Reporting"],
@@ -77,7 +85,8 @@ const services = [
     eyebrow: "Convert",
     desc: "Targeted Meta and Google campaigns engineered for leads, sales and measurable ROI.",
     image:
-      "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fm=webp&fit=crop&w=1000&q=82",
+      cldImg('adsDesk', { width: 1000 }),
+    imgKey: 'adsDesk',
     focal: "60% 40%",
     cta: "Explore ads & performance",
     subServices: ["Meta (FB/IG) Ads", "Google Search Ads", "YouTube Ads", "Remarketing", "Offer & Funnel Strategy", "Analytics & ROAS Reporting"],
@@ -89,15 +98,37 @@ const services = [
 // stack (front photo straight, the ones behind tilted about the shared
 // bottom-left corner — see .hero-photo-* rules in Application.css).
 const heroPhotos = [
-  { src: services[3].image, alt: "Minimal watch photographed for a brand photography campaign" },
-  { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fm=webp&fit=crop&w=900&q=82", alt: "Red sneaker photographed for an editorial brand campaign" },
-  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fm=webp&fit=crop&w=900&q=82", alt: "Lifestyle shopping photography for a fashion brand campaign" },
+  { imgKey: 'watch', src: services[3].image, alt: "Minimal watch photographed for a brand photography campaign" },
+  { imgKey: 'sneaker', src: cldImg('sneaker', { width: 900 }), alt: "Red sneaker photographed for an editorial brand campaign" },
+  { imgKey: 'lifestyle', src: cldImg('lifestyle', { width: 900 }), alt: "Lifestyle shopping photography for a fashion brand campaign" },
 ];
+
+// Dedicated service landing pages (see src/pages/Services) — used by the
+// nav "Our Services" dropdown and linked from the services stage below.
+const navServiceLinks = [
+  { name: "Performance Marketing", href: "/services/performance-marketing/", desc: "Paid media that converts" },
+  { name: "Ecommerce Management", href: "/services/ecommerce-management/", desc: "Stores run end to end" },
+  { name: "Creative Communication", href: "/services/creative-communication/", desc: "One voice, every channel" },
+  { name: "SEO Services", href: "/services/seo-services/", desc: "Get found, compound growth" },
+  { name: "Display Advertising", href: "/services/display-advertising/", desc: "Seen everywhere that matters" },
+  { name: "Creative Tech", href: "/services/creative-tech/", desc: "Interactive brand experiences" },
+  { name: "White Label Digital Marketing", href: "/services/white-label-marketing/", desc: "Your brand, our engine room" },
+  { name: "Digital Marketing", href: "/services/digital-marketing/", desc: "The full growth system" },
+];
+
+const SERVICE_PAGE_LINKS = {
+  web: "/services/creative-tech/",
+  seo: "/services/seo-services/",
+  brand: "/services/creative-communication/",
+  photo: "/services/creative-communication/",
+  social: "/services/digital-marketing/",
+  ads: "/services/performance-marketing/",
+};
 
 function renderHeroCard(photo, label, decorative = false) {
   return (
     <>
-      <img src={photo.src} alt={decorative ? "" : photo.alt} draggable={false} decoding="async" loading={decorative ? "lazy" : "eager"} fetchPriority={decorative ? "low" : "high"} />
+      <img src={photo.src} alt={decorative ? "" : photo.alt} draggable={false} decoding="async" loading={decorative ? "lazy" : "eager"} fetchPriority={decorative ? "low" : "high"} srcSet={cldSrcSet(photo.imgKey)} sizes="(max-width: 760px) 86vw, 510px" />
       <div className="hero-feature-shade" />
       {!decorative && (
         <>
@@ -161,7 +192,7 @@ function ServiceScenePage({ service, flipped, isTop, zIndex, liftPeak, reduceMot
           transition={{ duration: 1.4, ease: "easeOut" }}
           style={{ x: imgX, y: imgY }}
         >
-          <img src={service.image} alt={isTop ? `${service.title} visual` : ""} draggable={false} decoding="async" loading="lazy" style={{ objectPosition: service.focal }} />
+          <img src={service.image} alt={isTop ? `${service.title} visual` : ""} draggable={false} decoding="async" loading="lazy" srcSet={cldSrcSet(service.imgKey)} sizes="(max-width: 900px) 92vw, 62vw" style={{ objectPosition: service.focal }} />
         </motion.div>
         <div className="svc-grade-color" />
         <div className="svc-grade-hi" />
@@ -211,6 +242,7 @@ const workItems = [
     title: "Product-first visuals",
     tag: "STUDIO",
     image: services[3].image,
+    imgKey: 'watch',
     size: "tall",
   },
   {
@@ -218,6 +250,7 @@ const workItems = [
     title: "Storefront that converts",
     tag: "WEBSITE",
     image: services[0].image,
+    imgKey: 'webDesk',
     size: "wide",
   },
   {
@@ -225,6 +258,7 @@ const workItems = [
     title: "Search growth, measured",
     tag: "SEO",
     image: services[1].image,
+    imgKey: 'seoDash',
     size: "standard",
   },
   {
@@ -232,6 +266,7 @@ const workItems = [
     title: "Identity & campaign system",
     tag: "BRANDING",
     image: services[2].image,
+    imgKey: 'brandDesk',
     size: "wide",
   },
   {
@@ -239,6 +274,7 @@ const workItems = [
     title: "Always-on social content",
     tag: "SOCIAL",
     image: services[4].image,
+    imgKey: 'socialPhone',
     size: "tall",
   },
   {
@@ -246,27 +282,31 @@ const workItems = [
     title: "Launch campaign that sells",
     tag: "ADS",
     image: services[5].image,
+    imgKey: 'adsDesk',
     size: "wide",
   },
   {
     category: "Brand Photography",
     title: "Lifestyle product stories",
     tag: "LIFESTYLE",
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fm=webp&fit=crop&w=900&q=82",
+    image: cldImg('lifestyle', { width: 900 }),
+    imgKey: 'lifestyle',
     size: "standard",
   },
   {
     category: "Web Development",
     title: "Catalog & checkout-ready",
     tag: "E-COMMERCE",
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fm=webp&fit=crop&w=900&q=82",
+    image: cldImg('checkout', { width: 900 }),
+    imgKey: 'checkout',
     size: "standard",
   },
   {
     category: "Brand Photography",
     title: "Editorial product frames",
     tag: "EDITORIAL",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fm=webp&fit=crop&w=900&q=82",
+    image: cldImg('sneaker', { width: 900 }),
+    imgKey: 'sneaker',
     size: "wide",
   },
 ];
@@ -389,6 +429,7 @@ const paymentMethods = [
 
 function Application() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("platform");
@@ -456,6 +497,17 @@ function Application() {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
+
+  // Arriving from another page with a hash (e.g. /#work from a service
+  // page): scroll to the section once the page has mounted.
+  useEffect(() => {
+    if (!location.hash) return undefined;
+    const id = location.hash.slice(1);
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [location.hash]);
 
   // Pause marquee animations while their strip is off-screen
   // (saves continuous compositing work for content nobody sees).
@@ -865,18 +917,23 @@ function Application() {
   return (
     <div className="application-page">
       <motion.nav className={`${scrolled ? "scrolled " : ""}${navOpen ? "open" : ""}`.trim()} aria-label="Main navigation" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}>
-        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); setNavOpen(false); scrollToSection("top"); }} aria-label="PhotoStreets — home"><img className="nav-logo-img" src="/logo/photostreets.webp" alt="PhotoStreets" /></a>
+        <a className="nav-wordmark" href="#top" onClick={(event) => { event.preventDefault(); setNavOpen(false); scrollToSection("top"); }} aria-label="PhotoStreets — home"><img className="nav-logo-img" src={LOGO_URL} alt="PhotoStreets" /></a>
         <div className="nav-links" onClick={() => setNavOpen(false)}>
           <a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a>
           <div className="nav-service-menu">
-            <a href="#services" aria-haspopup="true">Our Services <span className="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></a>
+            <a href="#services" aria-haspopup="true" onClick={(event) => { if (window.innerWidth <= 760) { event.preventDefault(); event.stopPropagation(); } }}>Our Services <span className="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></a>
             <div className="service-menu-panel">
-              <div className="service-menu-groups">
-                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Web Development</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Business websites</a><a href="#services" onClick={() => scrollToSection("services")}>E-commerce stores</a><a href="#services" onClick={() => scrollToSection("services")}>Landing pages</a></div></div>
-                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>SEO</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Technical audits</a><a href="#services" onClick={() => scrollToSection("services")}>On-page SEO</a><a href="#services" onClick={() => scrollToSection("services")}>Local SEO</a></div></div>
-                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Brand Management</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Logo &amp; identity</a><a href="#services" onClick={() => scrollToSection("services")}>Brand guidelines</a><a href="#services" onClick={() => scrollToSection("services")}>Rebranding</a></div></div>
-                <div className="service-menu-group"><a href="#services" onClick={() => scrollToSection("services")}><strong>Photography &amp; Social</strong><span className="service-row-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span></a><div className="service-submenu"><a href="#services" onClick={() => scrollToSection("services")}>Brand photography</a><a href="#services" onClick={() => scrollToSection("services")}>Social media management</a><a href="#services" onClick={() => scrollToSection("services")}>Reels &amp; short video</a></div></div>
-              </div>
+              {navServiceLinks.map((link) => (
+                <a
+                  key={link.href}
+                  className="service-menu-link"
+                  href={link.href}
+                  onClick={(event) => { event.preventDefault(); setNavOpen(false); navigate(link.href); }}
+                >
+                  <strong>{link.name}</strong>
+                  <span>{link.desc}</span>
+                </a>
+              ))}
             </div>
           </div>
           <a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Case studies</a>
@@ -1019,6 +1076,15 @@ function Application() {
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
                     </button>
                   </motion.div>
+                  <motion.div initial={svcTextInit} animate={svcTextShow(0.82)}>
+                    <a
+                      className="svc-page-link"
+                      href={SERVICE_PAGE_LINKS[selectedService.id]}
+                      onClick={(event) => { event.preventDefault(); navigate(SERVICE_PAGE_LINKS[selectedService.id]); }}
+                    >
+                      Explore {selectedService.title} services <span aria-hidden="true">→</span>
+                    </a>
+                  </motion.div>
                 </motion.div>
               </AnimatePresence>
             </motion.div>
@@ -1043,7 +1109,7 @@ function Application() {
         <motion.div className="image-marquee-heading" variants={fadeUp}><div><small>MADE TO BE SEEN</small><h2>A few frames from <em>the studio.</em></h2></div></motion.div>
         <motion.div className="image-marquee-window" variants={fadeUp} aria-hidden="true">
           {[0, 1].map((row) => <div className={`image-marquee-track image-marquee-track-${row + 1}`} key={row}>
-            {[...workItems, ...workItems].map((item, index) => <motion.div className="image-marquee-item" key={`${row}-${item.title}-${index}`} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}><img src={item.image} alt="" loading="lazy" /></motion.div>)}
+            {[...workItems, ...workItems].map((item, index) => <motion.div className="image-marquee-item" key={`${row}-${item.title}-${index}`} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}><img src={item.image} alt="" loading="lazy" srcSet={cldSrcSet(item.imgKey)} sizes="(max-width: 640px) 62vw, 220px" /></motion.div>)}
           </div>)}
         </motion.div>
       </motion.section>
@@ -1066,7 +1132,7 @@ function Application() {
         <motion.div className="work-grid" variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
           {visibleWork.map((item) => (
             <motion.button type="button" className={`work-card ${item.size}`} key={item.title} variants={fadeUp} whileHover={{ y: -6 }} whileTap={{ scale: 0.985 }} transition={{ type: "spring", stiffness: 280, damping: 24 }} onClick={() => setWorkModal(item)}>
-              <img src={item.image} alt={item.title} loading="lazy" />
+              <img src={item.image} alt={item.title} loading="lazy" srcSet={cldSrcSet(item.imgKey)} sizes="(max-width: 640px) 92vw, (max-width: 1050px) 46vw, 33vw" />
               <span className="work-overlay" />
               <span className="work-tag">{item.tag}</span>
               <span className="work-copy"><small>{item.category}</small><b>{item.title}</b><em>View work ↗</em></span>
@@ -1103,81 +1169,7 @@ function Application() {
           </motion.div>
 
           <motion.div className="enquiry-card" variants={fadeUp} whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 240, damping: 24 }}>
-            {enquirySent ? (
-              <motion.div className="enquiry-success" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }}>
-                <span className="enquiry-success-icon" aria-hidden="true">✓</span>
-                <h3>Enquiry received</h3>
-                <p>Thanks{form.name ? `, ${form.name.split(" ")[0]}` : ""} — we’ve noted your interest in <b>{form.projectType}</b>. Our team will get back to you within one business day.</p>
-                <div className="enquiry-success-actions">
-                  <button type="button" className="enquiry-ghost-btn" onClick={resetEnquiry}>Send another enquiry</button>
-                  <a className="enquiry-ghost-btn" href="mailto:hello@photostreets.com">Email us instead ↗</a>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.form className="enquiry-form" variants={stagger} onSubmit={submitEnquiry}>
-                <motion.div className="enquiry-form-head" variants={fadeUp}>
-                  <small>PROJECT ENQUIRY</small>
-                  <h3>Let’s plan your growth.</h3>
-                </motion.div>
-                <div className="enquiry-fields">
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-name">Your name *</label>
-                    <input id="enquiry-name" name="name" type="text" placeholder="Full name" value={form.name} onChange={change} required />
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-company">Company / brand</label>
-                    <input id="enquiry-company" name="company" type="text" placeholder="Company or brand name" value={form.company} onChange={change} />
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-email">Email *</label>
-                    <input id="enquiry-email" name="email" type="email" placeholder="you@company.com" value={form.email} onChange={change} required />
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-phone">Phone / WhatsApp *</label>
-                    <input id="enquiry-phone" name="phone" type="tel" placeholder="+91 …" value={form.phone} onChange={change} required />
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-service">I’m interested in *</label>
-                    <select id="enquiry-service" name="projectType" value={form.projectType} onChange={change} required>
-                      <option value="">Select a service</option>
-                      {services.map((item) => <option key={item.code} value={item.title}>{item.title}</option>)}
-                      <option value="Complete Growth Package">Complete Growth Package</option>
-                    </select>
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-budget">Monthly budget</label>
-                    <select id="enquiry-budget" name="budget" value={form.budget} onChange={change}>
-                      <option value="">Select a range (optional)</option>
-                      <option>Under ₹25,000</option>
-                      <option>₹25,000 – ₹75,000</option>
-                      <option>₹75,000 – ₹2,00,000</option>
-                      <option>₹2,00,000+</option>
-                      <option>Not sure yet</option>
-                    </select>
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-timeline">Timeline</label>
-                    <select id="enquiry-timeline" name="timeline" value={form.timeline} onChange={change}>
-                      <option value="">Select a timeline (optional)</option>
-                      <option>As soon as possible</option>
-                      <option>Within 1 month</option>
-                      <option>1 – 3 months</option>
-                      <option>Just exploring</option>
-                    </select>
-                  </motion.div>
-                  <motion.div className="enquiry-field" variants={fadeUp}>
-                    <label htmlFor="enquiry-website">Current website</label>
-                    <input id="enquiry-website" name="website" type="text" placeholder="yourwebsite.com (optional)" value={form.website} onChange={change} />
-                  </motion.div>
-                  <motion.div className="enquiry-field enquiry-field-wide" variants={fadeUp}>
-                    <label htmlFor="enquiry-details">Project details *</label>
-                    <textarea id="enquiry-details" name="details" rows="5" placeholder="Tell us about your brand, your goals, and what success looks like…" value={form.details} onChange={change} required />
-                  </motion.div>
-                </div>
-                <motion.button type="submit" className="enquiry-submit" variants={fadeUp} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>Submit enquiry <span aria-hidden="true">↗</span></motion.button>
-                <motion.p className="enquiry-form-note" variants={fadeUp}>No spam, no obligation — just a clear plan and quote.</motion.p>
-              </motion.form>
-            )}
+            <EnquiryForm />
           </motion.div>
         </div>
       </motion.section>
@@ -1189,28 +1181,25 @@ function Application() {
 
         <div className="footer-main">
           <div className="footer-brand">
-            <img src="/logo/photostreets.webp" alt="PhotoStreets" />
+            <img src={LOGO_URL} alt="PhotoStreets" />
             <p>Websites, SEO, branding, photography,<br />social media and ads — one team.</p>
             <div className="footer-brand-badge"><span className="badge-dot" /><div><b>PHOTOSTREETS</b><small>Digital growth agency</small></div></div>
           </div>
 
           <div className="footer-column">
-            <div className="footer-group"><h4>SERVICES</h4><a href="#services">Web Development</a><a href="#services">SEO</a><a href="#services">Brand Management</a><a href="#services">Brand Photography</a></div>
+            <div className="footer-group"><h4>SERVICES</h4><a href="/services/performance-marketing/">Performance Marketing</a><a href="/services/ecommerce-management/">Ecommerce Management</a><a href="/services/creative-communication/">Creative Communication</a><a href="/services/seo-services/">SEO Services</a><a href="/services/display-advertising/">Display Advertising</a><a href="/services/creative-tech/">Creative Tech</a><a href="/services/white-label-marketing/">White Label Digital Marketing</a><a href="/services/digital-marketing/">Digital Marketing</a></div>
           </div>
           <div className="footer-column">
-            <div className="footer-group"><h4>GROWTH</h4><a href="#services">Social Media Management</a><a href="#services">Ads &amp; Performance</a><a href="#work">Selected Work</a><a href="#services">All Services</a></div>
+            <div className="footer-group"><h4>EXPLORE</h4><a href="#top" onClick={(event) => { event.preventDefault(); scrollToSection("top"); }}>Home</a><a href="#work" onClick={(event) => { event.preventDefault(); scrollToSection("work"); }}>Our Work</a><a href="/contact/">Contact</a></div>
           </div>
           <div className="footer-column">
-            <div className="footer-group"><h4>CONNECT</h4><a href="mailto:hello@photostreets.com">hello@photostreets.com</a><a href="/login">Client Login</a><button type="button" onClick={openProjectModal}>Book a Call</button><button type="button" onClick={openProjectModal}>Start a Project</button></div>
-          </div>
-          <div className="footer-column">
-            <div className="footer-group"><h4>COMPANY</h4><button type="button" onClick={() => openInfoModal("about")}>About PhotoStreets</button><button type="button" onClick={() => openInfoModal("contact")}>Contact</button><button type="button" onClick={() => openInfoModal("support")}>Support</button><button type="button" onClick={() => openInfoModal("collective")}>Join the Collective</button></div>
+            <div className="footer-group"><h4>CONNECT</h4><a href="mailto:hello@photostreets.com">hello@photostreets.com</a><a href="/login">Client Login</a><button type="button" onClick={openProjectModal}>Book a Call</button></div>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <div className="footer-legal"><button type="button" onClick={() => openInfoModal("privacy")}>Privacy Policy</button><button type="button" onClick={() => openInfoModal("terms")}>Terms of Use</button><button type="button" onClick={() => openInfoModal("cookies")}>Cookie Policy</button><button type="button" onClick={() => openInfoModal("contact")}>Contact</button></div>
-          <div className="footer-social"><span>@photostreets</span><a href="#top" aria-label="Instagram">◎</a><a href="#top" aria-label="LinkedIn">in</a><a href="#top" aria-label="YouTube">▶</a></div>
+          <div className="footer-legal"><a href="/privacy-policy/">Privacy Policy</a><a href="/terms-of-use/">Terms of Use</a><a href="/cookie-policy/">Cookie Policy</a></div>
+          <div className="footer-social"><span>@photostreets_photography</span><SocialLinks /></div>
         </div>
         <div className="footer-copyright">© 2026 PhotoStreets · Digital Growth Agency</div>
       </motion.footer>

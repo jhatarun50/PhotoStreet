@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LOGO_URL } from "../../../lib/media";
 import { Link } from "react-router-dom";
 import "./Signup.css";
 
@@ -48,7 +49,7 @@ function Signup() {
     <div className="signup-page">
       <div className="signup-card">
         <img
-          src="/logo/photostreets.webp"
+          src={LOGO_URL}
           alt="PhotoStreets Logo"
           className="signup-logo"
         />
