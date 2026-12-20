@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { EMAIL } from '../data/site';
+---
+
+<!-- Placeholder route so existing "Client Login" links point somewhere real.
+     The client portal itself is not part of this static site yet. -->
+<Base title="Client Login — PhotoStreets" description="Client login for the PhotoStreets client portal." path="/login/">
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <span class="subpage-eyebrow" data-reveal>Client Portal</span>
+      <h1 class="subpage-title" data-reveal>Client login</h1>
+      <p class="subpage-lede" data-reveal>
+        Existing client? Sign in to follow your projects, approvals and deliveries.
+      </p>
+
+      <form class="login-card" data-login-form>
+        <div class="enquiry-fields">
+          <div class="enquiry-field">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="enquiry-field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          </div>
+        </div>
+        <p class="form-error" id="login-error" hidden>Please enter your email and a password.</p>
+        <button type="submit" class="enquiry-submit">
+          Sign in <span aria-hidden="true">→</span>
+        </button>
+        <p class="login-message" data-login-message hidden>
+          The client portal is not live yet on this site. Need your project links?
+          Email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and we will send them over.
+        </p>
+      </form>
+    </main>
+    <Footer />
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector('[data-login-form]');
+  const message = document.querySelector('[data-login-message]');
+  const errorEl = document.getElementById('login-error');
+  if (form && message && errorEl) {
+    form.noValidate = true;
+    const emailField = form.querySelector('[name="email"]');
+    const passwordField = form.querySelector('[name="password"]');
+    function applyFieldState(field, valid) {
+      if (!field) return;
+      if (valid) {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      } else {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', errorEl.id);
+      }
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const email = emailField instanceof HTMLInputElement ? emailField.value : '';
+      const password = passwordField instanceof HTMLInputElement ? passwordField.value : '';
+      const emailValid = /.+@.+\..+/.test(email.trim());
+      const passwordValid = password.length > 0;
+      applyFieldState(emailField, emailValid);
+      applyFieldState(passwordField, passwordValid);
+      if (!emailValid || !passwordValid) {
+        errorEl.hidden = false;
+        (emailValid ? passwordField : emailField)?.focus();
+        return;
+      }
+      errorEl.hidden = true;
+      message.hidden = false;
+    });
+  }
+</script>

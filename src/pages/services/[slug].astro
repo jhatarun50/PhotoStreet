@@ -1,0 +1,93 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { SERVICES, type Service } from '../../data/services';
+import { serviceJsonLd, serviceBreadcrumbJsonLd } from '../../data/schema';
+
+export async function getStaticPaths() {
+  return SERVICES.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props as Props;
+const otherServices = SERVICES.filter((item) => item.slug !== service.slug);
+
+// Per-service 1200x630 OG crop of the service photo.
+const ogImage = await getImage({
+  src: service.image,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpg',
+});
+---
+
+<Base
+  title={`${service.title} — PhotoStreets`}
+  description={service.desc}
+  path={`/services/${service.slug}/`}
+  image={ogImage.src}
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <span class="subpage-eyebrow" data-reveal>Our Services — {service.eyebrow}</span>
+      <h1 class="subpage-title" data-reveal>{service.title}</h1>
+      <p class="subpage-lede" data-reveal>{service.desc}</p>
+
+      <section aria-labelledby="included-heading">
+        <h2 class="subpage-section-heading" id="included-heading" data-reveal>What’s included</h2>
+        <ul class="service-included" data-reveal>
+          {service.subServices.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="process-heading">
+        <h2 class="subpage-section-heading" id="process-heading" data-reveal>How it works</h2>
+        <div class="service-process" data-reveal>
+          {
+            service.process.map((step, index) => (
+              <div class="service-process-step">
+                <small>{`0${index + 1}`}</small>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+        <span class="subpage-cta-note">Tell us your goals — we reply within one business day.</span>
+      </div>
+
+      <section aria-labelledby="other-services-heading">
+        <h2 class="subpage-section-heading" id="other-services-heading" data-reveal>Other services</h2>
+        <div class="other-services" data-reveal>
+          {
+            otherServices.map((item) => (
+              <a class="other-service-link" href={`/services/${item.slug}/`}>
+                <small>{item.eyebrow}</small>
+                <strong>{item.title}</strong>
+                <span>{item.desc}</span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </main>
+    <Footer />
+    <JsonLd data={serviceJsonLd(service)} />
+    <JsonLd data={serviceBreadcrumbJsonLd(service)} />
+  </div>
+</Base>

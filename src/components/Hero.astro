@@ -1,0 +1,106 @@
+---
+import { Picture } from 'astro:assets';
+import { HERO_PHOTOS } from '../data/services';
+---
+
+<section class="hero" id="top" aria-labelledby="hero-heading">
+  <div class="hero-backdrop" aria-hidden="true">
+    <span class="hero-glow hero-glow-a" />
+    <span class="hero-glow hero-glow-b" />
+    <span class="hero-grid" />
+    <span class="hero-grain" />
+    <span class="hero-word">PhotoStreet</span>
+  </div>
+
+  <div class="hero-copy">
+    <h1 id="hero-heading">
+      <span class="hero-line"><span class="hero-line-inner">We build brands,</span></span>
+      <span class="hero-line"><span class="hero-line-inner">websites &amp; ads</span></span>
+      <span class="hero-line"><span class="hero-line-inner"><em>that sell more.</em></span></span>
+    </h1>
+    <p class="hero-lede">
+      Websites, SEO, branding, photography, social media and ads —
+      one team to plan, build and grow your brand online.
+    </p>
+    <div class="hero-actions">
+      <button class="primary hero-btn-primary magnetic" type="button" data-open-consultation>
+        Book a call <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
+      </button>
+      <button class="secondary hero-btn-secondary" type="button" data-scroll-to="work">
+        Explore our work <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero-visual" aria-label="Featured product campaign">
+    <div class="hero-card-stack">
+      {
+        HERO_PHOTOS.map((photo, index) => {
+          const decorative = index > 0;
+          return (
+            <div class={`hero-photo hero-photo-${index + 1}`}>
+              <div class="hero-feature-card">
+                <Picture
+                  src={photo.src}
+                  alt={decorative ? '' : photo.alt}
+                  formats={['webp', 'avif']}
+                  widths={index === 0 ? [480, 800] : [480]}
+                  sizes="(max-width: 760px) 86vw, 510px"
+                  fallbackFormat="webp"
+                  inferSize={true}
+                  draggable={false}
+                  decoding="async"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+                <div class="hero-feature-shade" />
+                {!decorative && (
+                  <>
+                    <span class="hero-feature-index">PHOTOSTREETS STUDIO</span>
+                    <div class="hero-feature-caption">
+                      <small>Brand photography</small>
+                      <strong>Made to be remembered.</strong>
+                      <span class="hero-feature-tags" aria-hidden="true"><span>Product</span><span>Lifestyle</span><span>Campaigns</span></span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <button class="hero-scroll-cue" type="button" data-scroll-to="services" aria-label="Scroll to services">
+    <span>Scroll</span>
+    <span class="hero-scroll-line" aria-hidden="true" />
+  </button>
+</section>
+
+<script>
+  // Hero card stack: subtle mouse-parallax tilt (max 4deg), desktop only.
+  const heroSection = document.querySelector('.hero');
+  const cardStack = document.querySelector('.hero-card-stack');
+  if (
+    heroSection &&
+    cardStack instanceof HTMLElement &&
+    window.matchMedia('(pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    heroSection.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+        const r = heroSection.getBoundingClientRect();
+        const px = (event.clientX - r.left) / r.width - 0.5;
+        const py = (event.clientY - r.top) / r.height - 0.5;
+        cardStack.style.transform = `rotateY(${(px * 8).toFixed(2)}deg) rotateX(${(-py * 8).toFixed(2)}deg)`;
+      },
+      { passive: true },
+    );
+    heroSection.addEventListener('pointerleave', () => {
+      cardStack.style.transform = '';
+    });
+  }
+</script>

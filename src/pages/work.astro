@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Work from '../components/Work.astro';
+import Footer from '../components/Footer.astro';
+import Modals from '../components/Modals.astro';
+---
+
+<Base title="Our Work — PhotoStreets" description="Selected work from PhotoStreets: websites, brands, photography, social content and ads. Filter by service to explore what we make." path="/work/">
+  <div class="application-page">
+    <Header />
+    <main id="main-content">
+      <h1 class="sr-only">Our Work</h1>
+      <Work />
+    </main>
+    <Footer />
+    <Modals />
+  </div>
+</Base>

@@ -1,0 +1,49 @@
+/* Design tokens — single source (see AGENTS.md).
+ *
+ * Canonical tokens are the AGENTS.md values. The legacy aliases below are
+ * the :root values extracted verbatim from the former index.css /
+ * Application.css during the Astro migration (Part 1); the copied
+ * stylesheet still references those names (--black, --text, --accent, …)
+ * so the migrated page is visually identical. Later polish parts switch
+ * the aliases over to the canonical values.
+ */
+
+:root {
+  /* Canonical tokens (AGENTS.md) */
+  --bg: #070707;
+  --surface: #0F0F0F;
+  --color-text: #F4F1EA;
+  --color-muted: #9A9A94;
+  --color-accent: #C8FF2E;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+
+  /* Legacy aliases (flipped to canonical values in Part 6a) */
+  --black: #070707;
+  --black-2: #0B0B0B;
+  --card: #0F0F0F;
+  --card-2: #0F0F0F;
+  --white: #f5f5f2;
+  --text: #F4F1EA;
+  --text-h: #F4F1EA;
+  --muted: #9A9A94;
+  --muted-2: #9A9A94;
+  --line: rgba(255, 255, 255, .11);
+  --line-soft: rgba(255, 255, 255, .065);
+  --border: #292929;
+  --accent: #C8FF2E;
+  --accent-soft: rgba(200, 255, 46, .09);
+  --purple: #C8FF2E;
+  --container: 1280px;
+  --nav-height: 76px;
+  /* Self-hosted fonts (Part 3): Inter Tight for headings/body,
+     Instrument Serif for italic accent words, JetBrains Mono for eyebrows. */
+  --display: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --body: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --heading: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --serif-italic: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+}

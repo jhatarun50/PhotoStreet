@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { LEGAL_PAGES } from '../data/legal';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props as Props;
+const page = LEGAL_PAGES[slug];
+---
+
+<Base title={`${page.title} — PhotoStreets`} description={page.intro} path={`/${page.slug}/`}>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main legal-page" id="main-content">
+      <span class="subpage-eyebrow" data-reveal>PhotoStreets</span>
+      <h1 class="subpage-title" data-reveal>{page.title}</h1>
+      <p class="subpage-lede" data-reveal>{page.intro}</p>
+
+      {
+        page.sections.map((section, index) => (
+          <section class="legal-section" data-reveal aria-labelledby={`${page.slug}-section-${index}-heading`}>
+            <h2 id={`${page.slug}-section-${index}-heading`}>{section.heading}</h2>
+            <p>{section.body}</p>
+          </section>
+        ))
+      }
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="primary" href="/#contact">Talk to us <span aria-hidden="true">→</span></a>
+        <a class="other-service-link" href="/">Back to home</a>
+      </div>
+    </main>
+    <Footer />
+  </div>
+</Base>

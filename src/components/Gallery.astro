@@ -1,0 +1,47 @@
+---
+import { Picture } from 'astro:assets';
+import { WORK_ITEMS } from '../data/work';
+---
+
+<section class="image-marquee" aria-labelledby="gallery-heading">
+  <div class="image-marquee-heading" data-reveal>
+    <div><small>MADE TO BE SEEN</small><h2 id="gallery-heading">A few frames from <em>the studio.</em></h2></div>
+  </div>
+  <div class="image-marquee-window" data-reveal aria-hidden="true">
+    {
+      [0, 1].map((row) => (
+        <div class={`image-marquee-track image-marquee-track-${row + 1}`}>
+          {[...WORK_ITEMS, ...WORK_ITEMS].map((item, index) => (
+            <div class="image-marquee-item" data-img-reveal style={`--i:${index % 6}`}>
+              <Picture
+                src={item.image}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800]}
+                sizes="(max-width: 640px) 62vw, 220px"
+                fallbackFormat="webp"
+                  inferSize={true}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  // Pause the marquee while its strip is off-screen (as in React).
+  const win = document.querySelector('.image-marquee-window');
+  if (win) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => entry.target.classList.toggle('mw-paused', !entry.isIntersecting));
+      },
+      { rootMargin: '200px' },
+    );
+    io.observe(win);
+  }
+</script>

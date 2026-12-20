@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base title="About — PhotoStreets" description="PhotoStreets is a digital growth agency for websites, SEO, branding, photography, social and ads — one team to grow your brand." path="/about/">
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <span class="subpage-eyebrow" data-reveal>About PhotoStreets</span>
+      <h1 class="subpage-title" data-reveal>One team for your<br />entire <em>online presence.</em></h1>
+      <p class="subpage-lede" data-reveal>
+        PhotoStreets is a digital growth agency covering web development, SEO, brand management,
+        brand photography, social media management and advertising — strategy, creation and
+        measured growth under one roof, instead of scattered across freelancers and tools.
+      </p>
+
+      <section aria-labelledby="about-values-heading">
+      <h2 class="subpage-section-heading" id="about-values-heading" data-reveal>How we work</h2>
+      <div class="about-values" data-reveal>
+        <div class="about-value">
+          <strong>01 — Build</strong>
+          <p>Websites, stores and landing pages that are fast, easy to update and ready to convert.</p>
+        </div>
+        <div class="about-value">
+          <strong>02 — Create</strong>
+          <p>Brand photography, reels and social content made in-house, to one consistent standard.</p>
+        </div>
+        <div class="about-value">
+          <strong>03 — Grow</strong>
+          <p>SEO and paid campaigns measured weekly, so you always know what is working and why.</p>
+        </div>
+      </div>
+      </section>
+
+      <p class="subpage-lede" data-reveal>
+        Everything starts with a short strategy call: your goals, your budget and a clear next
+        step — no obligation, and no jargon.
+      </p>
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+        <a class="other-service-link" href="/work/">See our work</a>
+      </div>
+    </main>
+    <Footer />
+  </div>
+</Base>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Brands from '../components/Brands.astro';
+import Services from '../components/Services.astro';
+import Gallery from '../components/Gallery.astro';
+import Work from '../components/Work.astro';
+import Enquiry from '../components/Enquiry.astro';
+import Footer from '../components/Footer.astro';
+import Modals from '../components/Modals.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { organizationJsonLd, websiteJsonLd } from '../data/schema';
+---
+
+<Base>
+  <div class="application-page">
+    <Header />
+    <main id="main-content">
+      <Hero />
+      <Brands />
+      <Services />
+      <Gallery />
+      <Work />
+      <Enquiry />
+    </main>
+    <Footer />
+    <Modals />
+    <JsonLd data={organizationJsonLd} />
+    <JsonLd data={websiteJsonLd} />
+  </div>
+</Base>
