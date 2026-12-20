@@ -1,0 +1,17 @@
+---
+interface Props {
+  /** Structured-data object (see src/data/schema.ts). Serialized with
+      `<`, `>` and `&` escaped so the JSON can never break out of the
+      script element. Parses back identically with JSON.parse. */
+  data: Record<string, unknown>;
+}
+
+const { data } = Astro.props as Props;
+
+const json = JSON.stringify(data)
+  .replace(/</g, '\\u003c')
+  .replace(/>/g, '\\u003e')
+  .replace(/&/g, '\\u0026');
+---
+
+<script type="application/ld+json" set:html={json} />

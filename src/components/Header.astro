@@ -1,0 +1,189 @@
+---
+import { Image } from 'astro:assets';
+import logoUrl from '../assets/logo.webp';
+import { NAV_SERVICE_LINKS } from '../data/nav';
+---
+
+<header>
+<nav class="glass spotlight" aria-label="Main navigation" data-site-nav>
+  <a class="nav-wordmark" href="/" aria-label="PhotoStreets — home">
+    <Image class="nav-logo-img" src={logoUrl} width={256} height={Math.round((256 * logoUrl.height) / logoUrl.width)} alt="PhotoStreets" loading="eager" decoding="async" />
+  </a>
+  <div class="nav-links" data-nav-links>
+    <a href="/">Home</a>
+    <div class="nav-service-menu" data-services-menu>
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls="nav-service-panel"
+        data-services-toggle
+      >
+        Our Services <span class="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+      </button>
+      <div class="service-menu-panel" id="nav-service-panel" data-services-panel>
+        {
+          NAV_SERVICE_LINKS.map((link) => (
+            <a class="service-menu-link" href={link.href}>
+              <strong>{link.name}</strong>
+              <span>{link.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+    <a href="/work/">Case studies</a>
+    <a href="/work/">Our work</a>
+  </div>
+  <a class="nav-contact magnetic" href="/#contact">Book a call</a>
+  <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="Open menu">☰</button>
+</nav>
+</header>
+
+<script>
+  const nav = document.querySelector('[data-site-nav]');
+  if (nav) {
+    const toggle = nav.querySelector('[data-nav-toggle]');
+    const links = nav.querySelector('[data-nav-links]');
+
+    // Scrolled state + hide on scroll down / show on scroll up (rAF-throttled).
+    // Never writes to the URL; active-section tracking is below (IO only).
+    let rafId = 0;
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const y = window.scrollY;
+        nav.classList.toggle('scrolled', y > 40);
+        if (nav.classList.contains('open')) {
+          nav.classList.remove('nav-hidden');
+        } else if (y > 160 && y > lastY + 4) {
+          nav.classList.add('nav-hidden');
+        } else if (y < lastY - 4 || y <= 160) {
+          nav.classList.remove('nav-hidden');
+        }
+        lastY = y;
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const setNavOpen = (open) => {
+      nav.classList.toggle('open', open);
+      if (open) nav.classList.remove('nav-hidden');
+      const lenis = (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
+      if (lenis) {
+        if (open) lenis.stop();
+        else lenis.start();
+      }
+      // Lock body scroll while the full-screen mobile menu is open.
+      document.body.style.overflow = open && window.innerWidth <= 760 ? 'hidden' : '';
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        toggle.textContent = open ? '✕' : '☰';
+      }
+    };
+
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        setNavOpen(!nav.classList.contains('open'));
+      });
+    }
+
+    // "Our Services" dropdown: hover + focus-within are handled in CSS;
+    // this adds click/touch toggling (the .open class) and Esc-to-close.
+    const servicesMenu = nav.querySelector('[data-services-menu]');
+    const servicesToggle = nav.querySelector('[data-services-toggle]');
+    const setServicesOpen = (open) => {
+      if (!servicesMenu) return;
+      servicesMenu.classList.toggle('open', open);
+      if (servicesToggle) servicesToggle.setAttribute('aria-expanded', String(open));
+    };
+    const servicesIsOpen = () => Boolean(servicesMenu?.classList.contains('open'));
+
+    if (servicesToggle) {
+      servicesToggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setServicesOpen(!servicesIsOpen());
+      });
+    }
+    document.addEventListener('click', (event) => {
+      if (servicesIsOpen() && servicesMenu && !servicesMenu.contains(event.target)) {
+        setServicesOpen(false);
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (servicesIsOpen()) {
+          setServicesOpen(false);
+          if (servicesToggle instanceof HTMLElement) servicesToggle.focus();
+        } else if (nav.classList.contains('open')) {
+          setNavOpen(false);
+          if (toggle instanceof HTMLElement) toggle.focus();
+        }
+        return;
+      }
+      // Focus trap while the full-screen mobile menu is open.
+      if (event.key === 'Tab' && nav.classList.contains('open') && window.innerWidth <= 760) {
+        const focusables = Array.from(nav.querySelectorAll('a[href], button:not([disabled])')).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+        });
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey && (active === first || !nav.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !nav.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 760) {
+        if (nav.classList.contains('open')) setNavOpen(false);
+        setServicesOpen(false);
+      }
+    });
+
+    if (links) {
+      links.addEventListener('click', (event) => {
+        // Following any link closes the mobile menu + dropdown.
+        if (event.target instanceof Element && event.target.closest('a')) {
+          setNavOpen(false);
+          setServicesOpen(false);
+        }
+      });
+    }
+
+    // Active-section highlight (IntersectionObserver; never touches the URL).
+    const homeLink = nav.querySelector('.nav-links > a[href="/"]');
+    const workLinks = nav.querySelectorAll('.nav-links > a[href="/work/"]');
+    const contactLink = nav.querySelector('.nav-contact');
+    contactLink?.addEventListener('click', () => setNavOpen(false));
+    nav.querySelector('.nav-wordmark')?.addEventListener('click', () => setNavOpen(false));
+    const setActiveSection = (id) => {
+      homeLink?.classList.toggle('active', id === 'top');
+      servicesToggle?.classList.toggle('active', id === 'services');
+      workLinks.forEach((link) => link.classList.toggle('active', id === 'work'));
+      contactLink?.classList.toggle('active', id === 'contact');
+    };
+    const sectionIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px', threshold: 0 },
+    );
+    ['top', 'services', 'work', 'contact'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) sectionIO.observe(el);
+    });
+  }
+</script>

@@ -1,0 +1,65 @@
+---
+import { SERVICES } from '../data/services';
+---
+
+<!-- Project consultation modal (opened by [data-open-consultation] triggers
+     in Hero, Footer and the work modal). The service name follows the
+     selected services tab; it defaults to the first service, as before. -->
+<div class="modal-bg" data-consultation-bg hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="consultation-modal-title">
+    <button type="button" class="modal-close" data-consultation-close aria-label="Close">×</button>
+    <small>PROJECT CONSULTATION</small>
+    <h3 id="consultation-modal-title">Start with a strategy call.</h3>
+    <p>You selected <b data-consultation-service>{SERVICES[0].title}</b>. Tell us your goals and budget — we’ll recommend the right mix of web, SEO, branding, content and ads.</p>
+    <button type="button" class="primary wide" data-consultation-continue>Continue to Consultation →</button>
+  </div>
+</div>
+
+<script>
+  const bg = document.querySelector('[data-consultation-bg]');
+  if (bg) {
+    const panel = bg.querySelector('.modal');
+    const closeBtn = bg.querySelector('[data-consultation-close]');
+    const continueBtn = bg.querySelector('[data-consultation-continue]');
+
+    const openModal = () => {
+      bg.hidden = false;
+      if (closeBtn instanceof HTMLElement) closeBtn.focus();
+    };
+    const closeModal = () => {
+      bg.hidden = true;
+    };
+
+    document.querySelectorAll('[data-open-consultation]').forEach((el) => {
+      el.addEventListener('click', openModal);
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    bg.addEventListener('click', (event) => {
+      if (event.target === bg) closeModal();
+    });
+    panel?.addEventListener('click', (event) => {
+      event.stopPropagation();
+    });
+    if (continueBtn) {
+      continueBtn.addEventListener('click', () => {
+        closeModal();
+        window.setTimeout(() => {
+          const target = document.getElementById('contact');
+          if (!target) return;
+          const lenis = (window as unknown as { __lenis?: { scrollTo: (t: Element, o?: object) => void } }).__lenis;
+          if (lenis) {
+            lenis.scrollTo(target, { offset: -120 });
+          } else {
+            target.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+              block: 'start',
+            });
+          }
+        }, 100);
+      });
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !bg.hidden) closeModal();
+    });
+  }
+</script>

@@ -1,0 +1,289 @@
+---
+// Homepage enquiry form: POSTs to Web3Forms (key from PUBLIC_WEB3FORMS_KEY),
+// with inline validation, a honeypot field, and a WhatsApp deep-link
+// fallback built from the same fields. Vanilla <script>, no framework.
+import { EMAIL, WHATSAPP_LINK } from '../data/site';
+
+const SERVICE_OPTIONS = [
+  'Web Development',
+  'SEO',
+  'Brand Management',
+  'Brand Photography',
+  'Social Media Management',
+  'Ads & Performance',
+  'Complete Growth Package',
+];
+
+const BUDGET_OPTIONS = [
+  'Under ₹1 lakh',
+  '₹1–3 lakh',
+  '₹3–5 lakh',
+  '₹5–10 lakh',
+  '₹10 lakh+',
+];
+
+const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
+---
+
+<form class="enquiry-form" data-enquiry-form>
+  <div class="enquiry-form-head" data-reveal>
+    <small>PROJECT ENQUIRY</small>
+  </div>
+
+  <div class="enquiry-fields">
+    <div class="enquiry-field floating" data-reveal>
+      <input id="enquiry-name" name="name" type="text" autocomplete="name" placeholder=" " required />
+      <label for="enquiry-name">Your name *</label>
+      <p class="form-error" id="enquiry-name-error" hidden>Please enter your name.</p>
+    </div>
+    <div class="enquiry-field floating" data-reveal>
+      <input id="enquiry-company" name="company" type="text" autocomplete="organization" placeholder=" " />
+      <label for="enquiry-company">Company / brand</label>
+    </div>
+    <div class="enquiry-field floating" data-reveal>
+      <input id="enquiry-email" name="email" type="email" autocomplete="email" placeholder=" " required />
+      <label for="enquiry-email">Email *</label>
+      <p class="form-error" id="enquiry-email-error" hidden>Please enter a valid email address.</p>
+    </div>
+    <div class="enquiry-field floating" data-reveal>
+      <select id="enquiry-service" name="projectType" required>
+        <option value="">Select a service</option>
+        {SERVICE_OPTIONS.map((option) => <option value={option}>{option}</option>)}
+      </select>
+      <label for="enquiry-service">I’m interested in *</label>
+      <p class="form-error" id="enquiry-service-error" hidden>Please choose a service.</p>
+    </div>
+    <div class="enquiry-field floating" data-reveal>
+      <select id="enquiry-budget" name="budget">
+        <option value="">No preference</option>
+        {BUDGET_OPTIONS.map((option) => <option value={option}>{option}</option>)}
+      </select>
+      <label for="enquiry-budget">Budget (optional)</label>
+    </div>
+    <div class="enquiry-field floating enquiry-field-wide" data-reveal>
+      <textarea id="enquiry-details" name="details" rows="5" placeholder=" " required></textarea>
+      <label for="enquiry-details">Project details *</label>
+      <p class="form-error" id="enquiry-details-error" hidden>Please tell us a little about your project.</p>
+    </div>
+    <div class="honeypot-field" aria-hidden="true">
+      <label>Leave this field empty<input type="text" name="botcheck" tabindex="-1" autocomplete="off" /></label>
+    </div>
+  </div>
+
+  <p class="form-error" id="enquiry-submit-error" role="alert" hidden>
+    Something went wrong sending your enquiry. Please email us at
+    <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or use WhatsApp below.
+  </p>
+
+  <button type="submit" class="enquiry-submit" data-enquiry-submit>
+    <span data-enquiry-submit-text>Send enquiry</span>
+    <span class="spinner" data-enquiry-spinner hidden aria-hidden="true"></span>
+  </button>
+  <p class="enquiry-alt">
+    or <button type="button" class="enquiry-wa-link" data-enquiry-whatsapp>chat on WhatsApp</button>
+  </p>
+  <p class="enquiry-form-note">
+    No spam, no obligation — we reply within one business day.
+  </p>
+</form>
+
+<div class="enquiry-success" data-enquiry-success hidden>
+  <span class="enquiry-success-icon" aria-hidden="true">✓</span>
+  <h3>Message sent</h3>
+  <p>
+    Thanks<span data-enquiry-success-name></span> — your enquiry for <b data-enquiry-success-service></b> is
+    on its way. We’ll reply within one business day with honest next steps.
+  </p>
+  <div class="enquiry-success-actions">
+    <button type="button" class="enquiry-ghost-btn" data-enquiry-reset>Send another enquiry</button>
+    <a class="enquiry-ghost-btn" data-enquiry-email href={`mailto:${EMAIL}`}>Email us instead ↗</a>
+  </div>
+</div>
+
+<script define:vars={{ whatsappLink: WHATSAPP_LINK, email: EMAIL, web3formsKey: web3formsKey ?? '' }}>
+  const form = document.querySelector('[data-enquiry-form]');
+  const success = document.querySelector('[data-enquiry-success]');
+  const submitBtn = document.querySelector('[data-enquiry-submit]');
+  const submitText = document.querySelector('[data-enquiry-submit-text]');
+  const spinner = document.querySelector('[data-enquiry-spinner]');
+  const submitError = document.getElementById('enquiry-submit-error');
+
+  function buildWhatsAppMessage(values) {
+    const lines = [
+      "Hello PhotoStreets! I'd like to enquire about a project.",
+      '',
+      `*Name:* ${values.name.trim()}`,
+    ];
+    if (values.company.trim()) lines.push(`*Company / Brand:* ${values.company.trim()}`);
+    lines.push(`*Email:* ${values.email.trim()}`);
+    lines.push(`*I'm interested in:* ${values.projectType}`);
+    if (values.budget) lines.push(`*Budget:* ${values.budget}`);
+    lines.push('', '*Project details:*', values.details.trim(), '', 'Looking forward to your reply. Thank you!');
+    return lines.join('\n');
+  }
+
+  if (form && success) {
+    // JS takes over validation (aria-invalid/describedby errors below);
+    // without JS the native required validation still applies and the
+    // form posts natively (no backend configured without JS anyway).
+    form.noValidate = true;
+
+    const errFields = {
+      name: form.querySelector('[name="name"]'),
+      email: form.querySelector('[name="email"]'),
+      projectType: form.querySelector('[name="projectType"]'),
+      details: form.querySelector('[name="details"]'),
+    };
+    const errEls = {
+      name: document.getElementById('enquiry-name-error'),
+      email: document.getElementById('enquiry-email-error'),
+      projectType: document.getElementById('enquiry-service-error'),
+      details: document.getElementById('enquiry-details-error'),
+    };
+    const validity = {
+      name: (v) => v.name.trim().length > 0,
+      email: (v) => /.+@.+\..+/.test(v.email.trim()),
+      projectType: (v) => v.projectType.length > 0,
+      details: (v) => v.details.trim().length > 0,
+    };
+    function readValues() {
+      const data = new FormData(form);
+      return {
+        name: String(data.get('name') || ''),
+        company: String(data.get('company') || ''),
+        email: String(data.get('email') || ''),
+        projectType: String(data.get('projectType') || ''),
+        budget: String(data.get('budget') || ''),
+        details: String(data.get('details') || ''),
+        botcheck: String(data.get('botcheck') || ''),
+      };
+    }
+    function applyErrorState(key, valid) {
+      const field = errFields[key];
+      const err = errEls[key];
+      if (!field || !err) return;
+      if (valid) {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+        err.hidden = true;
+      } else {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', err.id);
+        err.hidden = false;
+      }
+    }
+    function validateAll(values) {
+      let firstInvalid = null;
+      Object.keys(errFields).forEach((key) => {
+        const valid = validity[key](values);
+        applyErrorState(key, valid);
+        if (!valid && !firstInvalid) firstInvalid = errFields[key];
+      });
+      return firstInvalid;
+    }
+    Object.keys(errFields).forEach((key) => {
+      const field = errFields[key];
+      if (!field) return;
+      const recheck = () => {
+        if (field.getAttribute('aria-invalid') === 'true') {
+          applyErrorState(key, validity[key](readValues()));
+        }
+      };
+      field.addEventListener('input', recheck);
+      field.addEventListener('change', recheck);
+    });
+
+    function setSending(sending) {
+      if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = sending;
+      if (submitText) submitText.textContent = sending ? 'Sending…' : 'Send enquiry';
+      if (spinner) spinner.hidden = !sending;
+    }
+
+    function showSuccess(values) {
+      const nameEl = success.querySelector('[data-enquiry-success-name]');
+      const serviceEl = success.querySelector('[data-enquiry-success-service]');
+      const emailLink = success.querySelector('[data-enquiry-email]');
+      if (nameEl) nameEl.textContent = values.name ? `, ${values.name.trim().split(' ')[0]}` : '';
+      if (serviceEl) serviceEl.textContent = values.projectType;
+      if (emailLink) {
+        emailLink.setAttribute(
+          'href',
+          `mailto:${email}?subject=${encodeURIComponent(`Enquiry: ${values.projectType}`)}`,
+        );
+      }
+      form.hidden = true;
+      success.hidden = false;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const values = readValues();
+      const firstInvalid = validateAll(values);
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+      if (submitError) submitError.hidden = true;
+
+      // Honeypot: silently pretend success, send nothing.
+      if (values.botcheck.trim()) {
+        showSuccess(values);
+        return;
+      }
+      if (!web3formsKey) {
+        if (submitError) submitError.hidden = false;
+        return;
+      }
+
+      setSending(true);
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: web3formsKey,
+            name: values.name.trim(),
+            email: values.email.trim(),
+            company: values.company.trim(),
+            projectType: values.projectType,
+            budget: values.budget,
+            message: values.details.trim(),
+            subject: `New enquiry: ${values.projectType}`,
+            from_name: values.name.trim(),
+          }),
+        });
+        if (!response.ok) throw new Error(`Web3Forms responded ${response.status}`);
+        showSuccess(values);
+      } catch {
+        if (submitError) submitError.hidden = false;
+      } finally {
+        setSending(false);
+      }
+    });
+
+    const whatsappBtn = document.querySelector('[data-enquiry-whatsapp]');
+    if (whatsappBtn) {
+      whatsappBtn.addEventListener('click', () => {
+        const values = readValues();
+        const firstInvalid = validateAll(values);
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+        const url = `${whatsappLink}?text=${encodeURIComponent(buildWhatsAppMessage(values))}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    const resetBtn = success.querySelector('[data-enquiry-reset]');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        Object.keys(errFields).forEach((key) => applyErrorState(key, true));
+        if (submitError) submitError.hidden = true;
+        success.hidden = true;
+        form.hidden = false;
+      });
+    }
+  }
+</script>
