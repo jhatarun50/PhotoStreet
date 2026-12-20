@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { servicePages } from "../../pages/Services/serviceData";
+import { LOGO_URL } from "../../lib/media";
 import "./Marketing.css";
 
 const serviceLinks = Object.values(servicePages);
@@ -28,7 +29,7 @@ export default function MarketingHeader() {
   return (
     <header className={`mk-header${scrolled ? " scrolled" : ""}${open ? " open" : ""}`}>
       <a className="mk-logo" href="/" aria-label="PhotoStreets — home">
-        <img src="/logo/photostreets.webp" alt="PhotoStreets" />
+        <img src={LOGO_URL} alt="PhotoStreets" />
       </a>
 
       <nav className="mk-nav" aria-label="Main navigation" onClick={() => setOpen(false)}>

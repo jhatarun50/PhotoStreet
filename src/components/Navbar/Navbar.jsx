@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LOGO_URL } from "../../lib/media";
 import { NavLink } from "react-router-dom";
 import "./Navbar.css";
 
@@ -29,7 +30,7 @@ function Navbar() {
         className="navbar-logo"
         onClick={closeMenu}
       >
-        <img src="/logo/photostreets.webp" alt="PhotoStreets" />
+        <img src={LOGO_URL} alt="PhotoStreets" />
       </NavLink>
 
       <div className={`navbar-links ${menuOpen ? "mobile-open" : ""}`}>

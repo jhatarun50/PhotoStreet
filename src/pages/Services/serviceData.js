@@ -1,27 +1,20 @@
+import { cldImg, cldSrcSet } from "../../lib/media";
+
 // Service landing page content — one entry per route slug used by
 // /services/:slug. Copy is qualitative only: no invented statistics,
 // certifications or testimonials. Portfolio frames reuse existing
 // PhotoStreets portfolio imagery.
 
 const IMG = {
-  watch:
-    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fm=webp&fit=crop&w=900&q=82",
-  sneaker:
-    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fm=webp&fit=crop&w=900&q=82",
-  lifestyle:
-    "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fm=webp&fit=crop&w=900&q=82",
-  webDesk:
-    "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fm=webp&fit=crop&w=900&q=82",
-  seoDash:
-    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fm=webp&fit=crop&w=900&q=82",
-  brandDesk:
-    "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fm=webp&fit=crop&w=900&q=82",
-  socialPhone:
-    "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fm=webp&fit=crop&w=900&q=82",
-  adsDesk:
-    "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fm=webp&fit=crop&w=900&q=82",
-  checkout:
-    "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fm=webp&fit=crop&w=900&q=82",
+  watch: cldImg('watch', { width: 900 }),
+  sneaker: cldImg('sneaker', { width: 900 }),
+  lifestyle: cldImg('lifestyle', { width: 900 }),
+  webDesk: cldImg('webDesk', { width: 900 }),
+  seoDash: cldImg('seoDash', { width: 900 }),
+  brandDesk: cldImg('brandDesk', { width: 900 }),
+  socialPhone: cldImg('socialPhone', { width: 900 }),
+  adsDesk: cldImg('adsDesk', { width: 900 }),
+  checkout: cldImg('checkout', { width: 900 }),
 };
 
 export const servicePages = {
@@ -36,7 +29,7 @@ export const servicePages = {
     h1Accent: "that sells.",
     heroIntro:
       "We plan, build and optimise Meta and Google campaigns around one goal — profitable enquiries and sales. Media, creative and landing pages are produced by the same team, so what people click is exactly what your brand promises.",
-    heroImage: { src: IMG.adsDesk, alt: "Marketing team reviewing campaign performance on a laptop" },
+    heroImage: { src: IMG.adsDesk, imgKey: 'adsDesk', alt: "Marketing team reviewing campaign performance on a laptop" },
     accent: "#ff6a3d",
     intro: [
       "Most paid campaigns fail quietly: the ad says one thing, the landing page says another, and nobody owns the numbers in between. PhotoStreets removes that gap. Strategists, designers, photographers and media buyers sit in one team, so your ads, creatives and pages are built together and tested against real business outcomes — enquiries, bookings and purchases — not vanity metrics.",
@@ -63,9 +56,9 @@ export const servicePages = {
       { title: "Optimise & report", desc: "Budgets move to winners weekly, with a plain-language report on results and next steps." },
     ],
     portfolio: [
-      { title: "Launch campaign that sells", category: "Ads & Performance", tag: "ADS", image: IMG.adsDesk, alt: "Performance marketing campaign review session" },
-      { title: "Storefront that converts", category: "Web Development", tag: "WEBSITE", image: IMG.webDesk, alt: "E-commerce storefront workspace" },
-      { title: "Editorial product frames", category: "Brand Photography", tag: "EDITORIAL", image: IMG.sneaker, alt: "Red sneaker photographed for an editorial brand campaign" },
+      { title: "Launch campaign that sells", category: "Ads & Performance", tag: "ADS", image: IMG.adsDesk, imgKey: 'adsDesk', alt: "Performance marketing campaign review session" },
+      { title: "Storefront that converts", category: "Web Development", tag: "WEBSITE", image: IMG.webDesk, imgKey: 'webDesk', alt: "E-commerce storefront workspace" },
+      { title: "Editorial product frames", category: "Brand Photography", tag: "EDITORIAL", image: IMG.sneaker, imgKey: 'sneaker', alt: "Red sneaker photographed for an editorial brand campaign" },
     ],
     faqs: [
       { q: "How much ad spend do we need to start?", a: "It depends on your ticket size and goal — a lead-gen test and a full e-commerce launch need different budgets. In your first consultation we size a sensible starting spend from your margins and market, then scale only when the numbers justify it." },
@@ -87,7 +80,7 @@ export const servicePages = {
     h1Accent: "handled.",
     heroIntro:
       "Your storefront is your shop floor. We manage the parts that make it sell: product photography and copy, catalog structure, marketplace-ready uploads, and the content rhythm that keeps listings fresh and findable.",
-    heroImage: { src: IMG.checkout, alt: "Customer completing a purchase at an online checkout" },
+    heroImage: { src: IMG.checkout, imgKey: 'checkout', alt: "Customer completing a purchase at an online checkout" },
     accent: "#22d3ee",
     intro: [
       "Running an online store means a hundred small jobs — shoot the product, write the listing, fix the catalog, update the price, answer the question the photo should have answered. PhotoStreets takes ownership of that routine as one service, with the same team handling your imagery, pages and marketplace formats.",
@@ -114,9 +107,9 @@ export const servicePages = {
       { title: "Publish & improve", desc: "Listings go live, get reviewed, and get refreshed as sales data comes in." },
     ],
     portfolio: [
-      { title: "Storefront that converts", category: "Web Development", tag: "WEBSITE", image: IMG.webDesk, alt: "E-commerce storefront workspace" },
-      { title: "Catalog & checkout-ready", category: "Web Development", tag: "E-COMMERCE", image: IMG.checkout, alt: "Online checkout and payment on a laptop" },
-      { title: "Lifestyle product stories", category: "Brand Photography", tag: "LIFESTYLE", image: IMG.lifestyle, alt: "Lifestyle shopping photography for a fashion brand campaign" },
+      { title: "Storefront that converts", category: "Web Development", tag: "WEBSITE", image: IMG.webDesk, imgKey: 'webDesk', alt: "E-commerce storefront workspace" },
+      { title: "Catalog & checkout-ready", category: "Web Development", tag: "E-COMMERCE", image: IMG.checkout, imgKey: 'checkout', alt: "Online checkout and payment on a laptop" },
+      { title: "Lifestyle product stories", category: "Brand Photography", tag: "LIFESTYLE", image: IMG.lifestyle, imgKey: 'lifestyle', alt: "Lifestyle shopping photography for a fashion brand campaign" },
     ],
     faqs: [
       { q: "Do you work with our existing store platform?", a: "Yes — we work with the store you already run and adapt formats to your platform and marketplaces. If your store needs rebuilding, our web team can handle that too." },
@@ -138,7 +131,7 @@ export const servicePages = {
     h1Accent: "with one voice.",
     heroIntro:
       "Brands lose customers in the gaps between channels. We build one messaging system — story, voice, look and formats — then produce every campaign asset to fit it, so each touchpoint sounds unmistakably like you.",
-    heroImage: { src: IMG.brandDesk, alt: "Brand identity and campaign creative laid out on a studio desk" },
+    heroImage: { src: IMG.brandDesk, imgKey: 'brandDesk', alt: "Brand identity and campaign creative laid out on a studio desk" },
     accent: "#a78bfa",
     intro: [
       "Creative communication is where strategy becomes visible. PhotoStreets starts with what your brand needs to say and to whom, defines the voice and visual system, and then produces the campaigns, content and collateral that carry it — consistently, across web, social, ads and print-ready formats.",
@@ -165,9 +158,9 @@ export const servicePages = {
       { title: "Review & refine", desc: "You approve in one workspace; learnings feed the next round of creative." },
     ],
     portfolio: [
-      { title: "Identity & campaign system", category: "Brand Management", tag: "BRANDING", image: IMG.brandDesk, alt: "Brand identity materials arranged on a creative desk" },
-      { title: "Editorial product frames", category: "Brand Photography", tag: "EDITORIAL", image: IMG.sneaker, alt: "Red sneaker photographed for an editorial brand campaign" },
-      { title: "Lifestyle product stories", category: "Brand Photography", tag: "LIFESTYLE", image: IMG.lifestyle, alt: "Lifestyle shopping photography for a fashion brand campaign" },
+      { title: "Identity & campaign system", category: "Brand Management", tag: "BRANDING", image: IMG.brandDesk, imgKey: 'brandDesk', alt: "Brand identity materials arranged on a creative desk" },
+      { title: "Editorial product frames", category: "Brand Photography", tag: "EDITORIAL", image: IMG.sneaker, imgKey: 'sneaker', alt: "Red sneaker photographed for an editorial brand campaign" },
+      { title: "Lifestyle product stories", category: "Brand Photography", tag: "LIFESTYLE", image: IMG.lifestyle, imgKey: 'lifestyle', alt: "Lifestyle shopping photography for a fashion brand campaign" },
     ],
     faqs: [
       { q: "How is this different from hiring a design studio?", a: "Design is part of it, but creative communication covers the whole system — message, voice, campaigns and content production — with photography and media in the same team." },
@@ -189,7 +182,7 @@ export const servicePages = {
     h1Accent: "not spikes.",
     heroIntro:
       "Search is the rare channel that keeps paying after you stop spending. We build it properly — technical foundations, search-led content and the product photography buyers actually search for — so rankings turn into steady enquiries.",
-    heroImage: { src: IMG.seoDash, alt: "Search performance analytics dashboard on a laptop" },
+    heroImage: { src: IMG.seoDash, imgKey: 'seoDash', alt: "Search performance analytics dashboard on a laptop" },
     accent: "#a3e635",
     intro: [
       "Good SEO is unglamorous: fix what is broken, say what people are searching for, and make it fast and clear enough to rank. PhotoStreets combines technical SEO, content strategy and our own product photography and web development teams, so the fixes and the content actually ship — not just get recommended.",
@@ -216,9 +209,9 @@ export const servicePages = {
       { title: "Measure", desc: "Rankings, traffic and enquiries reviewed monthly; priorities re-set from evidence." },
     ],
     portfolio: [
-      { title: "Search growth, measured", category: "SEO", tag: "SEO", image: IMG.seoDash, alt: "Search growth analytics on a laptop screen" },
-      { title: "Storefront that converts", category: "Web Development", tag: "WEBSITE", image: IMG.webDesk, alt: "E-commerce storefront workspace" },
-      { title: "Catalog & checkout-ready", category: "Web Development", tag: "E-COMMERCE", image: IMG.checkout, alt: "Online checkout and payment on a laptop" },
+      { title: "Search growth, measured", category: "SEO", tag: "SEO", image: IMG.seoDash, imgKey: 'seoDash', alt: "Search growth analytics on a laptop screen" },
+      { title: "Storefront that converts", category: "Web Development", tag: "WEBSITE", image: IMG.webDesk, imgKey: 'webDesk', alt: "E-commerce storefront workspace" },
+      { title: "Catalog & checkout-ready", category: "Web Development", tag: "E-COMMERCE", image: IMG.checkout, imgKey: 'checkout', alt: "Online checkout and payment on a laptop" },
     ],
     faqs: [
       { q: "How long does SEO take?", a: "Technical fixes can help within weeks; meaningful ranking growth typically compounds over 3–6 months of consistent work. We will give you a realistic timeline for your market up front — anyone promising page one in 30 days is guessing." },
@@ -240,7 +233,7 @@ export const servicePages = {
     h1Accent: "people notice.",
     heroIntro:
       "Display done badly is wallpaper. Done well, it keeps your brand in front of the right people with creative worth looking at. We design, shoot and run display and remarketing campaigns measured on the buyers they bring back — not impressions alone.",
-    heroImage: { src: IMG.sneaker, alt: "Bold product image used in display advertising creative" },
+    heroImage: { src: IMG.sneaker, imgKey: 'sneaker', alt: "Bold product image used in display advertising creative" },
     accent: "#fb7185",
     intro: [
       "Display and remarketing work when the creative earns attention and the audience is worth reaching. PhotoStreets produces the banners, motion formats and landing pages in-house, targets them precisely, and reports on assisted conversions and return — so spend follows evidence, not hope.",
@@ -267,9 +260,9 @@ export const servicePages = {
       { title: "Optimise & report", desc: "Spend shifts to placements and creatives that demonstrably convert." },
     ],
     portfolio: [
-      { title: "Launch campaign that sells", category: "Ads & Performance", tag: "ADS", image: IMG.adsDesk, alt: "Display campaign planning session" },
-      { title: "Editorial product frames", category: "Brand Photography", tag: "EDITORIAL", image: IMG.sneaker, alt: "Red sneaker photographed for an editorial brand campaign" },
-      { title: "Product-first visuals", category: "Brand Photography", tag: "STUDIO", image: IMG.watch, alt: "Minimal watch photographed for a brand photography campaign" },
+      { title: "Launch campaign that sells", category: "Ads & Performance", tag: "ADS", image: IMG.adsDesk, imgKey: 'adsDesk', alt: "Display campaign planning session" },
+      { title: "Editorial product frames", category: "Brand Photography", tag: "EDITORIAL", image: IMG.sneaker, imgKey: 'sneaker', alt: "Red sneaker photographed for an editorial brand campaign" },
+      { title: "Product-first visuals", category: "Brand Photography", tag: "STUDIO", image: IMG.watch, imgKey: 'watch', alt: "Minimal watch photographed for a brand photography campaign" },
     ],
     faqs: [
       { q: "Is display worth it if nobody clicks banners?", a: "Display earns its keep through remarketing and reach that assists later conversions. We measure assisted conversions and brand search lift, and we will tell you plainly if your budget is better spent on search or social instead." },
@@ -291,7 +284,7 @@ export const servicePages = {
     h1Accent: "people play with.",
     heroIntro:
       "When a static page is not enough, we build the interactive thing — campaign microsites, configurators, immersive product stories — engineered to load fast and made to be shared, touched and remembered.",
-    heroImage: { src: IMG.webDesk, alt: "Developer workspace building an interactive web experience" },
+    heroImage: { src: IMG.webDesk, imgKey: 'webDesk', alt: "Developer workspace building an interactive web experience" },
     accent: "#818cf8",
     intro: [
       "Creative technology sits where brand storytelling meets engineering. PhotoStreets' designers, photographers and developers build together, so interactive experiences launch looking as good as they run — and run as well as they look, on the phones your audience actually carries.",
@@ -318,9 +311,9 @@ export const servicePages = {
       { title: "Launch & learn", desc: "Interaction analytics reviewed; friction points fixed and moments amplified." },
     ],
     portfolio: [
-      { title: "Storefront that converts", category: "Web Development", tag: "WEBSITE", image: IMG.webDesk, alt: "Interactive storefront development workspace" },
-      { title: "Catalog & checkout-ready", category: "Web Development", tag: "E-COMMERCE", image: IMG.checkout, alt: "Online checkout and payment on a laptop" },
-      { title: "Search growth, measured", category: "SEO", tag: "SEO", image: IMG.seoDash, alt: "Analytics dashboard on a laptop screen" },
+      { title: "Storefront that converts", category: "Web Development", tag: "WEBSITE", image: IMG.webDesk, imgKey: 'webDesk', alt: "Interactive storefront development workspace" },
+      { title: "Catalog & checkout-ready", category: "Web Development", tag: "E-COMMERCE", image: IMG.checkout, imgKey: 'checkout', alt: "Online checkout and payment on a laptop" },
+      { title: "Search growth, measured", category: "SEO", tag: "SEO", image: IMG.seoDash, imgKey: 'seoDash', alt: "Analytics dashboard on a laptop screen" },
     ],
     faqs: [
       { q: "Will an interactive page slow our site down?", a: "Not if it is built properly. We work to explicit performance budgets — compressed WebP media, lazy-loaded enhancement layers, and fallbacks that keep the core page fast on any device." },
@@ -342,7 +335,7 @@ export const servicePages = {
     h1Accent: "invisibly yours.",
     heroIntro:
       "Agencies: sell the full service without hiring it. Our web, SEO, photography, social and ads teams execute under your brand — your clients see your work, your margins stay yours, and deadlines stop being a prayer.",
-    heroImage: { src: IMG.brandDesk, alt: "Creative production workspace behind white label delivery" },
+    heroImage: { src: IMG.brandDesk, imgKey: 'brandDesk', alt: "Creative production workspace behind white label delivery" },
     accent: "#fbbf24",
     intro: [
       "White label is simple: you keep the client relationship, we do the production. PhotoStreets' in-house teams — web developers, SEO specialists, photographers and media buyers — deliver finished work under your name, on your timeline, to your standards.",
@@ -369,9 +362,9 @@ export const servicePages = {
       { title: "Handover", desc: "Finished assets and branded reports returned ready for your client presentation." },
     ],
     portfolio: [
-      { title: "Identity & campaign system", category: "Brand Management", tag: "BRANDING", image: IMG.brandDesk, alt: "Brand identity materials produced for client delivery" },
-      { title: "Lifestyle product stories", category: "Brand Photography", tag: "LIFESTYLE", image: IMG.lifestyle, alt: "Lifestyle shopping photography for a fashion brand campaign" },
-      { title: "Product-first visuals", category: "Brand Photography", tag: "STUDIO", image: IMG.watch, alt: "Minimal watch photographed for a brand photography campaign" },
+      { title: "Identity & campaign system", category: "Brand Management", tag: "BRANDING", image: IMG.brandDesk, imgKey: 'brandDesk', alt: "Brand identity materials produced for client delivery" },
+      { title: "Lifestyle product stories", category: "Brand Photography", tag: "LIFESTYLE", image: IMG.lifestyle, imgKey: 'lifestyle', alt: "Lifestyle shopping photography for a fashion brand campaign" },
+      { title: "Product-first visuals", category: "Brand Photography", tag: "STUDIO", image: IMG.watch, imgKey: 'watch', alt: "Minimal watch photographed for a brand photography campaign" },
     ],
     faqs: [
       { q: "Will our clients know PhotoStreets is involved?", a: "No. Everything is delivered under your brand — files, reports and communication carry your identity only. Discretion is the service." },
@@ -393,7 +386,7 @@ export const servicePages = {
     h1Accent: "all of it. One team.",
     heroIntro:
       "Websites, search, social, photography and ads only work together when one team plans them together. PhotoStreets runs your full digital presence as a single programme — strategy, production and reporting in one place.",
-    heroImage: { src: IMG.socialPhone, alt: "Social media content being created on a smartphone" },
+    heroImage: { src: IMG.socialPhone, imgKey: 'socialPhone', alt: "Social media content being created on a smartphone" },
     accent: "#f472b6",
     intro: [
       "Most brands do not have a traffic problem; they have a disconnected-everything problem. A website nobody finds, ads with weak creative, social posts with no strategy behind them. PhotoStreets fixes the system: one team plans your web, SEO, content and paid media against the same goals, and produces everything in-house.",
@@ -420,9 +413,9 @@ export const servicePages = {
       { title: "Grow & report", desc: "Approvals in your workspace, results in one report, next steps every month." },
     ],
     portfolio: [
-      { title: "Always-on social content", category: "Social Media Management", tag: "SOCIAL", image: IMG.socialPhone, alt: "Social media content created on a smartphone" },
-      { title: "Launch campaign that sells", category: "Ads & Performance", tag: "ADS", image: IMG.adsDesk, alt: "Digital campaign planning session" },
-      { title: "Search growth, measured", category: "SEO", tag: "SEO", image: IMG.seoDash, alt: "Growth analytics dashboard on a laptop" },
+      { title: "Always-on social content", category: "Social Media Management", tag: "SOCIAL", image: IMG.socialPhone, imgKey: 'socialPhone', alt: "Social media content created on a smartphone" },
+      { title: "Launch campaign that sells", category: "Ads & Performance", tag: "ADS", image: IMG.adsDesk, imgKey: 'adsDesk', alt: "Digital campaign planning session" },
+      { title: "Search growth, measured", category: "SEO", tag: "SEO", image: IMG.seoDash, imgKey: 'seoDash', alt: "Growth analytics dashboard on a laptop" },
     ],
     faqs: [
       { q: "Do we have to take every service?", a: "No. Most clients start with the two or three channels that matter most and expand as results come in. The plan is sequenced, not bundled." },

@@ -193,6 +193,14 @@
   font-size: 11px;
 }
 .mk-footer-bottom p { margin: 0; }
+.mk-footer-legal { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.mk-footer-legal a {
+  color: #5e6267;
+  font-size: 11px;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.mk-footer-legal a:hover { color: #bbb; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {

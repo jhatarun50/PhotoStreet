@@ -1,0 +1,74 @@
+[
+  {
+    "key": "watch",
+    "public_id": "photostreets/site/watch",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697806/photostreets/site/watch.webp",
+    "existed": false
+  },
+  {
+    "key": "sneaker",
+    "public_id": "photostreets/site/sneaker",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697807/photostreets/site/sneaker.webp",
+    "existed": false
+  },
+  {
+    "key": "lifestyle",
+    "public_id": "photostreets/site/lifestyle",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697808/photostreets/site/lifestyle.webp",
+    "existed": false
+  },
+  {
+    "key": "webDesk",
+    "public_id": "photostreets/site/web-desk",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697809/photostreets/site/web-desk.webp",
+    "existed": false
+  },
+  {
+    "key": "seoDash",
+    "public_id": "photostreets/site/seo-dashboard",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697810/photostreets/site/seo-dashboard.webp",
+    "existed": false
+  },
+  {
+    "key": "brandDesk",
+    "public_id": "photostreets/site/brand-desk",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697811/photostreets/site/brand-desk.webp",
+    "existed": false
+  },
+  {
+    "key": "socialPhone",
+    "public_id": "photostreets/site/social-phone",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697811/photostreets/site/social-phone.webp",
+    "existed": false
+  },
+  {
+    "key": "adsDesk",
+    "public_id": "photostreets/site/ads-desk",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697813/photostreets/site/ads-desk.webp",
+    "existed": false
+  },
+  {
+    "key": "checkout",
+    "public_id": "photostreets/site/checkout",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697814/photostreets/site/checkout.webp",
+    "existed": false
+  },
+  {
+    "key": "logo",
+    "public_id": "photostreets/site/logo",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697815/photostreets/site/logo.webp",
+    "existed": false
+  },
+  {
+    "key": "favicon",
+    "public_id": "photostreets/site/favicon",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697816/photostreets/site/favicon.webp",
+    "existed": false
+  },
+  {
+    "key": "hero-local",
+    "public_id": "photostreets/site/hero-local",
+    "secure_url": "https://res.cloudinary.com/ggxrmtqr/image/upload/v1797697817/photostreets/site/hero-local.webp",
+    "existed": false
+  }
+]
