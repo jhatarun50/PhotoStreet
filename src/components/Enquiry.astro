@@ -1,0 +1,38 @@
+---
+import EnquiryForm from './EnquiryForm.astro';
+import { EMAIL, showClientPortal } from '../data/site';
+---
+
+<section class="enquiry-section" id="contact" aria-labelledby="contact-heading">
+  <span class="enquiry-orb enquiry-orb-a" aria-hidden="true" />
+  <span class="enquiry-orb enquiry-orb-b" aria-hidden="true" />
+  <div class="enquiry-wrap">
+    <div class="enquiry-copy">
+      <small data-reveal>START A PROJECT</small>
+      <h2 id="contact-heading" data-reveal>Tell us where you<br />want to <em>grow.</em></h2>
+      <p data-reveal>Share a few details about your goals and we’ll reply with honest next steps — the right services, a clear timeline and a transparent quote. No obligation.</p>
+      <div class="enquiry-contact-rows">
+        <a class="enquiry-contact-row" data-reveal href={`mailto:${EMAIL}`}>
+          <span class="enquiry-contact-icon" aria-hidden="true">✉</span>
+          <span><strong>Email us</strong><small>{EMAIL}</small></span>
+          <span class="enquiry-contact-arrow" aria-hidden="true">↗</span>
+        </a>
+        {showClientPortal && (
+          <a class="enquiry-contact-row" data-reveal href="/login/">
+            <span class="enquiry-contact-icon" aria-hidden="true">☎</span>
+            <span><strong>Existing client?</strong><small>Open your client portal</small></span>
+            <span class="enquiry-contact-arrow" aria-hidden="true">↗</span>
+          </a>
+        )}
+        <div class="enquiry-contact-row" data-reveal>
+          <span class="enquiry-contact-icon" aria-hidden="true">◷</span>
+          <span><strong>Replies within one business day</strong><small>Usually much faster</small></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="enquiry-card glass spotlight" data-reveal>
+      <EnquiryForm />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,202 @@
+---
+import { Picture } from 'astro:assets';
+import { WORK_ITEMS, WORK_FILTERS } from '../data/work';
+---
+
+<section class="work-section" id="work" aria-labelledby="work-heading">
+  <div class="section-heading work-heading" data-reveal>
+    <div>
+      <small>SELECTED WORK</small>
+      <h2 id="work-heading">Work that helps brands <em>grow.</em></h2>
+    </div>
+    <p>Websites, identities, photography, social content and campaigns — filter by service to explore what we make.</p>
+  </div>
+
+  <div class="work-filters" role="group" aria-label="Work categories" data-reveal>
+    {
+      WORK_FILTERS.map((filter) => (
+        <button
+          type="button"
+          class={filter === 'All' ? 'active' : undefined}
+          data-work-filter={filter}
+          aria-pressed={filter === 'All'}
+        >
+          {filter}
+        </button>
+      ))
+    }
+  </div>
+  <p class="sr-only" role="status" aria-live="polite" data-work-count>{WORK_ITEMS.length} works shown</p>
+
+  <div class="work-grid">
+    {
+      WORK_ITEMS.map((item, index) => (
+        <article
+          class={`work-card ${item.size}`}
+          data-work-card
+          data-category={item.category}
+          data-title={item.title}
+          data-reveal
+          style={`--i:${index % 3}`}
+        >
+          <button type="button" class="work-card-media" data-work-open data-img-reveal style="--i:1" aria-label={`View ${item.title}`}>
+            <Picture
+              src={item.image}
+              alt={item.title}
+              formats={['avif', 'webp']}
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 640px) 92vw, (max-width: 1050px) 46vw, 33vw"
+              fallbackFormat="webp"
+              inferSize={true}
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="work-overlay" />
+            <span class="work-tag">{item.category}</span>
+          </button>
+          <span class="work-copy"><b>{item.title}</b><a class="work-view-link" href="/work/">View work <span aria-hidden="true">↗</span></a></span>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<div class="work-modal-bg" data-work-modal-bg hidden>
+  <div class="work-modal" role="dialog" aria-modal="true">
+    <button type="button" class="modal-close" data-work-modal-close aria-label="Close">×</button>
+    <picture data-work-modal-picture>
+      <source data-work-modal-source-1 />
+      <source data-work-modal-source-2 />
+      <img data-work-modal-img src="" alt="" width="1200" height="800" />
+    </picture>
+    <div>
+      <small data-work-modal-category></small>
+      <h3 data-work-modal-title></h3>
+      <p>Like what you see? We can plan the same kind of work for your brand — from first sketch to launch and measured growth.</p>
+      <button type="button" class="primary" data-open-consultation>Plan a project like this →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const filtersRoot = document.querySelector('.work-filters');
+  const filterButtons = Array.from(document.querySelectorAll('[data-work-filter]'));
+  const cards = Array.from(document.querySelectorAll('[data-work-card]'));
+  const countEl = document.querySelector('[data-work-count]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setWorkFilter(filter) {
+    filterButtons.forEach((btn) => {
+      const active = btn.getAttribute('data-work-filter') === filter;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const show = filter === 'All' || card.getAttribute('data-category') === filter;
+      if (show) visibleCount++;
+      const token = Number(card.dataset.filterToken || 0) + 1;
+      card.dataset.filterToken = String(token);
+      if (reduceMotion) {
+        card.hidden = !show;
+        card.classList.remove('filter-fade', 'filter-hide');
+        return;
+      }
+      if (show) {
+        if (card.hidden) {
+          card.hidden = false;
+          card.classList.add('filter-fade', 'filter-hide');
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (Number(card.dataset.filterToken) === token) card.classList.remove('filter-hide');
+            }),
+          );
+          window.setTimeout(() => {
+            if (Number(card.dataset.filterToken) === token) card.classList.remove('filter-fade');
+          }, 270);
+        }
+      } else if (!card.hidden) {
+        card.classList.add('filter-fade', 'filter-hide');
+        window.setTimeout(() => {
+          if (Number(card.dataset.filterToken) === token) {
+            card.hidden = true;
+            card.classList.remove('filter-fade', 'filter-hide');
+          }
+        }, 250);
+      }
+    });
+    if (countEl) {
+      countEl.textContent = `${visibleCount} work${visibleCount === 1 ? '' : 's'} shown`;
+    }
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setWorkFilter(btn.getAttribute('data-work-filter') || 'All');
+    });
+  });
+  void filtersRoot;
+
+  // Work detail modal (populated from the clicked card).
+  const modalBg = document.querySelector('[data-work-modal-bg]');
+  if (modalBg) {
+    const modalImg = modalBg.querySelector('[data-work-modal-img]');
+    const modalCategory = modalBg.querySelector('[data-work-modal-category]');
+    const modalTitle = modalBg.querySelector('[data-work-modal-title]');
+    const closeBtn = modalBg.querySelector('[data-work-modal-close]');
+
+    const modalSources = [
+      modalBg.querySelector('[data-work-modal-source-1]'),
+      modalBg.querySelector('[data-work-modal-source-2]'),
+    ];
+
+    const openModal = (card) => {
+      if (modalImg instanceof HTMLImageElement) {
+        // Reuse the card's <picture> variants (avif/webp srcsets generated
+        // by astro:assets) instead of a second remote download.
+        const cardSources = card.querySelectorAll('picture source');
+        modalSources.forEach((source, i) => {
+          if (!(source instanceof HTMLSourceElement)) return;
+          const cardSource = cardSources[i];
+          if (cardSource) {
+            source.setAttribute('srcset', cardSource.getAttribute('srcset') || '');
+            source.setAttribute('sizes', cardSource.getAttribute('sizes') || '');
+            source.setAttribute('type', cardSource.getAttribute('type') || '');
+          }
+        });
+        const cardImg = card.querySelector('picture img');
+        modalImg.src = cardImg instanceof HTMLImageElement ? cardImg.src : '';
+        const srcset = cardImg instanceof HTMLImageElement ? cardImg.getAttribute('srcset') : null;
+        if (srcset) modalImg.setAttribute('srcset', srcset);
+        else modalImg.removeAttribute('srcset');
+        const sizes = cardImg instanceof HTMLImageElement ? cardImg.getAttribute('sizes') : null;
+        if (sizes) modalImg.setAttribute('sizes', sizes);
+        modalImg.alt = card.getAttribute('data-title') || '';
+      }
+      if (modalCategory) modalCategory.textContent = card.getAttribute('data-category') || '';
+      if (modalTitle) modalTitle.textContent = card.getAttribute('data-title') || '';
+      modalBg.hidden = false;
+      if (closeBtn instanceof HTMLElement) closeBtn.focus();
+    };
+    const closeModal = () => {
+      modalBg.hidden = true;
+    };
+
+    document.querySelectorAll('[data-work-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('[data-work-card]');
+        if (card) openModal(card);
+      });
+    });
+    modalBg.addEventListener('click', (event) => {
+      if (event.target === modalBg) closeModal();
+    });
+    modalBg.querySelector('.work-modal')?.addEventListener('click', (event) => {
+      event.stopPropagation();
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !modalBg.hidden) closeModal();
+    });
+  }
+</script>

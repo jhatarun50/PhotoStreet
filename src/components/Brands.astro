@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import { BRAND_MARQUEE_ROWS } from '../data/brands';
+---
+
+<section class="brand-marquee" aria-labelledby="brands-heading">
+  <h2 class="sr-only" id="brands-heading">Brands we work with</h2>
+  <div class="brand-marquee-window" aria-hidden="true">
+    {
+      BRAND_MARQUEE_ROWS.map((brands, rowIndex) => {
+        const repeatedBrands = [...brands, ...brands];
+        const trackDirection = rowIndex === 0 ? 'brand-marquee-left' : 'brand-marquee-right';
+        return (
+          <div class={'brand-marquee-track ' + trackDirection}>
+            {repeatedBrands.map((brand, index) => (
+              <div class={'brand-wordmark ' + brand.style}>
+                {brand.logo ? (
+                  <Image src={brand.logo} width={300} height={80} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <span>{brand.name}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script>
+  // Pause the marquee while its strip is off-screen (as in React).
+  const win = document.querySelector('.brand-marquee-window');
+  if (win) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => entry.target.classList.toggle('mw-paused', !entry.isIntersecting));
+      },
+      { rootMargin: '200px' },
+    );
+    io.observe(win);
+  }
+</script>

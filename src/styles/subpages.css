@@ -1,0 +1,226 @@
+/* Subpages (Part 2): service pages, /work, /about, legal, /login, 404.
+   Uses the legacy token aliases from tokens.css so these pages match the
+   homepage palette; layout mirrors the homepage sections. */
+
+.subpage-main {
+  position: relative;
+  width: min(var(--container), 90%);
+  margin-inline: auto;
+  padding: 168px 0 110px;
+}
+.subpage-eyebrow {
+  display: block;
+  color: var(--accent);
+  font-size:12px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.subpage-title {
+  margin-top: 16px;
+  color: #f5f5f2;
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -.03em;
+}
+.subpage-lede {
+  margin-top: 20px;
+  max-width: 640px;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1.65;
+}
+.subpage-section-heading {
+  margin-top: 64px;
+  color: #f5f5f2;
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+/* Service pages */
+.service-included {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+}
+.service-included li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+  color: #f4f6f8;
+  font-size: 15px;
+  font-weight: 500;
+}
+.service-included li::before {
+  content: "→";
+  flex: none;
+  color: var(--accent);
+  font-weight: 700;
+}
+.service-process {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+.service-process-step {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+}
+.service-process-step small {
+  color: var(--accent);
+  font-size:12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+.service-process-step h3 {
+  margin-top: 12px;
+  color: #f5f5f2;
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+.service-process-step p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.subpage-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 44px;
+}
+.subpage-cta-row .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.subpage-cta-note {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.other-services {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+.other-service-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: rgba(255,255,255,.03);
+  text-decoration: none;
+  transition: transform .25s ease, border-color .25s ease, background .25s ease;
+}
+.other-service-link:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  background: rgba(255,255,255,.055);
+}
+.other-service-link small {
+  color: var(--accent);
+  font-size:12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.other-service-link strong {
+  color: #f5f5f2;
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+.other-service-link span {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* Legal / about pages */
+.legal-page { max-width: 780px; }
+.legal-section { margin-top: 40px; }
+.legal-section h2 {
+  color: #f5f5f2;
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+.legal-section p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+.about-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+.about-value {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+}
+.about-value strong {
+  display: block;
+  color: #f5f5f2;
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+.about-value p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+/* Login + 404 */
+.login-card { max-width: 520px; margin-top: 40px; }
+.login-message {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.login-message[hidden] { display: none; }
+.notfound-code {
+  color: var(--accent);
+  font-size: clamp(72px, 14vw, 160px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+@media (max-width: 900px) {
+  .service-process, .other-services, .about-values { grid-template-columns: 1fr; }
+  .subpage-main { padding-top: 140px; }
+}
+@media (max-width: 640px) {
+  .service-included { grid-template-columns: 1fr; }
+  .subpage-main { padding: 128px 0 84px; }
+}

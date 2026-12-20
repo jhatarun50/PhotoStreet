@@ -1,0 +1,305 @@
+---
+import { Picture } from 'astro:assets';
+import { SERVICES } from '../data/services';
+import { SERVICE_PAGE_LINKS } from '../data/nav';
+
+const first = SERVICES[0];
+const sectionStyle = [
+  `--accent:${first.theme.accent}`,
+  `--fill:${first.theme.fill}`,
+  `--deep:${first.theme.deep}`,
+  `--hi:${first.theme.hi}`,
+  `--glow:${first.theme.glow}`,
+  `--on-fill:${first.theme.onFill}`,
+].join(';');
+---
+
+<section
+  class="services-editorial-section"
+  id="services"
+  aria-labelledby="services-heading"
+  style={sectionStyle}
+  data-services-section
+>
+  <div class="services-editorial-heading" data-reveal>
+    <div><small>ALL OUR SERVICES</small><h2 id="services-heading">Everything your brand<br />needs to <em>grow online.</em></h2></div>
+    <p>Websites, SEO, brand management, photography, social media and ads — one partner for strategy, creation and measured growth.</p>
+  </div>
+
+  <div class="services-editorial-card" data-reveal>
+    <div class="services-editorial-list" role="tablist" aria-label="Our services" aria-orientation="vertical" data-service-tabs>
+      {
+        SERVICES.map((item, index) => (
+          <button
+            id={`service-tab-${index}`}
+            class={index === 0 ? 'service-editorial-tab active' : 'service-editorial-tab'}
+            type="button"
+            role="tab"
+            aria-selected={index === 0}
+            aria-controls="service-editorial-panel"
+            tabindex={index === 0 ? 0 : -1}
+            data-service-tab={index}
+            data-service-title={item.title}
+            data-theme-accent={item.theme.accent}
+            data-theme-fill={item.theme.fill}
+            data-theme-deep={item.theme.deep}
+            data-theme-hi={item.theme.hi}
+            data-theme-glow={item.theme.glow}
+            data-theme-on-fill={item.theme.onFill}
+            style={`--svc-accent:${item.theme.accent}`}
+          >
+            <span class="service-tab-number">0{index + 1}</span>
+            <span class="service-tab-title">{item.title}</span>
+            <span class="service-tab-arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
+            <span class="service-tab-indicator" aria-hidden="true" />
+          </button>
+        ))
+      }
+    </div>
+
+    <div
+      class="service-stage"
+      id="service-editorial-panel"
+      role="tabpanel"
+      aria-labelledby="service-tab-0"
+      tabindex="0"
+      data-service-stage
+    >
+      {
+        SERVICES.map((service, index) => (
+          <div
+            class="svc-page"
+            data-service-page={index}
+            aria-hidden={index === 0 ? undefined : 'true'}
+            style={`z-index:${index === 0 ? 30 : 5};transform-origin:0% 0%;transform-style:preserve-3d;pointer-events:none`}
+          >
+            <div class="svc-page-front" style="backface-visibility:hidden">
+              <div class="svc-page-imgwrap">
+                <Picture
+                  src={service.image}
+                  alt={`${service.title} visual`}
+                  formats={['avif', 'webp']}
+                  widths={[480, 800, 1200]}
+                  sizes="(max-width: 900px) 92vw, 62vw"
+                  fallbackFormat="webp"
+                inferSize={true}
+                  draggable={false}
+                  decoding="async"
+                  loading="lazy"
+                  style={`object-position:${service.focal}`}
+                />
+              </div>
+              <div class="svc-grade-color" />
+              <div class="svc-grade-hi" />
+              <div class="svc-light-leak" />
+              <div class="svc-scrim" />
+              <div class="svc-vignette" />
+              <div class="svc-grain" />
+              <div class="svc-letterbox svc-letterbox-top" />
+              <div class="svc-letterbox svc-letterbox-bottom" />
+              <div class="svc-edge-shade" style="opacity:0" />
+            </div>
+            <div class="svc-page-back" aria-hidden="true" style="backface-visibility:hidden;transform:rotate3d(1,-1,0,180deg)">
+              <Picture
+                src={service.image}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480]}
+                sizes="(max-width: 900px) 92vw, 62vw"
+                fallbackFormat="webp"
+                inferSize={true}
+                draggable={false}
+                decoding="async"
+                loading="lazy"
+                style={`object-position:${service.focal}`}
+              />
+              <div class="hero-flip-sheen" />
+            </div>
+          </div>
+        ))
+      }
+
+      <div class="svc-spotlight" aria-hidden="true" data-service-spotlight />
+      <div class="svc-streak" aria-hidden="true" data-service-streak />
+
+      <div class="svc-text-zone" data-service-text-zone>
+        {
+          SERVICES.map((service, index) => (
+            <div
+              class={index === 0 ? 'svc-text-block svc-in' : 'svc-text-block'}
+              data-service-text={index}
+              hidden={index === 0 ? undefined : true}
+            >
+              <small class="svc-eyebrow">{service.eyebrow}</small>
+              <h3 class="svc-title"><span class="svc-title-mask"><span class="svc-title-line">{service.title}</span></span></h3>
+              <p class="svc-blurb">{service.desc}</p>
+              <ul class="svc-chips" aria-label={`${service.title} includes`}>
+                {service.subServices.map((sub) => <li><span class="svc-chip">{sub}</span></li>)}
+              </ul>
+              <div data-svc-cta-wrap>
+                <a class="svc-cta" href={SERVICE_PAGE_LINKS[service.id]}>
+                  Explore {service.title} <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="svc-scene-bars" role="group" aria-label="Service scenes">
+        {
+          SERVICES.map((scene, sceneIndex) => (
+            <button
+              type="button"
+              class={sceneIndex === 0 ? 'svc-scene-bar active' : 'svc-scene-bar'}
+              aria-current={sceneIndex === 0 ? true : undefined}
+              aria-label={`Show service ${sceneIndex + 1} of 6: ${scene.title}`}
+              data-service-bar={sceneIndex}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector('[data-services-section]');
+  if (section) {
+    const tabs = Array.from(section.querySelectorAll('[data-service-tab]'));
+    const bars = Array.from(section.querySelectorAll('[data-service-bar]'));
+    const pages = Array.from(section.querySelectorAll('[data-service-page]'));
+    const texts = Array.from(section.querySelectorAll('[data-service-text]'));
+    const stage = section.querySelector('[data-service-stage]');
+    const spotlight = section.querySelector('[data-service-spotlight]');
+    const textZone = section.querySelector('[data-service-text-zone]');
+    const streak = section.querySelector('[data-service-streak]');
+    const count = tabs.length;
+    let counter = 0;
+
+    const restartStreak = () => {
+      if (!streak) return;
+      streak.style.animation = 'none';
+      void streak.offsetWidth;
+      streak.style.animation = '';
+    };
+
+    function selectService(nextIndex, focus = false) {
+      const target = ((nextIndex % count) + count) % count;
+      const current = ((counter % count) + count) % count;
+      if (target === current) {
+        if (focus) tabs[target]?.focus();
+        return;
+      }
+      // Forward-only counter, as in React: pages between the old and new
+      // scene (going forward, wrapping) flip away, the rest sit below.
+      const delta = (target - current + count) % count;
+      counter += delta;
+      const flipped = new Set();
+      for (let i = 1; i <= delta; i++) {
+        flipped.add(((current + i - 1) % count + count) % count);
+      }
+
+      tabs.forEach((tab, i) => {
+        const active = i === target;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+        tab.setAttribute('tabindex', active ? '0' : '-1');
+      });
+      bars.forEach((bar, i) => {
+        const active = i === target;
+        bar.classList.toggle('active', active);
+        if (active) bar.setAttribute('aria-current', 'true');
+        else bar.removeAttribute('aria-current');
+      });
+      pages.forEach((page, i) => {
+        const isFlipped = flipped.has(i);
+        page.classList.toggle('is-flipped', isFlipped);
+        page.style.zIndex = String(i === target ? 30 : isFlipped ? 40 + i : 5);
+        if (i === target) page.removeAttribute('aria-hidden');
+        else page.setAttribute('aria-hidden', 'true');
+      });
+      texts.forEach((block, i) => {
+        const active = i === target;
+        block.hidden = !active;
+        block.classList.toggle('svc-in', active);
+      });
+      if (stage) stage.setAttribute('aria-labelledby', `service-tab-${target}`);
+
+      const tab = tabs[target];
+      if (tab) {
+        section.style.setProperty('--accent', tab.dataset.themeAccent || '');
+        section.style.setProperty('--fill', tab.dataset.themeFill || '');
+        section.style.setProperty('--deep', tab.dataset.themeDeep || '');
+        section.style.setProperty('--hi', tab.dataset.themeHi || '');
+        section.style.setProperty('--glow', tab.dataset.themeGlow || '');
+        section.style.setProperty('--on-fill', tab.dataset.themeOnFill || '');
+        // Keep the consultation modal's "You selected …" in sync.
+        const modalService = document.querySelector('[data-consultation-service]');
+        if (modalService && tab.dataset.serviceTitle) {
+          modalService.textContent = tab.dataset.serviceTitle;
+        }
+      }
+      restartStreak();
+      if (focus) tabs[target]?.focus();
+    }
+
+    // Hover selection (mouse/pen only, debounced so sweeping across the
+    // list does not flicker through every scene).
+    let hoverTimer = 0;
+    const queueHoverSelect = (index, event) => {
+      if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      window.clearTimeout(hoverTimer);
+      hoverTimer = window.setTimeout(() => selectService(index), 120);
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectService(index));
+      tab.addEventListener('pointerenter', (event) => queueHoverSelect(index, event));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown') { event.preventDefault(); selectService(index + 1, true); }
+        if (event.key === 'ArrowUp') { event.preventDefault(); selectService(index - 1, true); }
+        if (event.key === 'Home') { event.preventDefault(); selectService(0, true); }
+        if (event.key === 'End') { event.preventDefault(); selectService(count - 1, true); }
+      });
+    });
+    bars.forEach((bar, index) => {
+      bar.addEventListener('click', () => selectService(index));
+      bar.addEventListener('pointerenter', (event) => queueHoverSelect(index, event));
+    });
+
+
+    // Pointer spotlight + parallax (no springs; direct CSS var transforms).
+    if (stage) {
+      const imgWraps = stage.querySelectorAll('.svc-page-imgwrap');
+      stage.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const r = stage.getBoundingClientRect();
+        const x = event.clientX - r.left;
+        const y = event.clientY - r.top;
+        if (spotlight) {
+          spotlight.style.background =
+            `radial-gradient(420px circle at ${x}px ${y}px, color-mix(in oklab, var(--hi) 28%, transparent), transparent 60%)`;
+        }
+        const px = r.width ? x / r.width : 0.5;
+        const py = r.height ? y / r.height : 0.5;
+        if (textZone) {
+          textZone.style.transform = `translate(${-4 + px * 8}px, ${-3 + py * 6}px)`;
+        }
+        imgWraps.forEach((wrap) => {
+          wrap.style.transform = `translate(${10 - px * 20}px, ${8 - py * 16}px)`;
+        });
+      }, { passive: true });
+    }
+
+    // Grain/drift animations only run while the section is on screen.
+    const svcIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => entry.target.classList.toggle('svc-live', entry.isIntersecting));
+      },
+      { rootMargin: '200px' },
+    );
+    svcIO.observe(section);
+  }
+</script>
