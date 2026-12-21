@@ -1,0 +1,215 @@
+---
+import { PACKAGES, CURRENCIES, DEFAULT_CURRENCY, formatPackagePrice } from '../data/packages';
+import { bookingUrl } from '../data/site';
+import ArrowLink from './ArrowLink.astro';
+
+interface Props {
+  /** Show the eyebrow + heading (homepage band); /pricing passes false. */
+  heading?: boolean;
+  /** Zero block padding (inside the Part 16 paper band). */
+  bare?: boolean;
+  /** Show the "Fixed scope…" footer line link to /pricing. */
+  showFooterLink?: boolean;
+}
+
+const { heading = true, bare = false, showFooterLink = true } = Astro.props as Props;
+const defaultCurrency = CURRENCIES.find((c) => c.code === DEFAULT_CURRENCY) ?? CURRENCIES[0];
+const allPricesNull = PACKAGES.every((pkg) => pkg.price === null);
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section class="packages-section" aria-labelledby={heading ? 'packages-heading' : undefined} style={bare ? 'padding-block:0' : undefined}>
+  <div class="packages-head">
+    {
+      heading && (
+        <div>
+          <small class="eyebrow">PACKAGES</small>
+          <h2 id="packages-heading" data-split>Ways to work <em>with us.</em></h2>
+        </div>
+      )
+    }
+    {
+      !allPricesNull && (
+        <div class="currency-toggle" role="group" aria-label="Currency">
+          <span class="currency-label">Currency</span>
+          {CURRENCIES.map((currency) => (
+            <button
+              type="button"
+              class={currency.code === DEFAULT_CURRENCY ? 'active' : undefined}
+              data-currency={currency.code}
+              aria-pressed={currency.code === DEFAULT_CURRENCY}
+            >
+              {currency.symbol} {currency.code}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <div class="packages-grid">
+    {
+      PACKAGES.map((pkg, i) => (
+        <article class="package-card">
+          {pkg.badge && <span class="package-badge">{pkg.badge}</span>}
+          <p class="package-label">Package {nn(i)}</p>
+          <h3 class="package-name">{pkg.name}</h3>
+          <p class="package-price">
+            {pkg.price === null ? (
+              'Custom quote'
+            ) : (
+              <span data-price-amount={pkg.price}>{formatPackagePrice(pkg.price, defaultCurrency)}</span>
+            )}
+          </p>
+          {!allPricesNull && <span class="tag package-turnaround">{pkg.turnaround}</span>}
+          <ul class="package-bullets">
+            {pkg.bullets.map((bullet) => <li>{bullet}</li>)}
+          </ul>
+          <a class="btn package-cta" href={bookingUrl}>Book a call</a>
+        </article>
+      ))
+    }
+  </div>
+
+  <p class="packages-footer">
+    {allPricesNull ? 'Scoped to your goals. No surprises.' : 'Fixed scope. No surprises.'}
+    {showFooterLink && (
+      <>
+        {' '}
+        <ArrowLink href="/pricing">See packages</ArrowLink>
+      </>
+    )}
+  </p>
+</section>
+
+<style>
+  .packages-section { padding-block: var(--section-y); }
+  .packages-head {
+    display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px;
+    max-width: var(--container); margin: 0 auto clamp(32px, 3vw, 48px); padding-inline: var(--gutter);
+  }
+  .packages-head h2 { margin-top: 16px; }
+  .packages-head h2 em { color: var(--lime); }
+  .currency-toggle { display: inline-flex; align-items: center; gap: 8px; }
+  .currency-label {
+    color: var(--muted); font-family: var(--mono); font-size: 12px;
+    letter-spacing: .14em; text-transform: uppercase;
+  }
+  .currency-toggle button {
+    min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px;
+    background: transparent; color: var(--text); font-family: var(--mono); font-size: 12px; cursor: pointer;
+    transition: background .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .currency-toggle button:hover { border-color: var(--lime); }
+  .currency-toggle button.active { background: var(--lime); border-color: var(--lime); color: var(--ink); font-weight: 700; }
+  .packages-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;
+    max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter);
+  }
+  .package-card {
+    position: relative; display: flex; flex-direction: column;
+    padding: 30px 28px 28px; border: 1px solid rgba(0,0,0,.08); border-radius: var(--radius-card);
+    background: #fff; color: #0b0b0b;
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), border-color .3s ease;
+  }
+  .package-card:hover { transform: translateY(-4px); border-color: rgba(0,0,0,.18); }
+  .package-badge {
+    position: absolute; top: 24px; right: 24px; padding: 6px 12px; border-radius: 999px;
+    background: var(--lime); color: var(--ink); font-family: var(--mono);
+    font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .package-label {
+    margin: 0; color: rgba(11,11,11,.55); font-family: var(--mono);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  }
+  .package-name { margin-top: 10px; color: #0b0b0b; font-size: clamp(22px, 1.8vw, 30px); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+  .package-price { margin-top: 14px; color: #0b0b0b; font-size: 24px; font-weight: 600; }
+  .package-turnaround { margin-top: 14px; align-self: flex-start; border-color: rgba(0,0,0,.14); color: #0b0b0b; }
+  .package-bullets { display: grid; gap: 10px; list-style: none; margin: 22px 0 26px; padding: 0; }
+  .package-bullets li { position: relative; padding-left: 28px; color: rgba(11,11,11,.72); font-size: 15px; line-height: 1.55; }
+  .package-bullets li::before {
+    content: "✓"; position: absolute; left: 0; top: 0; color: #42510a; font-weight: 700;
+  }
+  .package-cta {
+    margin-top: auto; min-height: 52px; background: #0b0b0b; color: #f4f1ea; border: 1px solid transparent;
+  }
+  .package-cta:hover { background: var(--lime); color: var(--ink); transform: translateY(-2px); }
+  .packages-footer {
+    max-width: var(--container); margin: 28px auto 0; padding-inline: var(--gutter);
+    color: var(--muted); font-size: 15px;
+  }
+  .packages-footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .packages-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 1023px) {
+    .packages-grid { grid-template-columns: 1fr; max-width: 560px; }
+  }
+</style>
+
+<script>
+  const initPackages = () => {
+  const STORAGE_KEY = 'ps-currency';
+  const pkgRoot = document.querySelector('.packages-section') as HTMLElement | null;
+  if (!pkgRoot || pkgRoot.dataset.bound) return;
+  pkgRoot.dataset.bound = '1';
+  const buttons = Array.from(document.querySelectorAll('[data-currency]'));
+  const priceSpans = Array.from(document.querySelectorAll('[data-price-amount]'));
+  const rates: Record<string, { symbol: string; rate: number; locale: string }> = {
+    USD: { symbol: '$', rate: 0.012, locale: 'en-US' },
+    EUR: { symbol: '€', rate: 0.011, locale: 'en-IE' },
+    GBP: { symbol: '£', rate: 0.0094, locale: 'en-GB' },
+    INR: { symbol: '₹', rate: 1, locale: 'en-IN' },
+  };
+  function applyCurrency(code: string) {
+    const currency = rates[code] ?? rates.INR;
+    buttons.forEach((btn) => {
+      const active = btn.getAttribute('data-currency') === code;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    priceSpans.forEach((span) => {
+      const amount = Number(span.getAttribute('data-price-amount'));
+      if (!amount) return;
+      const converted = Math.round(amount * currency.rate).toLocaleString(currency.locale);
+      span.textContent = `From ${currency.symbol}${converted}`;
+      if (document.documentElement.dataset.tier === '2') {
+        span.classList.remove('price-roll');
+        void span.offsetWidth;
+        span.classList.add('price-roll');
+      }
+    });
+    try { localStorage.setItem(STORAGE_KEY, code); } catch {}
+  }
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => applyCurrency(btn.getAttribute('data-currency') || 'USD'));
+  });
+  // Default: saved choice, else INR for Asia/Kolkata timezones or
+  // en-IN locales, else USD (Part 22).
+  let initial = 'USD';
+  try {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const locale = Intl.NumberFormat().resolvedOptions().locale.toLowerCase();
+    if (timeZone === 'Asia/Kolkata' || locale.startsWith('en-in')) initial = 'INR';
+  } catch {}
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && rates[saved]) initial = saved;
+  } catch {}
+  applyCurrency(initial);
+
+  // Part 28: package card tilt, max 4deg (tier 2, fine pointers).
+  if (document.documentElement.dataset.tier === '2' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.package-card').forEach((card) => {
+      const el = card as HTMLElement;
+      el.addEventListener('pointermove', (event) => {
+        const r = el.getBoundingClientRect();
+        const rx = ((event.clientY - r.top) / r.height - .5) * -8;
+        const ry = ((event.clientX - r.left) / r.width - .5) * 8;
+        el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  }
+  };
+  initPackages();
+  document.addEventListener('astro:page-load', initPackages);
+</script>

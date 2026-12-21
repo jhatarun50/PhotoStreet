@@ -1,43 +1,87 @@
 ---
 import { Image } from 'astro:assets';
-import { BRAND_MARQUEE_ROWS } from '../data/brands';
+import { BRANDS } from '../data/brands';
 ---
 
 <section class="brand-marquee" aria-labelledby="brands-heading">
-  <h2 class="sr-only" id="brands-heading">Brands we work with</h2>
+  <h2 class="sr-only" id="brands-heading">Brands we have worked with</h2>
+  <ul class="sr-only">
+    {BRANDS.map((brand) => <li>{brand.name}</li>)}
+  </ul>
+  <p class="brand-strip-label" aria-hidden="true">Brands we&rsquo;ve worked with</p>
   <div class="brand-marquee-window" aria-hidden="true">
-    {
-      BRAND_MARQUEE_ROWS.map((brands, rowIndex) => {
-        const repeatedBrands = [...brands, ...brands];
-        const trackDirection = rowIndex === 0 ? 'brand-marquee-left' : 'brand-marquee-right';
-        return (
-          <div class={'brand-marquee-track ' + trackDirection}>
-            {repeatedBrands.map((brand, index) => (
-              <div class={'brand-wordmark ' + brand.style}>
-                {brand.logo ? (
-                  <Image src={brand.logo} width={300} height={80} alt="" loading="lazy" decoding="async" />
-                ) : (
-                  <span>{brand.name}</span>
-                )}
-              </div>
-            ))}
+    <div class="brand-marquee-track brand-marquee-left">
+      {
+        [...BRANDS, ...BRANDS].map((brand) => (
+          <div class="brand-wordmark">
+            {brand.logo ? (
+              <Image src={brand.logo} width={300} height={80} alt="" loading="lazy" decoding="async" />
+            ) : (
+              <span>{brand.name}</span>
+            )}
           </div>
-        );
-      })
-    }
+        ))
+      }
+    </div>
   </div>
 </section>
 
 <script>
-  // Pause the marquee while its strip is off-screen (as in React).
-  const win = document.querySelector('.brand-marquee-window');
-  if (win) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => entry.target.classList.toggle('mw-paused', !entry.isIntersecting));
-      },
-      { rootMargin: '200px' },
-    );
-    io.observe(win);
-  }
+  const initBrands = () => {
+    const bw = window as unknown as { __psBrandAnim?: CSSAnimation; __psBrandsBound?: boolean };
+    const track = document.querySelector('.brand-marquee-track');
+    const anim = track?.getAnimations().find((a) => a instanceof CSSAnimation) as CSSAnimation | undefined;
+    if (anim) bw.__psBrandAnim = anim;
+    if (!bw.__psBrandsBound && anim && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      bw.__psBrandsBound = true;
+      let targetRate = 1;
+      let currentRate = 1;
+      let lastY = window.scrollY;
+      let lastT = performance.now();
+      window.addEventListener('scroll', () => {
+        const now = performance.now();
+        const vel = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastT);
+        targetRate = 1 + Math.min(.2, vel * .05);
+        lastY = window.scrollY;
+        lastT = now;
+      }, { passive: true });
+      const decayBrands = () => {
+        targetRate += (1 - targetRate) * .015;
+        currentRate += (targetRate - currentRate) * .12;
+        const current = bw.__psBrandAnim;
+        if (current && Math.abs(current.playbackRate - currentRate) > .001) current.playbackRate = currentRate;
+        requestAnimationFrame(decayBrands);
+      };
+      requestAnimationFrame(decayBrands);
+    }
+    const checkBrands = () => {
+      const winEl = document.querySelector('.brand-marquee-window') as HTMLElement | null;
+      if (!winEl) return;
+      const r = winEl.getBoundingClientRect();
+      const visible = r.bottom > -200 && r.top < window.innerHeight + 200;
+      winEl.classList.toggle('mw-paused', !visible);
+    };
+    let brandTick = false;
+    window.addEventListener('scroll', () => {
+      if (brandTick) return;
+      brandTick = true;
+      requestAnimationFrame(() => { brandTick = false; checkBrands(); });
+    }, { passive: true });
+    checkBrands();
+    const win = document.querySelector('.brand-marquee-window') as HTMLElement | null;
+    if (win && !win.dataset.bound) {
+      win.dataset.bound = '1';
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => entry.target.classList.toggle('mw-paused', !entry.isIntersecting));
+        },
+        { rootMargin: '200px' },
+      );
+      io.observe(win);
+      const regIO = (o: IntersectionObserver) => { const w = window as unknown as { __psIOs?: IntersectionObserver[] }; (w.__psIOs ??= []).push(o); };
+      regIO(io);
+    }
+  };
+  initBrands();
+  document.addEventListener('astro:page-load', initBrands);
 </script>

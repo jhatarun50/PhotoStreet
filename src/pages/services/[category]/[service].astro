@@ -1,0 +1,124 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import RelatedWork from '../../../components/RelatedWork.astro';
+import RelatedCases from '../../../components/RelatedCases.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import LandingLinks from '../../../components/LandingLinks.astro';
+import {
+  SERVICE_CATEGORIES,
+  categoryHref,
+  getRelatedSubs,
+  subHref,
+  type ServiceCategory,
+  type SubService,
+} from '../../../data/services';
+import { workBySub } from '../../../data/work';
+import { breadcrumbJsonLd, faqPageJsonLd, subServiceJsonLd } from '../../../data/schema';
+
+export async function getStaticPaths() {
+  return SERVICE_CATEGORIES.flatMap((category) =>
+    category.subs
+      .filter((sub) => sub.published)
+      .map((sub) => ({ params: { category: category.slug, service: sub.slug }, props: { category, sub } })),
+  );
+}
+
+interface Props {
+  category: ServiceCategory;
+  sub: SubService;
+}
+
+const { category, sub } = Astro.props as Props;
+const related = getRelatedSubs(sub).slice(0, 2);
+const href = subHref(category.slug, sub.slug);
+
+---
+
+<Base
+  title={`${sub.title} — PhotoStreets`}
+  description={sub.summary}
+  path={href}
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: category.title, href: categoryHref(category.slug) }, { label: sub.title }]} />
+      <span class="eyebrow" data-reveal><a href={categoryHref(category.slug)}>{category.title}</a></span>
+      <h1 class="subpage-title" data-reveal>{sub.title}</h1>
+      <p class="subpage-lede" data-reveal>{sub.summary}</p>
+      {sub.regionNote && <p class="region-note" data-reveal>Region: {sub.regionNote}</p>}
+
+      <section aria-labelledby="what-you-get-heading">
+        <h2 class="subpage-section-heading" id="what-you-get-heading" data-reveal>What you get</h2>
+        <ul class="service-included" data-reveal>
+          {sub.deliverables.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="ideal-for-heading">
+        <h2 class="subpage-section-heading" id="ideal-for-heading" data-reveal>Ideal for</h2>
+        <p class="ideal-for-card" data-reveal>{sub.idealFor}</p>
+      </section>
+
+      <section aria-labelledby="faq-heading">
+        <h2 class="subpage-section-heading" id="faq-heading" data-reveal>Frequently asked questions</h2>
+        <dl class="faq-list" data-reveal>
+          {
+            sub.faq.map((entry) => (
+              <div class="faq-item">
+                <dt>{entry.q}</dt>
+                <dd>{entry.a}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <RelatedWork
+        items={workBySub(category.slug, sub.id)}
+        headingId="sub-work-heading"
+        heading="Related work"
+      />
+
+      <RelatedCases categorySlug={category.slug} headingId="sub-cases-heading" />
+
+      {
+        related.length > 0 && (
+          <section aria-labelledby="related-services-heading">
+            <h2 class="subpage-section-heading" id="related-services-heading" data-reveal>Related services</h2>
+            <div class="other-services" data-reveal>
+              {related.map((item) => (
+                <a class="other-service-link" href={item.href}>
+                  <small>{item.category.title}</small>
+                  <strong>{item.sub.title}</strong>
+                  <span>{item.sub.summary}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <LandingLinks />
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+        <span class="subpage-cta-note">Tell us your goals — we reply within one business day.</span>
+      </div>
+    </main>
+    <Footer />
+    <JsonLd data={subServiceJsonLd(category, sub)} />
+    <JsonLd data={faqPageJsonLd(sub)} />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Services', path: '/services/' },
+        { name: category.title, path: categoryHref(category.slug) },
+        { name: sub.title, path: href },
+      ])}
+    />
+  </div>
+</Base>

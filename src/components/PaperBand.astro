@@ -1,0 +1,23 @@
+---
+// Part 16 light ("paper") band: one wrapper section for Process,
+// Packages and Founders. The [data-theme="paper"] tokens flip inside;
+// rounded 48px corners, −48px overlap with the dark neighbours, and a
+// subtle darker grain layer over the paper.
+---
+
+<div class="paper-band" data-theme="paper">
+  <slot />
+</div>
+
+<style>
+  .paper-band {
+    position: relative; z-index: 2; overflow: hidden;
+    margin-block: -48px; padding-block: calc(var(--section-y) + 24px);
+    border-radius: 48px; background: var(--bg); color: var(--text);
+  }
+  .paper-band::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+  }
+</style>

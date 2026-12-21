@@ -1,0 +1,203 @@
+---
+import Media from '../../components/Media.astro';
+import { caseAsset } from '../../data/assets';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { publishedCases, nextCase, type CaseStudy } from '../../data/case-studies';
+import { BRANDS } from '../../data/brands';
+import { SERVICE_CATEGORIES } from '../../data/services';
+import { getIndustry } from '../../data/industries';
+import { breadcrumbJsonLd } from '../../data/schema';
+
+export async function getStaticPaths() {
+  return publishedCases().map((study) => ({
+    params: { slug: study.slug },
+    props: { study },
+  }));
+}
+
+interface Props {
+  study: CaseStudy;
+}
+
+const { study } = Astro.props as Props;
+const brandName = BRANDS.find((brand) => brand.id === study.brandId)?.name;
+const categoryTitles = SERVICE_CATEGORIES.filter((category) => study.categoryIds.includes(category.slug)).map(
+  (category) => category.title,
+);
+const industryTitle = getIndustry(study.industryId)?.title;
+const realMetrics = study.metrics.filter((metric) => metric.isReal);
+const next = nextCase(study.slug);
+const nextBrand = next ? BRANDS.find((brand) => brand.id === next.brandId)?.name : undefined;
+
+const truncate = (text: string, max: number) =>
+  text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+
+const summaryRows: { label: string; value: string }[] = [
+  ...(brandName ? [{ label: 'Brand', value: brandName }] : []),
+  ...(categoryTitles.length ? [{ label: 'Services', value: categoryTitles.join(', ') }] : []),
+  ...(industryTitle ? [{ label: 'Industry', value: industryTitle }] : []),
+  { label: 'Year', value: study.year },
+  { label: 'Region', value: study.region },
+];
+---
+
+<Base
+  title={`${study.title} | PhotoStreets`}
+  description={truncate(study.summary, 155)}
+  path={`/case-studies/${study.slug}/`}
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Case Studies', href: '/case-studies/' }, { label: study.title }]} />
+      <span class="eyebrow" data-reveal><a href="/case-studies/">Case Studies</a></span>
+      <h1 class="subpage-title" data-reveal>{study.title}</h1>
+      <p class="subpage-lede" data-reveal>{study.summary}</p>
+      {study.sample && <p data-reveal><span class="sample-badge sample-badge--inline">SAMPLE</span></p>}
+
+      <div transition:name={`case-${study.slug}`} data-reveal>
+        <Media
+          asset={caseAsset(study.slug, 'Case study', study.title)}
+          class="subpage-hero-img"
+          sizes="(max-width: 900px) 92vw, 1152px"
+          widths={[480, 800, 1200, 1600]}
+        />
+      </div>
+
+      <dl class="case-summary-row" data-reveal>
+        {
+          summaryRows.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      {
+        realMetrics.length > 0 && (
+          <section aria-labelledby="case-results-heading">
+            <h2 class="subpage-section-heading" id="case-results-heading" data-reveal>Results</h2>
+            <div class="case-metrics" data-reveal>
+              {realMetrics.map((metric) => (
+                <div class="case-metric">
+                  <span class="case-metric-value" data-metric-value>{metric.value}</span>
+                  <span class="case-metric-label">{metric.label}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <section aria-labelledby="case-challenge-heading">
+        <h2 class="subpage-section-heading" id="case-challenge-heading" data-reveal>Challenge</h2>
+        <p class="case-text" data-reveal>{study.challenge}</p>
+      </section>
+
+      <section aria-labelledby="case-approach-heading">
+        <h2 class="subpage-section-heading" id="case-approach-heading" data-reveal>Approach</h2>
+        <p class="case-text" data-reveal>{study.approach}</p>
+      </section>
+
+      <section aria-labelledby="case-result-heading">
+        <h2 class="subpage-section-heading" id="case-result-heading" data-reveal>Result</h2>
+        <p class="case-text" data-reveal>{study.result}</p>
+      </section>
+
+      {
+        study.deliverables.length > 0 && (
+          <section aria-labelledby="case-deliverables-heading">
+            <h2 class="subpage-section-heading" id="case-deliverables-heading" data-reveal>Deliverables</h2>
+            <ul class="service-included" data-reveal>
+              {study.deliverables.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        study.galleryCount > 0 && (
+          <section aria-labelledby="case-gallery-heading">
+            <h2 class="subpage-section-heading" id="case-gallery-heading" data-reveal>Gallery</h2>
+            <div class="case-gallery" data-reveal>
+              {Array.from({ length: study.galleryCount }).map((_, index) => (
+                <Media
+                  asset={caseAsset(study.slug, 'Gallery', study.title, index)}
+                  sizes="(max-width: 900px) 92vw, 33vw"
+                  widths={[320, 480, 720, 960]}
+                />
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        next && (
+          <a class="case-next frame" href={`/case-studies/${next.slug}/`} data-reveal>
+            <span>
+              <small>Next case</small>
+              <strong>{next.title}</strong>
+              {nextBrand && <span class="case-next-brand">{nextBrand}</span>}
+            </span>
+            <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+        <span class="subpage-cta-note">Tell us your goals — we reply within one business day.</span>
+      </div>
+    </main>
+    <Footer />
+    <script>
+      const initCaseMetrics = () => {
+      // Part 28: real-metric count-up over 800ms (tier 2 only).
+      const metricEls = Array.from(document.querySelectorAll<HTMLElement>('[data-metric-value]'));
+      if ((metricEls[0] as HTMLElement | undefined)?.dataset.bound) return;
+      metricEls.forEach((el) => { el.dataset.bound = '1'; });
+      if (document.documentElement.dataset.tier === '2' && metricEls.length) {
+        const countIO = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            countIO.unobserve(entry.target);
+            const el = entry.target as HTMLElement;
+            const raw = el.textContent.trim();
+            const match = raw.match(/^([^\d]*)([\d.,]+)(.*)$/);
+            if (!match) return;
+            const target = Number(match[2].replace(/,/g, ''));
+            const decimals = (match[2].split('.')[1] || '').length;
+            const t0 = performance.now();
+            const step = (now: number) => {
+              const prog = Math.min(1, (now - t0) / 800);
+              const eased = 1 - Math.pow(1 - prog, 3);
+              el.textContent = match[1] + (target * eased).toFixed(decimals) + match[3];
+              if (prog < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          });
+        }, { threshold: .4 });
+        metricEls.forEach((el) => countIO.observe(el));
+        const regIO = (o: IntersectionObserver) => { const w = window as unknown as { __psIOs?: IntersectionObserver[] }; (w.__psIOs ??= []).push(o); };
+        regIO(countIO);
+      }
+      };
+      initCaseMetrics();
+      document.addEventListener('astro:page-load', initCaseMetrics);
+    </script>
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Case Studies', path: '/case-studies/' },
+        { name: study.title, path: `/case-studies/${study.slug}/` },
+      ])}
+    />
+  </div>
+</Base>

@@ -1,0 +1,256 @@
+---
+import Media from './Media.astro';
+import { filmstripAsset } from '../data/assets';
+import { WORK_ITEMS, workCategoryTitle } from '../data/work';
+
+// Filmstrip (Part 15, replaces the gallery marquee): 12 frames.
+// Desktop pins the section and scrubs the track (GSAP ScrollTrigger,
+// dynamic import on idle); mobile/reduced-motion uses native
+// horizontal scroll-snap. Heading kept from the gallery.
+const FRAMES = [...WORK_ITEMS, ...WORK_ITEMS.slice(0, 3)];
+const nn = (index: number) => String(index + 1).padStart(2, '0');
+const SHORT_LABELS: Record<string, string> = {
+  'product-photography': 'Product',
+  'fashion-photography': 'Fashion',
+  'model-photography': 'Fashion',
+  'lifestyle-photography': 'Lifestyle',
+  '360-photography': '360°',
+  'product-videography': 'Product',
+  'food-photography': 'Food',
+  'cosmetic-beauty-photography': 'Cosmetic',
+  'jewellery-photography': 'Jewellery',
+  'marketplace-photography': 'Marketplace',
+};
+---
+
+<section class="filmstrip-section" id="filmstrip" aria-labelledby="filmstrip-heading">
+  <div class="filmstrip-head" data-reveal>
+    <div>
+      <small class="eyebrow">MADE TO BE SEEN</small>
+      <h2 id="filmstrip-heading" data-split>A few frames from <em>the studio.</em></h2>
+    </div>
+  </div>
+
+  <div class="filmstrip-perf" aria-hidden="true"></div>
+  <div class="filmstrip-viewport" data-filmstrip-viewport>
+    <div class="filmstrip-track" data-filmstrip-track>
+      {
+        FRAMES.map((frame, i) => (
+          <figure class="film-frame" data-film-frame style={`--i:${i % 6}`}>
+            <Media
+              asset={filmstripAsset(i, SHORT_LABELS[frame.subId] ?? 'Product', frame.title)}
+              sizes="(max-width: 1023px) 240px, 320px"
+              widths={[320, 480, 720, 960]}
+            />
+            <span class="film-count" aria-hidden="true">{nn(i)} / 36</span>
+            <figcaption class="film-caption">{workCategoryTitle(frame)}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+  <div class="filmstrip-progress" aria-hidden="true"><i data-filmstrip-progress /></div>
+</section>
+
+<style>
+  .filmstrip-section { padding-block: var(--section-y); overflow: clip; }
+  .filmstrip-head { max-width: var(--container); margin: 0 auto clamp(32px, 3vw, 48px); padding-inline: var(--gutter); }
+  .filmstrip-head h2 { margin-top: 16px; }
+  .filmstrip-head h2 em { color: var(--lime); }
+  .filmstrip-perf {
+    height: 20px; pointer-events: none; max-width: var(--container); margin-inline: auto;
+    padding-inline: var(--gutter); background-clip: content-box;
+    background-image: radial-gradient(ellipse 5px 5px at 50% 50%, rgba(255,255,255,.06) 98%, transparent 100%);
+    background-size: 20px 20px; background-repeat: repeat-x;
+  }
+  .filmstrip-viewport { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .filmstrip-viewport::-webkit-scrollbar { display: none; }
+  .filmstrip-viewport.is-native { overflow-x: auto !important; scroll-snap-type: x mandatory; }
+  .filmstrip-track {
+    display: flex; gap: 24px; width: max-content;
+    padding: 26px max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  }
+  .film-frame {
+    position: relative; flex: 0 0 clamp(240px, 17vw, 320px); aspect-ratio: 4 / 5; margin: 0; overflow: hidden;
+    scroll-snap-align: center; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-2);
+  }
+  .film-frame picture { display: block; width: 100%; height: 100%; }
+  .film-frame img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(1); transform: scale(1);
+    transition: filter .5s ease, transform .5s ease;
+  }
+  .film-frame.is-centre img { filter: grayscale(0); transform: scale(1.04); }
+  .film-count {
+    position: absolute; top: 12px; left: 14px; z-index: 2; color: #fff;
+    padding: 4px 8px; border-radius: 999px; background: rgba(7,7,7,.55);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .1em;
+     
+  }
+  .film-caption {
+    position: absolute; left: 14px; bottom: 12px; z-index: 2;
+    padding: 4px 8px; border-radius: 999px; background: rgba(7,7,7,.55); color: #fff;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+     
+  }
+  .filmstrip-progress {
+    width: min(var(--container), 100%); margin-inline: auto; height: 2px;
+    background: rgba(255,255,255,.12); transition: opacity .45s ease;
+  }
+  .filmstrip-progress i {
+    display: block; height: 100%; transform: scaleX(0); transform-origin: left center;
+    background: color-mix(in oklab, var(--lime) 60%, transparent);
+  }
+  @media (min-width: 1024px) {
+    /* Pinned section fills the viewport height so no empty strip
+       shows below the frames while pinned (pin-spacing on). */
+    .filmstrip-section { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; }
+    .filmstrip-head, .filmstrip-perf { align-self: center; width: 100%; }
+    .filmstrip-progress { align-self: center; }
+    .filmstrip-viewport { width: 100%; overflow: hidden; scroll-snap-type: none; }
+    .filmstrip-viewport.is-native { overflow-x: auto; scroll-snap-type: x mandatory; }
+  }
+  @media (max-width: 1023px) {
+    .film-frame { flex-basis: clamp(240px, 17vw, 320px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .film-frame img { transition: none; }
+  }
+  html:not([data-tier="0"]) .film-frame:hover img,
+  html:not([data-tier="0"]) .film-frame:focus-within img { filter: grayscale(0); }
+  .film-frame.is-centre .film-count { animation: countRoll .45s cubic-bezier(.16, 1, .3, 1); }
+  @keyframes countRoll { from { opacity: 0; transform: translateY(-70%); } }
+  html[data-tier="2"] .filmstrip-viewport { position: relative; }
+  html[data-tier="2"] .filmstrip-viewport::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 140px; z-index: 4; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(200,255,46,.10), transparent);
+    transform: translateX(-20vw);
+    animation: leakSweep linear both; animation-timeline: scroll(root); animation-range: 0 70%;
+  }
+  @keyframes leakSweep { to { transform: translateX(120vw); } }
+</style>
+
+<script>
+  const initFilmstrip = () => {
+  const section = document.querySelector('.filmstrip-section');
+  const viewport = document.querySelector('[data-filmstrip-viewport]');
+  const track = document.querySelector('[data-filmstrip-track]');
+  const bar = document.querySelector('[data-filmstrip-progress]');
+  if (section && viewport && track) {
+    if ((section as HTMLElement).dataset.bound) return;
+    (section as HTMLElement).dataset.bound = '1';
+    const frames = Array.from(section.querySelectorAll('[data-film-frame]'));
+    const setCentre = () => {
+      const vr = viewport.getBoundingClientRect();
+      let best = 0;
+      let bestDist = Infinity;
+      frames.forEach((frame, i) => {
+        const r = frame.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - (vr.left + vr.width / 2));
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      frames.forEach((frame, i) => frame.classList.toggle('is-centre', i === best));
+    };
+    let ticking = false;
+    viewport.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        setCentre();
+        if (bar instanceof HTMLElement) {
+          const max = viewport.scrollWidth - viewport.clientWidth;
+          const progress = max > 0 ? viewport.scrollLeft / max : 0;
+          bar.style.transform = `scaleX(${progress})`;
+          if (bar.parentElement instanceof HTMLElement) {
+            bar.parentElement.style.opacity = progress >= 0.999 ? '0' : '1';
+          }
+        }
+      });
+    }, { passive: true });
+    setCentre();
+
+    const startGsap = async () => {
+      try {
+        const gsap = (await import('gsap')).default;
+        const ScrollTrigger = (await import('gsap/ScrollTrigger')).ScrollTrigger;
+        gsap.registerPlugin(ScrollTrigger);
+        (window as unknown as { __psGsap?: unknown }).__psGsap = gsap;
+        (window as unknown as { __psST?: unknown }).__psST = ScrollTrigger;
+        const lenis = (window as unknown as { __lenis?: { on: (e: string, fn: () => void) => void } }).__lenis;
+        lenis?.on('scroll', ScrollTrigger.update);
+        // Part 28: gsap.matchMedia scopes the pin to desktop fine
+        // pointers with motion allowed; tier is a dataset condition
+        // checked inside (and torn down via tier:change below).
+        const mm = gsap.matchMedia();
+        mm.add("(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+          if (document.documentElement.dataset.tier !== '2') {
+            viewport.classList.add('is-native');
+            return;
+          }
+          const tween = gsap.to(track, {
+            x: () => -Math.max(0, track.scrollWidth - window.innerWidth),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              pin: true,
+              pinType: 'transform',
+              pinSpacing: true,
+              ignoreMobileResize: true,
+              scrub: 1,
+              anticipatePin: 1,
+              end: () => `+=${section.offsetHeight + window.innerWidth * 2}`,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                if (bar instanceof HTMLElement) bar.style.transform = `scaleX(${self.progress})`;
+                setCentre();
+              },
+              onLeave: () => {
+                if (bar instanceof HTMLElement && bar.parentElement instanceof HTMLElement) {
+                  bar.parentElement.style.opacity = '0';
+                }
+              },
+              onEnterBack: () => {
+                if (bar instanceof HTMLElement && bar.parentElement instanceof HTMLElement) {
+                  bar.parentElement.style.opacity = '1';
+                }
+              },
+            },
+          });
+          const fw = window as unknown as {
+            __psFilmTween?: { scrollTrigger?: { kill: () => void }; kill: () => void };
+            __psFilmBound?: boolean;
+            __psFilmMM?: { revert: () => void };
+          };
+          fw.__psFilmMM?.revert();
+          fw.__psFilmMM = mm;
+          fw.__psFilmTween = tween;
+          if (!fw.__psFilmBound) {
+            fw.__psFilmBound = true;
+            window.addEventListener('tier:change', () => {
+              try { fw.__psFilmTween?.scrollTrigger?.kill(); fw.__psFilmTween?.kill(); } catch {}
+              document.querySelector('[data-filmstrip-viewport]')?.classList.add('is-native');
+            });
+            document.addEventListener('astro:before-swap', () => {
+              try { fw.__psFilmMM?.revert(); } catch {}
+            });
+          }
+          return () => {
+            try { tween.scrollTrigger?.kill(); tween.kill(); } catch {}
+          };
+        });
+      } catch {
+        viewport.classList.add('is-native');
+        setCentre();
+      }
+    };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(startGsap, { timeout: 2000 });
+    } else {
+      window.setTimeout(startGsap, 200);
+    }
+  }
+  };
+  initFilmstrip();
+  document.addEventListener('astro:page-load', initFilmstrip);
+</script>

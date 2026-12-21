@@ -1,3 +1,13 @@
-# Hashed build assets can be cached forever (Cloudflare Pages / Netlify syntax).
+# Part 25: cache + Early Hints (Cloudflare Pages / Netlify syntax).
+# Hashed build assets can be cached forever; HTML always revalidates
+# (bfcache-safe: no no-store). Fonts live at stable /fonts/ URLs so
+# they can be Early-Hinted here and preloaded in <head>.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Link: </fonts/inter-tight-subset.woff2>; rel="preload"; as="font"; type="font/woff2"; crossorigin, </fonts/instrument-serif-italic-subset.woff2>; rel="preload"; as="font"; type="font/woff2"; crossorigin

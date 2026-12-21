@@ -1,0 +1,444 @@
+---
+import { REELS } from '../data/reels';
+const realVideoObjects = REELS.map((reel, i) => ({ reel, asset: reelAsset(i, reel.title, reel.duration) }))
+  .filter(({ asset }) => hasRealVideo(asset.id))
+  .map(({ reel, asset }) =>
+    videoObjectJsonLd({
+      title: reel.title,
+      description: reel.description,
+      poster: realImageUrl(asset.id) ?? '',
+      mp4: realVideoUrl(asset.id) ?? '',
+      duration: reel.duration,
+      uploadDate: reel.uploadDate,
+    }),
+  );
+import Media from './Media.astro';
+import { reelAsset, hasRealVideo, realImageUrl, realVideoUrl } from '../data/assets';
+import { bookingUrl } from '../data/site';
+import JsonLd from './JsonLd.astro';
+import { videoObjectJsonLd } from '../data/schema';
+---
+
+{
+  REELS.length > 0 && (
+    <section class="reels-section" id="reels" aria-labelledby="reels-heading">
+      <div class="reels-head">
+        <div>
+          <small class="eyebrow">REELS</small>
+          <h2 id="reels-heading">Made to stop the <em>scroll.</em></h2>
+        </div>
+        <div class="reels-head-right">
+          <p class="reels-hint">Hover to play · tap on mobile</p>
+          <div class="reels-nav">
+            <button type="button" data-reels-prev aria-label="Scroll reels back">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+            </button>
+            <button type="button" data-reels-next aria-label="Scroll reels forward">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reels-perf" aria-hidden="true" />
+
+      <div class="reels-rail-wrap">
+        <div class="reels-rail" data-reels-rail data-cursor="Drag" tabindex="0" aria-label="Reels rail">
+          {REELS.map((reel, reelIndex) => (
+            <article class="reel-card frame" data-reel-card data-cursor="Play" tabindex="0" style={`--i:${reelIndex}`} aria-label={`${reel.title} reel`} data-duration-s={reel.duration.split(':').reduce((acc, part, i, arr) => acc + Number(part) * (arr.length - 1 - i === 1 ? 60 : 1), 0)}>
+              <Media
+                asset={reelAsset(reelIndex, reel.title, reel.duration)}
+                sizes="(max-width: 767px) 72vw, 264px"
+                widths={[320, 480, 720]}
+              >
+                <button type="button" class="reel-play" data-reel-play aria-label="Play preview" aria-pressed="false">
+                  <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4 L16 10 L6 16 Z" fill="currentColor" /></svg>
+                </button>
+                {hasRealVideo(reelAsset(reelIndex, reel.title, reel.duration).id) && (
+                  <>
+                    <span class="reel-tag">
+                      <span class="reel-dot" style={`background:${reel.tint}`} aria-hidden="true" />
+                      {reel.tagShort}
+                    </span>
+                    <span class="reel-bottom">
+                      <span class="reel-copy">
+                        <span class="reel-title">{reel.title}</span>
+                        <span class="reel-desc">{reel.description}</span>
+                      </span>
+                      <span class="reel-duration">{reel.duration}</span>
+                    </span>
+                    <span class="reel-progress" aria-hidden="true"><i data-reel-progress /></span>
+                  </>
+                )}
+              </Media>
+            </article>
+          ))}
+          <a class="reel-endcard" href={bookingUrl} aria-label="Want reels like these? Book a call">
+            <span>Want reels like these?</span>
+            <span class="reel-end-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+    </section>
+  )
+}
+
+{realVideoObjects.length > 0 && (
+  <JsonLd data={{ '@context': 'https://schema.org', '@graph': realVideoObjects }} />
+)}
+
+<style>
+  .reels-section { padding-block: var(--section-y); overflow: clip; }
+  .reels-head {
+    display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px;
+    max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); margin-bottom: 32px;
+  }
+  .reels-head h2 { margin-top: 16px; }
+  .reels-head h2 em { color: var(--lime); }
+  .reels-hint {
+    margin: 0; color: var(--muted); font-family: var(--mono);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  }
+  .reels-head-right { display: flex; align-items: center; gap: 20px; }
+  @media (hover: none) {
+    .reels-hint { display: none; }
+  }
+  .reels-perf {
+    height: 20px; pointer-events: none;
+    padding-left: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    background-clip: content-box;
+    background-image: radial-gradient(ellipse 5px 5px at 50% 50%, rgba(255,255,255,.06) 98%, transparent 100%);
+    background-size: 20px 20px; background-repeat: repeat-x;
+  }
+  .reels-rail-wrap { position: relative; }
+  .reels-rail {
+    display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scroll-padding-left: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    padding: 22px var(--gutter) 26px;
+    padding-left: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    scrollbar-width: none; cursor: grab;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  }
+  .reels-rail::-webkit-scrollbar { display: none; }
+  .reels-rail.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+  .reel-card {
+    position: relative; flex: 0 0 auto; width: clamp(200px, 14vw, 250px); aspect-ratio: 9 / 16;
+    scroll-snap-align: start; overflow: hidden; border: 1px solid var(--line);
+    border-radius: var(--radius-md); background: var(--surface-2);
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+  }
+  .reel-card:hover, .reel-card:focus-visible { transform: translateY(-6px); }
+  html.js[data-tier="2"] .reel-card { opacity: 0; transform: translateY(24px); clip-path: inset(0 0 100% 0); }
+  html.js[data-tier="2"] .reel-card.inview {
+    opacity: 1; transform: none; clip-path: inset(0 0 0 0);
+    animation: reelRise .6s var(--ease-out) calc(var(--i, 0) * 60ms) backwards;
+  }
+  html.js[data-tier="2"] .reel-card.inview:hover { transform: translateY(-6px); }
+  @keyframes reelRise { from { opacity: 0; transform: translateY(24px); clip-path: inset(0 0 100% 0); } }
+  .reel-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .reel-play {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3;
+    width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
+    background: rgba(7,7,7,.55); color: #fff; display: none;
+    align-items: center; justify-content: center; cursor: pointer;
+  }
+  .reel-card.is-blocked .reel-play { display: inline-flex; }
+  .reel-card:has(.ph--video) .reel-play { display: inline-flex; width: 64px; height: 64px; }
+  .reel-card.is-playing .reel-play { display: none; }
+  .reel-card:has(.ph--video) .reel-progress { display: none; }
+  .reel-play::after {
+    content: ""; position: absolute; inset: -6px; border-radius: 50%;
+    border: 1px solid rgba(200,255,46,.7); animation: reelPulse 2.4s ease-out infinite;
+  }
+  @keyframes reelPulse { 0% { transform: scale(.85); opacity: .9; } 70%, 100% { transform: scale(1.25); opacity: 0; } }
+  .reel-play { position: absolute; z-index: 5; }
+  .reel-tag {
+    position: absolute; top: 12px; left: 12px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 7px; max-width: calc(100% - 24px);
+    padding: 4px 8px; border-radius: 999px; background: rgba(7,7,7,.55); color: #fff;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  
+  }
+  .reel-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; }
+  .reel-bottom {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    padding: 44px 14px 14px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.72));
+  }
+  .reel-copy { min-width: 0; }
+  .reel-title { display: block; color: #fff; font-size: 18px; font-weight: 600; line-height: 1.25; }
+  .reel-desc {
+    display: block; margin-top: 4px; max-width: 100%; color: rgba(255,255,255,.78);
+    font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .reel-duration { flex: none; color: rgba(255,255,255,.85); font-family: var(--mono); font-size: 12px; letter-spacing: .06em; }
+  .reel-progress { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 2px; background: rgba(255,255,255,.18); }
+  .reel-progress i { display: block; height: 100%; background: var(--lime); transform: scaleX(0); transform-origin: left center; }
+  .reel-endcard {
+    flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+    width: clamp(200px, 14vw, 250px); aspect-ratio: 9 / 16; scroll-snap-align: start;
+    padding: 22px; border-radius: var(--radius-md); background: var(--lime); color: var(--ink);
+    font-size: 26px; font-weight: 600; line-height: 1.2; text-decoration: none;
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+  }
+  .reel-endcard:hover, .reel-endcard:focus-visible { transform: translateY(-6px); }
+  .reel-end-arrow { font-size: 34px; }
+  .reels-nav { display: flex; gap: 10px; }
+  .reels-nav button {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text);
+    transition: border-color .25s ease, color .25s ease;
+  }
+  .reels-nav button:hover { border-color: var(--lime); color: var(--lime); }
+</style>
+
+<script>
+  const initReels = () => {
+  const rail = document.querySelector('[data-reels-rail]');
+  if (rail instanceof HTMLElement) {
+    if (rail.dataset.bound) return;
+    rail.dataset.bound = '1';
+    const cards = Array.from(rail.querySelectorAll('[data-reel-card]'));
+    const videos = cards.map((card) => card.querySelector('video'));
+    const pick = (card: Element) => card.querySelector('video') as HTMLVideoElement | null;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const posterOnly = reduced || Boolean(conn?.saveData) || document.documentElement.dataset.tier === '0';
+    const mobileLike = () => window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+    const fineHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    function ensureSource(card: Element, force = false) {
+      const video = pick(card);
+      if (!video || video.dataset.loaded || (posterOnly && !force)) return;
+      if (video.querySelector('source')) { video.dataset.loaded = '1'; return; }
+      video.dataset.loaded = '1';
+      const webm = document.createElement('source');
+      webm.src = video.dataset.webm || '';
+      webm.type = 'video/webm';
+      const mp4 = document.createElement('source');
+      mp4.src = video.dataset.mp4 || '';
+      mp4.type = 'video/mp4';
+      video.append(webm, mp4);
+      video.load();
+    }
+    function pauseCard(card: Element) {
+      const video = pick(card);
+      video?.pause();
+      card.classList.remove('is-playing');
+    }
+    function unloadCard(card: Element) {
+      const video = pick(card);
+      if (!video) return;
+      video.pause();
+      card.classList.remove('is-playing');
+      video.querySelectorAll('source').forEach((s) => s.remove());
+      delete video.dataset.loaded;
+      video.load();
+    }
+    function playExclusive(card: Element, force = false) {
+      cards.forEach((other) => { if (other !== card) pauseCard(other); });
+      ensureSource(card, force);
+      if (posterOnly && !force) return;
+      const video = pick(card);
+      if (!video) return;
+      card.classList.add('is-playing');
+      void video.play().then(() => {
+        card.classList.remove('is-blocked');
+      }).catch(() => {
+        // Autoplay rejected (e.g. iOS Low Power Mode): keep the poster
+        // and surface the explicit play button.
+        card.classList.remove('is-playing');
+        card.classList.add('is-blocked');
+      });
+    }
+
+    videos.forEach((video, i) => {
+      if (!video) return;
+      const bar = cards[i].querySelector('[data-reel-progress]') as HTMLElement | null;
+      video.addEventListener('timeupdate', () => {
+        if (bar && video.duration) bar.style.transform = `scaleX(${video.currentTime / video.duration})`;
+      });
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.intersectionRatio >= .6) {
+          ensureSource(entry.target);
+          if (mobileLike()) playExclusive(entry.target);
+        } else if (mobileLike()) {
+          pauseCard(entry.target);
+        }
+      });
+    }, { root: rail, threshold: [0, .6, 1] });
+    cards.forEach((card) => io.observe(card));
+
+    const riseIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('inview');
+          riseIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .15 });
+    cards.forEach((card) => riseIO.observe(card));
+    // Fallback trigger: IO can miss jumps into a content-visibility
+    // section; a throttled rect check on scroll guarantees the rise.
+    const checkRise = () => {
+      cards.forEach((card) => {
+        if (card.classList.contains('inview')) return;
+        const r = card.getBoundingClientRect();
+        if (r.bottom > -80 && r.top < window.innerHeight + 80 && r.right > -80 && r.left < window.innerWidth + 80) {
+          card.classList.add('inview');
+        }
+      });
+    };
+    let riseTick = false;
+    window.addEventListener('scroll', () => {
+      if (riseTick) return;
+      riseTick = true;
+      requestAnimationFrame(() => { riseTick = false; checkRise(); });
+    }, { passive: true });
+    window.setTimeout(checkRise, 400);
+
+    // Part 25: more than one viewport away -> pause, drop the
+    // sources and reset the element so no bandwidth is held.
+    const viewportIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) ensureSource(entry.target);
+        else unloadCard(entry.target);
+      });
+    }, { rootMargin: '100% 0px 100% 0px' });
+    cards.forEach((card) => viewportIO.observe(card));
+    const regIO = (o: IntersectionObserver) => { const w = window as unknown as { __psIOs?: IntersectionObserver[] }; (w.__psIOs ??= []).push(o); };
+    regIO(io); regIO(riseIO); regIO(viewportIO);
+
+    if (posterOnly) cards.forEach((card) => card.classList.add('is-blocked'));
+    const setStory = (card: Element, running: boolean) => {
+      card.classList.toggle('is-running', running);
+      const btn = card.querySelector('[data-reel-play]');
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(!running));
+        btn.setAttribute('aria-label', running ? 'Pause preview' : 'Play preview');
+      }
+      if (running) card.dataset.storyLast = String(performance.now());
+    };
+    if (document.documentElement.dataset.tier === '2') {
+      const storyIO = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.target.classList.contains('is-paused')) return;
+          setStory(entry.target, entry.isIntersecting);
+        });
+      }, { threshold: .3 });
+      const regIO2 = (o: IntersectionObserver) => { const w = window as unknown as { __psIOs?: IntersectionObserver[] }; (w.__psIOs ??= []).push(o); };
+      regIO2(storyIO);
+      cards.forEach((card) => storyIO.observe(card));
+    }
+    window.setInterval(() => {
+      cards.forEach((card) => {
+        if (!card.classList.contains('is-running') || card.classList.contains('is-paused')) return;
+        const tc = card.querySelector('[data-ph-timecode]');
+        if (!tc) return;
+        const now = performance.now();
+        const last = Number(card.dataset.storyLast || now);
+        const pace = card.matches(':hover') ? 1.6 : 1;
+        const elapsed = Number(card.dataset.storyElapsed || 0) + (now - last) * pace;
+        card.dataset.storyElapsed = String(elapsed);
+        card.dataset.storyLast = String(now);
+        const cycle = card.matches(':hover') ? 3000 : 4800;
+        const total = Number(card.dataset.durationS || 12);
+        const secs = Math.floor(((elapsed % cycle) / cycle) * total);
+        tc.textContent = '00:' + String(secs).padStart(2, '0') + ' / 00:' + String(total).padStart(2, '0');
+      });
+    }, 120);
+    cards.forEach((card) => {
+      card.querySelector('[data-reel-play]')?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (card.querySelector('.ph--video')) {
+          const paused = card.classList.toggle('is-paused');
+          setStory(card, !paused);
+          if (!paused) card.dataset.storyLast = String(performance.now());
+          return;
+        }
+        const video = pick(card);
+        if (video && !video.paused) pauseCard(card);
+        else playExclusive(card, true);
+      });
+    });
+
+    cards.forEach((card) => {
+      card.addEventListener('pointerenter', () => { if (fineHover() && !mobileLike()) playExclusive(card); });
+      card.addEventListener('pointerleave', () => { if (fineHover() && !mobileLike()) pauseCard(card); });
+      card.addEventListener('focusin', () => playExclusive(card));
+      card.addEventListener('focusout', (event) => {
+        if (!card.contains(event.relatedTarget as Node)) pauseCard(card);
+      });
+    });
+
+    const visW = window as unknown as { __psReelsVisBound?: boolean };
+    if (!visW.__psReelsVisBound) {
+      visW.__psReelsVisBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) document.querySelectorAll('video').forEach((v) => v?.pause());
+      });
+    }
+
+    // Drag-to-scroll (desktop pointer) with release inertia.
+    let inertiaRaf = 0;
+    rail.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      if ((event.target as Element).closest('a')) return;
+      cancelAnimationFrame(inertiaRaf);
+      const startX = event.clientX;
+      const startScroll = rail.scrollLeft;
+      let dragging = false;
+      let lastX = event.clientX, lastT = performance.now(), velocity = 0;
+      const move = (e: PointerEvent) => {
+        const dx = e.clientX - startX;
+        if (!dragging && Math.abs(dx) > 4) { dragging = true; rail.classList.add('is-dragging'); }
+        if (dragging) {
+          rail.scrollLeft = startScroll - dx;
+          const now = performance.now();
+          const dt = Math.max(1, now - lastT);
+          velocity = ((e.clientX - lastX) / dt) * 16;
+          lastX = e.clientX;
+          lastT = now;
+        }
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        rail.classList.remove('is-dragging');
+        if (dragging && Math.abs(velocity) > 1) {
+          const glide = () => {
+            rail.scrollLeft -= velocity;
+            velocity *= .94;
+            if (Math.abs(velocity) > .5) inertiaRaf = requestAnimationFrame(glide);
+          };
+          inertiaRaf = requestAnimationFrame(glide);
+        }
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
+
+    const step = () => {
+      const card = cards[0] as HTMLElement | undefined;
+      return card ? card.offsetWidth + 18 : 280;
+    };
+    rail.parentElement?.querySelector('[data-reels-prev]')?.addEventListener('click', () => {
+      rail.scrollBy({ left: -step(), behavior: reduced ? 'auto' : 'smooth' });
+    });
+    rail.parentElement?.querySelector('[data-reels-next]')?.addEventListener('click', () => {
+      rail.scrollBy({ left: step(), behavior: reduced ? 'auto' : 'smooth' });
+    });
+  }
+  };
+  initReels();
+  document.addEventListener('astro:page-load', initReels);
+</script>

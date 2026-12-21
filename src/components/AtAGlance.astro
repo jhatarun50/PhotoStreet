@@ -1,0 +1,423 @@
+---
+import ArrowLink from './ArrowLink.astro';
+import { GLANCE } from '../data/glance';
+---
+
+<section class="at-a-glance" aria-labelledby="at-a-glance-heading" data-glance>
+  <div class="at-a-glance-inner">
+    <header class="at-a-glance-head" data-reveal>
+      <small class="eyebrow">AT A GLANCE</small>
+      <h2 id="at-a-glance-heading" data-split>{GLANCE.brandName} in <em>short.</em></h2>
+    </header>
+
+    <dl class="glance">
+      <div class="g-card g-card--who spotlight" style="--gi:0">
+        <dt class="eyebrow">Who we are</dt>
+        <dd>
+          <span class="glance-num" aria-hidden="true" data-glance-count data-count-to={GLANCE.yearsCount}>{GLANCE.years}</span>
+          <span class="glance-num-label" aria-hidden="true">YEARS IN THE STUDIO</span>
+          <p class="g-text">
+            <strong>{GLANCE.brandName}</strong> is a photography and digital studio with
+            <strong>{GLANCE.years} years</strong> of experience, shooting and building for brands that sell online.
+          </p>
+        </dd>
+      </div>
+
+      <div class="g-card g-card--where spotlight" style="--gi:1">
+        <dt class="eyebrow">Where we are</dt>
+        <dd>
+          <span class="glance-pin" aria-hidden="true"></span>
+          <address class="glance-address">
+            {GLANCE.addressLines.map((line) => <span>{line}</span>)}
+          </address>
+          <p class="g-text">
+            {GLANCE.whereText} <a href={GLANCE.phoneHref}>{GLANCE.phoneDisplay}</a>
+          </p>
+          <p class="g-maps-link">
+            <ArrowLink href={GLANCE.mapsUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps</ArrowLink>
+          </p>
+          <p class="g-chips" aria-hidden="true">
+            {GLANCE.serviceAreaChips.map((chip) => <span class="tag">{chip}</span>)}
+          </p>
+        </dd>
+      </div>
+
+      <div class="g-card g-card--what spotlight" style="--gi:2">
+        <dt class="eyebrow">What we do</dt>
+        <dd>
+          <p class="g-text">
+            {
+              GLANCE.whatSegments.map((segment) =>
+                segment.href ? <a href={segment.href}>{segment.text}</a> : <>{segment.text}</>,
+              )
+            }
+          </p>
+          <ul class="glance-cats">
+            {
+              GLANCE.categoryPills.map((pill) => (
+                <li>
+                  <a class="glance-cat-pill" href={pill.href}>
+                    <span class="glance-cat-dot" style={`background:${pill.tint}`} aria-hidden="true" />
+                    {pill.title}
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+
+      <div class="g-card g-card--delivery spotlight" style="--gi:3">
+        <dt class="eyebrow">Delivery format</dt>
+        <dd>
+          <p class="g-text">{GLANCE.deliveryText}</p>
+          <span class="glance-tray" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="g-chips" aria-hidden="true">
+            {GLANCE.deliveryChips.map((chip) => <span class="tag">{chip}</span>)}
+          </p>
+        </dd>
+      </div>
+
+      <div class="g-card g-card--how spotlight" style="--gi:4">
+        <dt class="eyebrow">How it works</dt>
+        <dd>
+          <ol class="glance-steps">
+            {
+              GLANCE.steps.map((line, index) => (
+                <li class="glance-step" tabindex="0">
+                  <span class="glance-step-num" aria-hidden="true">{index + 1}</span>
+                  <span class="glance-step-text">
+                    {line}
+                    {index === GLANCE.steps.length - 1 && (
+                      <span class="glance-step-chips" aria-hidden="true">
+                        <span class="tag">Drive</span>
+                        <span class="tag">WeTransfer</span>
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+        </dd>
+      </div>
+
+      <div class="g-card g-card--ship spotlight" style="--gi:5">
+        <dt class="eyebrow">Ship-in across India</dt>
+        <dd>
+          <p class="g-text">{GLANCE.shipText}</p>
+          <svg class="glance-route" viewBox="0 0 520 90" aria-hidden="true" data-glance-route>
+            <path
+              class="glance-route-path"
+              d="M20 65 C 130 20, 230 80, 260 45 S 420 25, 500 45"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-dasharray="6 6"
+              stroke-linecap="round"
+            />
+            <circle class="glance-route-node" cx="20" cy="65" r="5" />
+            <circle class="glance-route-node" cx="260" cy="45" r="5" />
+            <circle class="glance-route-node" cx="380" cy="35" r="5" />
+            <circle class="glance-route-node" cx="500" cy="45" r="5" />
+            <circle class="glance-route-dot" r="5">
+              <animateMotion dur="6s" repeatCount="indefinite" path="M20 65 C 130 20, 230 80, 260 45 S 420 25, 500 45" />
+            </circle>
+          </svg>
+          <span class="glance-route-labels" aria-hidden="true">
+            <span>Your city</span>
+            <span>Gurugram studio</span>
+            <span>Online preview</span>
+            <span>Final files</span>
+          </span>
+        </dd>
+      </div>
+
+      <div class="g-card g-card--pricing spotlight" style="--gi:6">
+        <dt class="eyebrow">Pricing basis</dt>
+        <dd>
+          <p class="g-text">{GLANCE.pricingText}</p>
+          {GLANCE.turnaround && <p class="g-text">{GLANCE.turnaround}</p>}
+          <a class="btn btn-primary glance-cta" href="/#contact">Get a quote</a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .at-a-glance { padding-block: var(--section-y); }
+  .at-a-glance-inner { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+  .at-a-glance-head h2 { margin-top: 16px; }
+  .at-a-glance h2 em { color: var(--lime); }
+
+  .glance {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px;
+    align-items: stretch; margin-top: clamp(28px, 3vw, 44px);
+  }
+  .g-card {
+    position: relative; overflow: hidden; min-height: 200px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+    padding: clamp(22px, 2.2vw, 32px); contain: layout style;
+    transition: transform .35s var(--ease-out), border-color .3s ease;
+  }
+  .g-card::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--lime) 12%, transparent), transparent 65%);
+  }
+  .g-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,.10) 50%, transparent 60%);
+    transform: translateX(-120%);
+  }
+  .g-card > dt, .g-card > dd { position: relative; z-index: 1; }
+  @media (hover: hover) {
+    html:not([data-tier="0"]) .g-card:hover { transform: translateY(-4px); border-color: color-mix(in oklab, var(--lime) 30%, transparent); }
+    html:not([data-tier="0"]) .g-card:hover::before { opacity: 1; }
+    html:not([data-tier="0"]) .g-card:hover::after { transform: translateX(120%); transition: transform .7s ease; }
+  }
+  .g-card dt.eyebrow { color: var(--lime); }
+  .g-card dd { margin: 14px 0 0; }
+  .g-text { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
+  .g-text strong { color: var(--text-h); font-weight: 600; }
+  .g-text a, .glance-cats a { color: var(--text-h); }
+  .g-text a:hover { color: var(--lime); }
+  .g-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+  .g-maps-link { margin: 14px 0 0; }
+
+  .g-card--who { grid-column: 1 / 6; }
+  .g-card--where { grid-column: 6 / 13; }
+  .g-card--what { grid-column: 1 / 8; }
+  .g-card--delivery { grid-column: 8 / 13; }
+  .g-card--how { grid-column: 1 / -1; min-height: 0; }
+  .g-card--ship { grid-column: 1 / 8; }
+  .g-card--pricing { grid-column: 8 / 13; }
+
+  /* Who: huge outlined numeral */
+  .glance-num {
+    display: block; font-family: var(--sans); font-weight: 600;
+    font-size: clamp(72px, 9vw, 128px); line-height: .95; letter-spacing: -.04em;
+    color: transparent; -webkit-text-stroke: 1.5px var(--lime);
+    transition: color .4s ease;
+  }
+  .g-card--who:hover .glance-num { color: var(--lime); }
+  .glance-num-label {
+    display: block; margin-top: 8px; font-family: var(--mono); font-size: 12px;
+    letter-spacing: .18em; color: var(--muted);
+  }
+  .g-card--who .g-text { margin-top: 16px; }
+
+  /* Where: faint map grid + pin */
+  .g-card--where {
+    background-image:
+      linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px),
+      radial-gradient(ellipse 55% 22% at 30% 72%, rgba(255,255,255,.07), transparent 70%),
+      radial-gradient(ellipse 45% 20% at 76% 30%, rgba(255,255,255,.05), transparent 70%);
+    background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+  }
+  .glance-pin {
+    position: absolute; top: 54px; right: 38px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--lime); z-index: 2;
+  }
+  .glance-pin::after {
+    content: ""; position: absolute; inset: -6px; border-radius: 50%;
+    border: 1px solid var(--lime); opacity: .8;
+  }
+  html:not([data-tier="0"]) .glance-pin::after { animation: pinPulse 2s ease-out infinite; }
+  html[data-tier="0"] .glance-pin::after { display: none; }
+  @keyframes pinPulse { to { transform: scale(2.2); opacity: 0; } }
+  .glance-address { font-style: normal; font-family: var(--mono); font-size: 14px; line-height: 1.7; color: var(--text-h); }
+  .glance-address span { display: block; }
+  .g-card--where .g-text { margin-top: 14px; }
+  .g-card--where .g-text a { color: var(--text-h); }
+
+  /* What: category pills */
+  .glance-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; list-style: none; margin: 20px 0 0; padding: 0; }
+  .glance-cat-pill {
+    display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 16px;
+    border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.03);
+    color: var(--text-h); font-size: 15px; font-weight: 600; text-decoration: none;
+    transition: border-color .3s ease, transform .3s var(--ease-out);
+  }
+  .glance-cat-pill:hover { border-color: var(--lime); transform: translateY(-2px); }
+  .glance-cat-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .glance-cat-pill span:last-child { margin-left: auto; }
+
+  /* Delivery: file tray fan */
+  .glance-tray { position: relative; display: block; height: 76px; margin: 20px 0 4px; }
+  .glance-tray i {
+    position: absolute; left: 50%; top: 6px; width: 150px; height: 58px; margin-left: -75px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+    transition: transform .5s var(--ease-out);
+  }
+  .glance-tray i:nth-child(1) { transform: rotate(-6deg) translate(-14px, 4px); }
+  .glance-tray i:nth-child(2) { transform: rotate(0deg); }
+  .glance-tray i:nth-child(3) { transform: rotate(6deg) translate(14px, 4px); }
+  .g-card--delivery:hover .glance-tray i:nth-child(1) { transform: rotate(-11deg) translate(-30px, 8px); }
+  .g-card--delivery:hover .glance-tray i:nth-child(3) { transform: rotate(11deg) translate(30px, 8px); }
+
+  /* How: stepper */
+  .glance-steps {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px;
+    list-style: none; margin: 6px 0 0; padding: 0; position: relative;
+  }
+  .glance-steps::before {
+    content: ""; position: absolute; left: 16px; right: 16px; top: 16px; height: 1px; background: var(--line);
+  }
+  .glance-steps::after {
+    content: ""; position: absolute; left: 16px; right: 16px; top: 16px; height: 1px;
+    background: linear-gradient(90deg, #65a30d 0 20%, #d97706 20% 40%, #db2777 40% 60%, #2563eb 60% 80%, #7c3aed 80% 100%);
+    transform-origin: left center;
+  }
+  @supports (animation-timeline: view()) {
+    html[data-tier="2"] .glance-steps::after {
+      animation: stepDraw linear both; animation-timeline: view(); animation-range: entry 0% entry 85%;
+    }
+  }
+  @keyframes stepDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .glance-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; transition: opacity .3s ease; outline: none; }
+  .glance-step-num {
+    position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--lime); background: var(--surface); color: var(--lime);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    transition: background .3s ease, color .3s ease;
+  }
+  .glance-step:hover .glance-step-num, .glance-step:focus-visible .glance-step-num,
+  .glance-step:focus-within .glance-step-num { background: var(--lime); color: var(--ink); }
+  .glance-steps:has(.glance-step:hover) .glance-step:not(:hover),
+  .glance-steps:has(.glance-step:focus-visible) .glance-step:not(:focus-visible) { opacity: .6; }
+  .glance-step:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: var(--radius-sm); }
+  .glance-step-text { margin-top: 12px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .glance-step-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  /* Ship: route visual */
+  .glance-route { display: block; width: 100%; height: auto; margin-top: 18px; color: var(--muted); }
+  .glance-route-node { fill: var(--lime); stroke: var(--surface); stroke-width: 2; }
+  html[data-tier="2"] .glance-route-node {
+    transform-box: fill-box; transform-origin: center;
+    animation: routeNodePop .5s var(--ease-pop) both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+  }
+  @keyframes routeNodePop { from { transform: scale(0); } to { transform: scale(1); } }
+  .glance-route-dot { fill: var(--lime); }
+  html[data-tier="1"] .glance-route-dot, html[data-tier="0"] .glance-route-dot { display: none; }
+  .glance-route-labels { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+  /* Pricing: lime-tinted card */
+  .g-card--pricing {
+    border-color: color-mix(in oklab, var(--lime) 40%, transparent);
+    background: radial-gradient(ellipse 80% 90% at 85% 0%, rgba(200,255,46,.12), transparent 60%), var(--surface);
+  }
+  .glance-cta { margin-top: 20px; }
+
+  /* Reveal (tier 2; IO adds .inview once) */
+  html.js[data-tier="2"] .g-card { opacity: 0; transform: translateY(24px); }
+  html.js[data-tier="2"] .g-card.inview {
+    opacity: 1; transform: none;
+    animation: glanceIn .8s var(--ease-out) calc(var(--gi, 0) * 60ms) backwards;
+  }
+  @keyframes glanceIn { from { opacity: 0; transform: translateY(24px); } }
+
+  @media (max-width: 1023px) {
+    .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-card--who, .g-card--where, .g-card--what, .g-card--delivery, .g-card--ship, .g-card--pricing { grid-column: auto; }
+    .g-card--how { grid-column: 1 / -1; }
+  }
+  @media (max-width: 639px) {
+    .glance { grid-template-columns: 1fr; }
+    .g-card--how { grid-column: auto; }
+    .glance-cats { grid-template-columns: 1fr; }
+    .glance-steps { grid-template-columns: 1fr; gap: 18px; }
+    .glance-steps::before { left: 16px; right: auto; top: 16px; bottom: 16px; width: 1px; height: auto; }
+    .glance-steps::after {
+      left: 16px; right: auto; top: 16px; bottom: 16px; width: 1px; height: auto;
+      background: linear-gradient(180deg, #65a30d 0 20%, #d97706 20% 40%, #db2777 40% 60%, #2563eb 60% 80%, #7c3aed 80% 100%);
+      transform-origin: top center;
+    }
+    @supports (animation-timeline: view()) {
+      html[data-tier="2"] .glance-steps::after { animation-name: stepDrawY; }
+    }
+    .glance-step { flex-direction: row; align-items: flex-start; gap: 14px; }
+    .glance-step-text { margin-top: 4px; }
+  }
+  @keyframes stepDrawY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .glance-pin::after, .glance-steps::after, .glance-route-node, .g-card.inview { animation: none !important; }
+    html.js[data-tier="2"] .g-card { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  const initGlance = () => {
+    const section = document.querySelector('[data-glance]') as HTMLElement | null;
+    if (!section || section.dataset.bound) return;
+    section.dataset.bound = '1';
+
+    const cards = Array.from(section.querySelectorAll('.g-card'));
+    const regIO = (o: IntersectionObserver) => {
+      const w = window as unknown as { __psIOs?: IntersectionObserver[] };
+      (w.__psIOs ??= []).push(o);
+    };
+
+    const revealIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('inview');
+            revealIO.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+    regIO(revealIO);
+    cards.forEach((card) => revealIO.observe(card));
+
+    // "10+" count-up (tier 2; final text is already in the DOM).
+    const numEl = section.querySelector('[data-glance-count]') as HTMLElement | null;
+    const target = Number(numEl?.dataset.countTo || 0);
+    if (numEl && target > 0 && document.documentElement.dataset.tier === '2') {
+      const numIO = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            numIO.unobserve(entry.target);
+            const t0 = performance.now();
+            const step = (now: number) => {
+              const p = Math.min(1, (now - t0) / 900);
+              const eased = 1 - Math.pow(1 - p, 3);
+              numEl.textContent = String(Math.round(target * eased)) + '+';
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          });
+        },
+        { threshold: 0.4 },
+      );
+      regIO(numIO);
+      numIO.observe(numEl);
+    }
+
+    // Route dot: pause SMIL offscreen / hidden tab (tier 2 only renders it).
+    const routeSvg = section.querySelector('[data-glance-route]') as unknown as SVGSVGElement | null;
+    if (routeSvg && document.documentElement.dataset.tier === '2') {
+      const setRouteRunning = (running: boolean) => {
+        if (running && !document.hidden) routeSvg.unpauseAnimations();
+        else routeSvg.pauseAnimations();
+      };
+      const routeIO = new IntersectionObserver(
+        (entries) => entries.forEach((entry) => setRouteRunning(entry.isIntersecting)),
+        { rootMargin: '100px' },
+      );
+      regIO(routeIO);
+      routeIO.observe(routeSvg);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) routeSvg.pauseAnimations();
+      });
+    }
+  };
+  initGlance();
+  document.addEventListener('astro:page-load', initGlance);
+</script>

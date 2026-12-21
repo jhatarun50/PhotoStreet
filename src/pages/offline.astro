@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+---
+
+<Base title="Offline — PhotoStreets" description="You are offline. Reconnect to keep browsing PhotoStreets." path="/offline/" noindex={true}>
+  <div class="application-page">
+    <Header />
+    <main id="main-content" style="max-width:var(--container);margin-inline:auto;padding:160px var(--gutter) 120px;">
+      <small class="eyebrow">OFFLINE</small>
+      <h1 class="subpage-title" style="margin-top:16px;">You&rsquo;re offline.</h1>
+      <p class="subpage-lede">This page isn&rsquo;t in the cache yet. Reconnect and try again, or head back to the <a href="/">homepage</a>.</p>
+    </main>
+  </div>
+</Base>

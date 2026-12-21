@@ -1,0 +1,353 @@
+---
+import Media from './Media.astro';
+import { HERO_FRAMES, FRAME_ROTATIONS, FRAME_OFFSETS_Y } from '../data/hero-frames';
+import { getPublishedSubById } from '../data/services';
+import { heroAsset, reelAsset } from '../data/assets';
+
+const nn = (index: number) => String(index + 1).padStart(2, '0');
+---
+
+<div class="csheet-wrap" data-csheet data-af-ready-delay="1200">
+  <ul class="csheet" data-csheet-list aria-label="Contact sheet frames">
+    {
+      HERO_FRAMES.map((frame, i) => {
+        const target = getPublishedSubById(frame.service);
+        const href = target?.href ?? '/services/';
+        const serviceTitle = target?.sub.title ?? frame.label;
+        const eager = i === 0;
+        return (
+          <li
+            class="cs-frame"
+            data-cs-frame
+            data-type={frame.type}
+            data-rot={FRAME_ROTATIONS[i]}
+            data-ty={FRAME_OFFSETS_Y[i]}
+            style={`--i:${i};--r:${FRAME_ROTATIONS[i]}deg;--y:${FRAME_OFFSETS_Y[i]}px`}
+          >
+            <a class="frame cs-link" href={href} aria-label={`${frame.label} frame — ${serviceTitle}`}>
+              <span class="cs-media">
+                {
+                  frame.type === 'photo' && (
+                    <Media
+                      asset={heroAsset(i, frame.label, frame.title)}
+                      eager={i === 0}
+                      fetchPriority={i === 0 ? 'high' : undefined}
+                      sizes="(max-width: 767px) 72vw, 240px"
+                      widths={[320, 480, 720, 960]}
+                    />
+                  )
+                }
+                {
+                  frame.type === 'reel' && (
+                    <>
+                      <Media
+                        asset={reelAsset(i, frame.title, frame.duration ?? '0:12')}
+                        sizes="(max-width: 767px) 72vw, 240px"
+                        widths={[320, 480, 720]}
+                      />
+                      <span class="cs-duration" aria-hidden="true">
+                        <svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 1 L8 5 L1 9 Z" fill="currentColor" /></svg>
+                        {frame.duration ?? '0:12'}
+                      </span>
+                    </>
+                  )
+                }
+                {frame.type === 'site' && (
+                  <span class="cs-browser">
+                    <span class="cs-browser-bar" aria-hidden="true"><i /><i /><i /></span>
+                    <span class="cs-ui-blocks" aria-hidden="true"><i class="wide" /><i /><i /><i class="wide" /></span>
+                  </span>
+                )}
+                {frame.type === 'chart' && (
+                  <span class="cs-chart">
+                    <span class="cs-ui-rows" aria-hidden="true"><i /><i /><i /></span>
+                    <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 52 L18 44 L36 46 L54 32 L72 20 L88 12 L100 5 L100 60 L0 60 Z" fill="rgba(200,255,46,.14)" />
+                      <path d="M0 52 L18 44 L36 46 L54 32 L72 20 L88 12 L100 5" fill="none" stroke="#C8FF2E" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+                    </svg>
+                  </span>
+                )}
+              </span>
+              <span class="cs-count" aria-hidden="true">{nn(i)}/36</span>
+              <span class="cs-chip" aria-hidden="true">{nn(i)} {frame.label}</span>
+              <span class="af-box" aria-hidden="true"><span class="af-tag">AF</span></span>
+              <span class="af-meta" aria-hidden="true">f/2.8 · 1/250 ·<br />ISO 200</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <span class="cs-shutter" aria-hidden="true"></span>
+  <a class="cs-cue" href="#services">Scroll · 36 frames</a>
+  <button type="button" class="cs-pause" data-cs-pause aria-pressed="false" aria-label="Pause frame rotation">
+    <span aria-hidden="true" data-cs-pause-icon>❚❚</span>
+  </button>
+</div>
+
+<style>
+  .csheet-wrap { position: relative; width: min(100%, 700px); margin-left: auto; justify-self: end; margin-right: 0; perspective: 1200px; }
+  .cs-cue {
+    display: block; margin-top: 16px; text-align: center; color: var(--muted);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; text-decoration: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .csheet-wrap { animation: sheetDrift linear both; animation-timeline: scroll(); animation-range: 0px 620px; }
+    .cs-frame { animation: frameDrop .9s cubic-bezier(.16, 1, .3, 1) calc(300ms + var(--i, 0) * 70ms) backwards, frameSpread linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0px 70vh; }
+    .cs-frame:nth-child(-n + 3) { --dy: -6px; }
+    .cs-frame:nth-child(7) { --dy: 6px; }
+    .cs-frame:nth-child(8) { --dy: 6px; }
+    .cs-frame:nth-child(9) { --dy: 6px; }
+    .csheet-wrap::before { animation: perfInL .6s var(--ease-out) .3s backwards, perfScroll linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0px 70vh; }
+    .csheet-wrap::after { animation: perfInR .6s var(--ease-out) .3s backwards, perfScroll linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0px 70vh; }
+  }
+  @keyframes frameSpread { to { transform: rotate(var(--r, 0deg)) translateY(var(--dy, 0px)); } }
+  @keyframes perfScroll { to { transform: translateY(12px); } }
+  @keyframes sheetDrift { to { transform: translateY(-36px) scale(.985); opacity: .45; } }
+  .csheet {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    list-style: none; margin: 0; padding: 10px; max-width: 700px;
+    border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,.02);
+  }
+  .csheet-wrap::before, .csheet-wrap::after {
+    content: ""; position: absolute; top: 14px; bottom: 14px; width: 14px; z-index: 6; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(255,255,255,.07) 3px, transparent 3.6px);
+    background-size: 14px 28px; background-repeat: repeat-y;
+  }
+  .csheet-wrap::before { left: 3px; }
+  .csheet-wrap::after { right: 3px; }
+  html[data-tier="2"] .csheet-wrap::before { animation: perfInL .6s var(--ease-out) .3s backwards; }
+  html[data-tier="2"] .csheet-wrap::after { animation: perfInR .6s var(--ease-out) .3s backwards; }
+  @keyframes perfInL { from { opacity: 0; transform: translateX(-10px); } }
+  @keyframes perfInR { from { opacity: 0; transform: translateX(10px); } }
+  /* Fit one frame: cap sheet width by viewport height (sheet height is
+     ~1.25x its width: three rows, outer columns at 4/5). */
+  @media (min-width: 768px) {
+    .csheet { width: min(700px, max(340px, calc((100svh - 240px) * .8))); }
+  }
+  .cs-frame { position: relative; aspect-ratio: 4 / 5; transform: rotate(var(--r, 0deg)) translateY(var(--y, 0px)); transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .35s ease; }
+  .cs-frame.is-active-frame { transform: rotate(var(--r, 0deg)) translateY(var(--y, 0px)) scale(1.04); z-index: 5; }
+  .cs-frame:hover { transform: rotate(var(--r, 0deg)) translateY(calc(var(--y, 0px) - 6px)); }
+  .cs-frame.is-active-frame:hover { transform: rotate(var(--r, 0deg)) translateY(calc(var(--y, 0px) - 6px)) scale(1.04); }
+  .csheet-wrap:has(.cs-frame:hover) .cs-frame:not(:hover) { opacity: .85; }
+  .cs-link {
+    position: absolute; inset: 0; display: block; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 18px; background: var(--surface-2); text-decoration: none;
+  }
+  .cs-media { position: absolute; inset: 0; display: block; overflow: hidden; opacity: .78; transition: opacity .6s ease; }
+  .cs-frame.is-active-frame .cs-media { opacity: 1; }
+  .cs-media::after {
+    content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%);
+    transform: translateX(-120%); transition: transform .7s ease;
+  }
+  .cs-frame:hover .cs-media::after { transform: translateX(120%); }
+  .cs-media picture, .cs-media img, .cs-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cs-count {
+    position: absolute; top: 10px; right: 12px; color: #fff;
+    padding: 4px 8px; border-radius: 999px; background: rgba(7,7,7,.55);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .08em;
+     
+  }
+  .cs-chip {
+    position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 24px); padding: 4px 8px; border-radius: 999px;
+    background: rgba(7,7,7,.55); color: #fff;  
+    font-family: var(--mono); font-size: 12px; letter-spacing: .08em;
+  }
+  .cs-duration {
+    position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 24px);
+    background: rgba(7,7,7,.55); color: #fff; font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+     
+  }
+  .cs-browser { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface); }
+  .cs-browser-bar { display: flex; align-items: center; gap: 6px; padding: 9px 10px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  .cs-browser-bar i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); flex: none; }
+  .cs-browser-bar i:nth-child(1) { background: #FF6B4A; }
+  .cs-browser-bar i:nth-child(2) { background: var(--amber); }
+  .cs-browser-bar i:nth-child(3) { background: var(--mint); }
+  .cs-ui-blocks { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+  .cs-ui-blocks i { display: block; height: 14px; border-radius: 6px; background: rgba(255,255,255,.10); }
+  .cs-ui-blocks i.wide { width: 72%; }
+  .cs-ui-blocks i:nth-child(2) { width: 55%; }
+  .cs-ui-blocks i:nth-child(3) { width: 64%; }
+  .cs-ui-rows { position: absolute; top: 14px; left: 14px; right: 14px; display: grid; gap: 8px; }
+  .cs-ui-rows i { display: block; height: 10px; border-radius: 5px; background: rgba(255,255,255,.12); }
+  .cs-ui-rows i:nth-child(2) { width: 62%; }
+  .cs-ui-rows i:nth-child(3) { width: 78%; }
+  .cs-chart { position: absolute; inset: 0; display: block; overflow: hidden; background: var(--surface); }
+  .cs-chart svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 64%; }
+  .cs-socialgrid {
+    position: absolute; inset: 0; display: grid; gap: 3px; background: var(--surface);
+    grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr);
+  }
+  .cs-socialgrid img:nth-child(1) { object-position: 20% 20%; }
+  .cs-socialgrid img:nth-child(2) { object-position: 80% 30%; }
+  .cs-socialgrid img:nth-child(3) { object-position: 50% 80%; }
+  .cs-socialgrid img:nth-child(4) { object-position: 70% 60%; }
+  .cs-socialgrid img:nth-child(5) { object-position: 30% 70%; }
+  .cs-socialgrid img:nth-child(6) { object-position: 60% 20%; }
+  .af-box { position: absolute; inset: 10px; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+  .af-box::before, .af-box::after {
+    content: ""; position: absolute; inset: 0; background-repeat: no-repeat;
+    background-image:
+      linear-gradient(var(--lime), var(--lime)), linear-gradient(var(--lime), var(--lime)),
+      linear-gradient(var(--lime), var(--lime)), linear-gradient(var(--lime), var(--lime));
+    background-size: 18px 2px, 2px 18px, 18px 2px, 2px 18px;
+  }
+  .af-box::before { background-position: 0 0, 0 0, 100% 0, 100% 0; }
+  .af-box::after { background-position: 0 100%, 0 100%, 100% 100%, 100% 100%; }
+  .af-tag {
+    position: absolute; bottom: 6px; right: 6px; padding: 2px 7px; border-radius: 4px;
+    background: var(--lime); color: var(--ink);
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  }
+  .af-meta {
+    position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
+    width: max-content; max-width: 92%; text-align: center; line-height: 1.5;
+    padding: 5px 9px; border-radius: 12px; background: rgba(0,0,0,.55); color: var(--lime);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .02em;
+    opacity: 0; pointer-events: none; transition: opacity .4s ease;
+  }
+  .csheet-wrap.af-ready .cs-frame.is-active-frame .af-box,
+  .csheet-wrap.af-ready .cs-frame.is-active-frame .af-meta { opacity: 1; }
+  .cs-pause {
+    position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.25); background: rgba(7,7,7,.55); color: #fff;
+     
+    font-size: 13px; cursor: pointer; transition: border-color .25s ease, color .25s ease;
+  }
+  .cs-pause:hover { border-color: var(--lime); color: var(--lime); }
+  /* The AF readout needs ~170px of frame width; hide it on short
+     viewports where the sheet (and its centre column) shrinks. */
+  @media (min-width: 768px) and (max-height: 820px) {
+    .af-meta { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cs-frame { animation: frameDrop .9s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: calc(300ms + var(--i, 0) * 70ms); }
+    @keyframes frameDrop {
+      from { opacity: 0; transform: translateY(40px) rotate(calc(var(--r, 0deg) + 6deg)); }
+      to { opacity: 1; transform: rotate(var(--r, 0deg)) translateY(var(--y, 0px)); }
+    }
+    .cs-frame.is-active-frame .cs-media picture,
+    .cs-frame.is-active-frame .cs-media img,
+    .cs-frame.is-active-frame .cs-media video { animation: focusPull .6s ease both; }
+    .cs-frame.is-active-frame .ph-blob { animation: blobPull .6s ease both; }
+    @keyframes blobPull { from { opacity: .6; transform: scale(1.15); } to { opacity: 1; transform: scale(1); } }
+    @keyframes focusPull {
+      from { filter: blur(10px) brightness(.8); }
+      to { filter: blur(0) brightness(1); }
+    }
+    .cs-frame.is-playing .cs-video, .cs-frame.is-playing .media-video { animation: reelPlay 3.2s ease-in-out infinite alternate; }
+    @keyframes reelPlay { from { transform: scale(1); } to { transform: scale(1.08) translate(-1%, -1%); } }
+  }
+  @media (max-width: 767px) {
+    .csheet {
+      display: flex; max-width: none; overflow-x: auto; scroll-snap-type: x mandatory;
+      margin: 0 calc(-1 * var(--gutter)); padding: 8px var(--gutter) 20px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .csheet::-webkit-scrollbar { display: none; }
+    .cs-frame { flex: 0 0 72vw; scroll-snap-align: center; aspect-ratio: 4 / 5 !important; --r: 1deg !important; --y: 0px !important; }
+    .cs-frame:nth-child(odd) { --r: -1deg !important; }
+    .cs-frame:nth-child(n + 6) { display: none; }
+    .cs-pause { display: none; }
+    .af-meta { bottom: 44px; }
+  }
+  .cs-shutter { position: absolute; inset: 0; z-index: 20; background: #fff; opacity: 0; pointer-events: none; }
+  html[data-tier="2"] .cs-shutter { animation: shutterFlash .12s ease-out 1.2s 1 backwards; }
+  @keyframes shutterFlash { 0% { opacity: 0; } 30% { opacity: .06; } 100% { opacity: 0; } }
+  .csheet-wrap.af-ready .cs-frame.is-active-frame .af-box { animation: afSnap .3s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes afSnap { from { opacity: 0; transform: scale(1.2); } to { opacity: 1; transform: scale(1); } }
+</style>
+
+<script>
+  const initSheet = () => {
+  const wrap = document.querySelector('[data-csheet]');
+  if (wrap instanceof HTMLElement) {
+    if (wrap.dataset.bound) return;
+    wrap.dataset.bound = '1';
+    const list = wrap.querySelector('[data-csheet-list]');
+    const frames = Array.from(wrap.querySelectorAll('[data-cs-frame]'));
+    const pauseBtn = wrap.querySelector('[data-cs-pause]');
+    const pauseIcon = wrap.querySelector('[data-cs-pause-icon]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const tier2 = !['0', '1'].includes(document.documentElement.dataset.tier || '');
+    const desktopMq = matchMedia('(min-width: 768px)');
+    const depths = [1, .6, 1.3, .8, 1.5, .7, 1.2, .9, 1.1];
+    let active = 0, timer = null, manual = false, hov = false, foc = false;
+    const paused = () => manual || hov || foc || document.hidden || reduced.matches;
+    function setActive(i) {
+      active = ((i % frames.length) + frames.length) % frames.length;
+      frames.forEach((f, j) => {
+        f.classList.toggle('is-active-frame', j === active);
+        f.classList.remove('is-playing');
+      });
+      if (frames[active].dataset.type === 'reel' && !paused()) frames[active].classList.add('is-playing');
+    }
+    function sync() {
+      clearInterval(timer); timer = null;
+      frames.forEach((f) => f.classList.remove('is-playing'));
+      if (frames[active].dataset.type === 'reel' && !paused()) frames[active].classList.add('is-playing');
+      if (tier2 && desktopMq.matches && !paused()) timer = setInterval(() => setActive(active + 1), 4000);
+    }
+    pauseBtn?.addEventListener('click', () => {
+      manual = !manual;
+      pauseBtn.setAttribute('aria-pressed', String(manual));
+      if (pauseIcon) pauseIcon.textContent = manual ? '▶' : '❚❚';
+      sync();
+    });
+    wrap.addEventListener('pointerenter', () => { hov = true; sync(); });
+    wrap.addEventListener('pointerleave', () => { hov = false; sync(); });
+    wrap.addEventListener('focusin', () => { foc = true; sync(); });
+    wrap.addEventListener('focusout', (e) => { if (!wrap.contains(e.relatedTarget)) { foc = false; sync(); } });
+    const sheetW = window as unknown as { __psSheetSync?: () => void; __psSheetBound?: boolean };
+    sheetW.__psSheetSync = sync;
+    if (!sheetW.__psSheetBound) {
+      sheetW.__psSheetBound = true;
+      document.addEventListener('visibilitychange', () => sheetW.__psSheetSync?.());
+    }
+    if (list) {
+      const mqM = matchMedia('(max-width: 767px)');
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(frames.indexOf(e.target)); }), { root: list, threshold: .55 });
+      const regIO = (o: IntersectionObserver) => { const w = window as unknown as { __psIOs?: IntersectionObserver[] }; (w.__psIOs ??= []).push(o); };
+      regIO(io);
+      const syncSnap = () => frames.forEach((f) => (mqM.matches ? io.observe(f) : io.unobserve(f)));
+      mqM.addEventListener('change', () => { syncSnap(); sync(); });
+      syncSnap();
+    }
+    desktopMq.addEventListener('change', sync);
+    reduced.addEventListener('change', sync);
+    const heroSec = wrap.closest('.hero12');
+    if (tier2 && matchMedia('(pointer: fine)').matches && !reduced.matches && heroSec) {
+      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, on = false, nx = 0, ny = 0;
+      const loop = () => {
+        cx += (tx - cx) * .08; cy += (ty - cy) * .08;
+        frames.forEach((f, j) => {
+          const el = f;
+          el.style.transform = 'rotate(' + el.dataset.rot + 'deg) translateY(' + el.dataset.ty + 'px) translate(' + (cx * depths[j]).toFixed(1) + 'px,' + (cy * depths[j]).toFixed(1) + 'px)' + (j === active ? ' scale(1.04)' : '');
+        });
+        if (list) list.style.transform = 'perspective(1200px) rotateX(' + (-ny * 4).toFixed(2) + 'deg) rotateY(' + (nx * 4).toFixed(2) + 'deg)';
+        if (on) raf = requestAnimationFrame(loop);
+      };
+      heroSec.addEventListener('pointermove', (e) => {
+        const r = heroSec.getBoundingClientRect();
+        const px = (e.clientX - r.left) / (r.width || 1) - .5;
+        const py = (e.clientY - r.top) / (r.height || 1) - .5;
+        tx = px * 12;
+        ty = py * 8;
+        nx = px;
+        ny = py;
+      }, { passive: true });
+      heroSec.addEventListener('pointerenter', () => { on = true; raf = requestAnimationFrame(loop); });
+      heroSec.addEventListener('pointerleave', () => { on = false; cancelAnimationFrame(raf); frames.forEach((f) => { f.style.transform = ''; }); if (list) list.style.transform = ''; });
+    }
+    window.addEventListener('tier:change', () => { clearInterval(timer); timer = null; });
+    if (tier2) setTimeout(() => wrap.classList.add('af-ready'), 1200);
+    else wrap.classList.add('af-ready');
+    setActive(0); sync();
+  }
+  };
+  initSheet();
+  document.addEventListener('astro:page-load', initSheet);
+</script>

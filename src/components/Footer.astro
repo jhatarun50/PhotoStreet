@@ -2,28 +2,40 @@
 import { Image } from 'astro:assets';
 import logoUrl from '../assets/logo.webp';
 import SocialLinks from './SocialLinks.astro';
-import { SERVICES } from '../data/services';
-import { EMAIL, INSTAGRAM, WHATSAPP_LINK, availability, showClientPortal } from '../data/site';
+import { SERVICE_CATEGORIES, categoryHref } from '../data/services';
+import { ADDRESS_LINE_LONG, EMAIL, INSTAGRAM, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_LINK, availability, mapsUrl, showClientPortal } from '../data/site';
+import { LANDING_PAGES } from '../data/landing';
 
 const year = new Date().getFullYear();
+const gurugramNow = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+}).format(new Date());
 ---
 
 <footer class="site-footer">
-  <div class="footer-marquee" aria-hidden="true">
-    <div>{[0, 1, 2, 3].map(() => SERVICES.map((service) => <><span>{service.title.toUpperCase()}</span><i>×</i></>))}</div>
-  </div>
+  <div class="footer-giant" aria-hidden="true">PhotoStreets</div>
 
   <div class="footer-main">
     <div class="footer-brand">
       <Image src={logoUrl} width={384} height={Math.round((384 * logoUrl.height) / logoUrl.width)} alt="PhotoStreets" loading="lazy" decoding="async" />
       <p>Websites, SEO, branding, photography,<br />social media and ads — one team.</p>
-      <div class="footer-brand-badge"><span class="badge-dot" /><div><b>{availability}</b></div></div>
+      <address class="footer-nap">
+        {ADDRESS_LINE_LONG}<br />
+        <a href={PHONE_TEL}>{PHONE_DISPLAY}</a><br />
+        <a href={mapsUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+      </address>
+      {availability && <div class="footer-brand-badge"><span class="badge-dot" /><div><b>{availability}</b></div></div>}
     </div>
 
     <div class="footer-column">
       <div class="footer-group">
         <h2>SERVICES</h2>
-        {SERVICES.map((service) => <a href={`/services/${service.slug}/`}>{service.title}</a>)}
+        {SERVICE_CATEGORIES.map((category) => <a href={categoryHref(category.slug)}>{category.title}</a>)}
+        <a href="/services/">All services</a>
+        {LANDING_PAGES.map((page) => <a href={page.path}>{page.h1}</a>)}
       </div>
     </div>
     <div class="footer-column">
@@ -31,7 +43,8 @@ const year = new Date().getFullYear();
         <h2>EXPLORE</h2>
         <a href="/">Home</a>
         <a href="/work/">Our Work</a>
-        <a href="/work/">Case Studies</a>
+        <a href="/case-studies/">Case Studies</a>
+        <a href="/pricing/">Packages</a>
         <a href="/about/">About</a>
         <a href="/#contact">Contact</a>
       </div>
@@ -51,13 +64,19 @@ const year = new Date().getFullYear();
       <a href="/privacy/">Privacy Policy</a>
       <a href="/terms/">Terms of Use</a>
       <a href="/cookies/">Cookie Policy</a>
+      <a href="/accessibility/">Accessibility</a>
+      <a href="/impressum/">Impressum</a>
+      <button type="button" data-cookies-open>Manage cookies</button>
     </div>
+    <p class="footer-clock">
+      Gurugram · <span data-gurugram-clock>{gurugramNow} IST</span> · <span class="footer-live-dot is-online" data-live-dot aria-hidden="true">●</span> <span data-gurugram-status>online</span>
+    </p>
     <div class="footer-social"><span>{INSTAGRAM}</span><SocialLinks /></div>
   </div>
   <div class="footer-copyright">© {year} PhotoStreets · Digital Growth Agency</div>
 </footer>
 
-<aside aria-label="Chat with PhotoStreets on WhatsApp">
+<aside aria-label="Chat with PhotoStreets on WhatsApp" transition:persist="site-whatsapp">
 <a
   class="whatsapp-fab"
   href={`${WHATSAPP_LINK}?text=${encodeURIComponent("Hi PhotoStreets! I'd like to enquire about your services for our brand.")}`}
@@ -71,17 +90,32 @@ const year = new Date().getFullYear();
 </aside>
 
 <script>
-  // Footer marquee only animates while the footer is on screen.
-  const footer = document.querySelector('.site-footer');
-  if (footer) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => entry.target.classList.toggle('mw-paused', !entry.isIntersecting));
-      },
-      { rootMargin: '200px' },
-    );
-    io.observe(footer);
+  function initFooter() {
+  // Live Gurugram clock (Asia/Kolkata). Hours are 24h daily per the
+  // Google Business Profile fact in site.ts, so status stays online.
+  const clockEl = document.querySelector('[data-gurugram-clock]');
+  const statusEl = document.querySelector('[data-gurugram-status]');
+  const dotEl = document.querySelector('[data-live-dot]');
+  function tickClock() {
+    const now = new Date();
+    const timeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+    const label = timeFmt.format(now) + ' IST';
+    if (clockEl && clockEl.textContent !== label) {
+      clockEl.textContent = label;
+      if (document.documentElement.dataset.tier === '2') {
+        clockEl.classList.remove('clock-roll');
+        void clockEl.offsetWidth;
+        clockEl.classList.add('clock-roll');
+      }
+    }
+    if (statusEl) statusEl.textContent = 'online';
+    dotEl?.classList.add('is-online');
   }
+  tickClock();
+  window.clearInterval((window as unknown as { __psClockTimer?: number }).__psClockTimer);
+  (window as unknown as { __psClockTimer?: number }).__psClockTimer = window.setInterval(tickClock, 30000);
+
+  // ("Manage cookies" opens the Part 19 consent panel in Base.)
 
   // WhatsApp FAB appears only after the hero leaves the viewport
   // (immediately visible on pages without a hero).
@@ -97,7 +131,13 @@ const year = new Date().getFullYear();
         },
         { rootMargin: '-10% 0px 0px 0px' },
       );
+      const w = window as unknown as { __psFabIO?: IntersectionObserver };
+      w.__psFabIO?.disconnect();
+      w.__psFabIO = heroIO;
       heroIO.observe(hero);
     }
   }
+  }
+  initFooter();
+  document.addEventListener('astro:page-load', initFooter);
 </script>

@@ -1,0 +1,182 @@
+---
+import type { Asset } from '../data/assets';
+
+interface Props {
+  asset: Asset;
+}
+
+const { asset } = Astro.props as Props;
+const scenes = asset.scenes ?? ['Hook', 'Detail', 'Reveal'];
+const TINTS: Record<Asset['variant'], string> = {
+  amber: '#FFB347',
+  coral: '#FF6B4A',
+  violet: '#A78BFA',
+  blue: '#5B8CFF',
+  mint: '#2EE6A6',
+  lime: '#C8FF2E',
+  ink: '#C8FF2E',
+  paper: '#141414',
+};
+---
+
+<span
+  class:list={['ph', `ph--${asset.variant}`, asset.kind === 'video' && 'ph--video', 'frame']}
+  style={`--ph-tint:${TINTS[asset.variant]}`}
+  aria-hidden="true"
+  data-ph-section={asset.section}
+  data-ph-id={asset.id}
+>
+  <span class="ph-base"></span>
+  {asset.kind === 'video' ? (
+    <>
+      {scenes.slice(0, 3).map((scene, i) => (
+        <span class:list={['ph-scene', `ph-scene--${i + 1}`]} data-scene-label={scene}></span>
+      ))}
+      <span class="ph-progress"><i></i></span>
+    </>
+  ) : (
+    <>
+      <span class="ph-blob ph-blob--a"></span>
+      <span class="ph-blob ph-blob--b"></span>
+    </>
+  )}
+  <span class="ph-grain"></span>
+  <span class="ph-spot"></span>
+  <span class="ph-sweep"></span>
+  <span class="ph-word">{asset.label}</span>
+  {asset.kind === 'video' ? (
+    <span class="ph-chip ph-chip--duration">
+      <svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 1 L8 5 L1 9 Z" fill="currentColor" /></svg>
+      {asset.duration}
+    </span>
+  ) : (
+    asset.label && <span class="ph-chip">{asset.label}</span>
+  )}
+  <span class="ph-title">{asset.title ?? asset.alt}</span>
+  {asset.kind === 'video' ? (
+    <span class="ph-timecode" data-ph-timecode>00:00 / {asset.duration ?? '00:12'}</span>
+  ) : (
+    asset.frameNumber && <span class="ph-meta">{asset.frameNumber}</span>
+  )}
+  <slot />
+</span>
+
+<style>
+  .ph {
+    position: absolute; inset: 0; display: block; overflow: hidden;
+    border-radius: inherit; color: #fff;
+    transition: transform .35s cubic-bezier(.16, 1, .3, 1), border-color .3s ease;
+    border: 1px solid transparent;
+  }
+  .ph:hover { transform: translateY(-6px); border-color: var(--ph-tint); }
+  .cs-frame .ph:hover, .reel-card .ph:hover, .work2-card .ph:hover { transform: none; }
+  .ph-base { position: absolute; inset: 0; }
+  .ph--amber { color: #141414; }
+  .ph--amber .ph-base { background: linear-gradient(135deg, #FFB347, #FF6B4A); }
+  .ph--coral .ph-base { background: linear-gradient(135deg, #FF6B4A, #C2185B); }
+  .ph--violet .ph-base { background: linear-gradient(135deg, #A78BFA, #4C1D95); }
+  .ph--blue .ph-base { background: linear-gradient(135deg, #5B8CFF, #0B1F5C); }
+  .ph--mint .ph-base { background: linear-gradient(135deg, #2EE6A6, #0B3D2E); }
+  .ph--lime { color: #141414; }
+  .ph--lime .ph-base { background: linear-gradient(135deg, #C8FF2E, #2EE6A6); }
+  .ph--ink { color: #C8FF2E; }
+  .ph--ink .ph-base { background: linear-gradient(135deg, #141414, #0B0B0B); }
+  .ph--paper { color: #141414; }
+  .ph--paper .ph-base { background: linear-gradient(135deg, #F4F1EA, #E4DFD3); }
+  .ph--paper .ph-word { color: #141414; }
+
+  .ph-blob {
+    position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,.35), transparent 70%);
+  }
+  .ph-blob--a { top: -18%; right: -12%; }
+  .ph-blob--b { bottom: -24%; left: -14%; background: radial-gradient(circle, rgba(255,255,255,.22), transparent 70%); }
+  html[data-tier="2"] .ph-blob--a { animation: blobDriftA 14s ease-in-out infinite alternate; }
+  html[data-tier="2"] .ph-blob--b { animation: blobDriftB 14s ease-in-out infinite alternate; }
+  @keyframes blobDriftA { to { transform: translate(-12%, 10%) rotate(24deg); } }
+  @keyframes blobDriftB { to { transform: translate(10%, -12%) rotate(-18deg); } }
+
+  .ph-grain {
+    position: absolute; inset: 0; pointer-events: none; opacity: .04;
+    background-image: url("/assets/grain-v1.png"); background-size: 160px 160px;
+  }
+  .ph-spot {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--ph-tint) 26%, transparent), transparent 65%);
+  }
+  .ph:hover .ph-spot { opacity: 1; }
+  .ph-sweep {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%);
+    transform: translateX(-120%);
+  }
+  .ph:hover .ph-sweep { transform: translateX(120%); transition: transform .7s ease; }
+
+  .ph-word {
+    position: absolute; left: 10px; bottom: 52px; pointer-events: none;
+    font-family: var(--mono); font-size: clamp(26px, 3.4vw, 44px); font-weight: 700;
+    letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; opacity: .06;
+    color: #fff; max-width: 100%; overflow: hidden;
+  }
+  .ph-chip {
+    position: absolute; top: 12px; left: 12px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 24px);
+    padding: 4px 8px; border-radius: 999px; background: rgba(7,7,7,.55); color: #fff;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ph-title {
+    position: absolute; left: 14px; bottom: 14px; z-index: 3; max-width: 78%;
+    font-size: clamp(18px, 1.8vw, 28px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em;
+  }
+  .ph-meta {
+    position: absolute; right: 12px; bottom: 12px; z-index: 3;
+    padding: 4px 8px; border-radius: 999px; background: rgba(7,7,7,.55); color: #fff;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .08em;
+  }
+  .ph-timecode {
+    position: absolute; right: 12px; bottom: 12px; z-index: 3;
+    padding: 4px 8px; border-radius: 999px; background: rgba(7,7,7,.55); color: #fff;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+  }
+
+  /* Video storyboard scenes */
+  .ph-scene { position: absolute; inset: 0; opacity: 0; animation: sceneCycle 4.8s linear infinite; animation-play-state: paused; animation-fill-mode: both; }
+  .ph-scene--1 { background: linear-gradient(135deg, var(--sc-a, #FFB347), var(--sc-b, #FF6B4A)); animation-delay: 0s; }
+  .ph-scene--2 { background: linear-gradient(45deg, var(--sc-b, #FF6B4A), var(--sc-a, #FFB347)); animation-delay: 1.6s; }
+  .ph-scene--3 { background: linear-gradient(200deg, var(--sc-a, #FFB347), var(--sc-b, #FF6B4A)); animation-delay: 3.2s; }
+  .ph--amber { --sc-a: #FFB347; --sc-b: #FF6B4A; }
+  .ph--coral { --sc-a: #FF6B4A; --sc-b: #C2185B; }
+  .ph--violet { --sc-a: #A78BFA; --sc-b: #4C1D95; }
+  .ph--blue { --sc-a: #5B8CFF; --sc-b: #0B1F5C; }
+  .ph--mint { --sc-a: #2EE6A6; --sc-b: #0B3D2E; }
+  .ph--lime { --sc-a: #C8FF2E; --sc-b: #2EE6A6; }
+  .ph--ink { --sc-a: #3a3a3a; --sc-b: #0B0B0B; }
+  .ph--paper { --sc-a: #F4F1EA; --sc-b: #E4DFD3; }
+  @keyframes sceneCycle {
+    0% { opacity: 0; transform: translateY(8px); }
+    8% { opacity: 1; transform: translateY(0); }
+    33% { opacity: 1; }
+    41% { opacity: 0; transform: translateY(-8px); }
+    100% { opacity: 0; transform: translateY(-8px); }
+  }
+  .ph-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,.18); z-index: 4; }
+  .ph-progress i {
+    display: block; height: 100%; background: var(--lime); transform: scaleX(0); transform-origin: left center;
+    animation: phProg 4.8s linear infinite; animation-play-state: paused;
+  }
+  @keyframes phProg { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .is-running .ph-scene, .is-running .ph-progress i { animation-play-state: running; }
+  .is-paused .ph-scene, .is-paused .ph-progress i { animation-play-state: paused !important; }
+  @media (hover: hover) {
+    .reel-card:hover .ph-scene { animation-play-state: running; animation-duration: 3s; }
+    .reel-card:hover .ph-progress i { animation-play-state: running; animation-duration: 3s; }
+  }
+  html[data-tier="0"] .ph-scene { animation: none; opacity: 0; }
+  html[data-tier="0"] .ph-scene--1 { opacity: 1; }
+  html[data-tier="0"] .ph-progress i { animation: none; transform: scaleX(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .ph-blob, .ph-scene, .ph-progress i { animation: none !important; }
+    .ph-scene--1 { opacity: 1; }
+  }
+</style>

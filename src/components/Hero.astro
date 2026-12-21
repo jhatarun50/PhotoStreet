@@ -1,106 +1,128 @@
 ---
-import { Picture } from 'astro:assets';
-import { HERO_PHOTOS } from '../data/services';
+import ContactSheet from './ContactSheet.astro';
+import { hero, bookingUrl, availability } from '../data/site';
+
+const leadWords = hero.h1Lead.split(' ');
+// Manual-ish breaks so each masked line fits the copy column at 88px:
+// "Product" / "photography" / "in Gurugram" / "that" (+ accent line).
+const leadLines = [leadWords[0], leadWords[1], leadWords.slice(2, 4).join(' '), leadWords[4]].filter(Boolean);
+const proofParts = hero.proofLine.split('·').map((part) => part.trim());
+const arrowUpRight = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>';
+const arrowDown = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>';
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-heading">
-  <div class="hero-backdrop" aria-hidden="true">
-    <span class="hero-glow hero-glow-a" />
-    <span class="hero-glow hero-glow-b" />
-    <span class="hero-grid" />
-    <span class="hero-grain" />
-    <span class="hero-word">PhotoStreet</span>
-  </div>
-
-  <div class="hero-copy">
-    <h1 id="hero-heading">
-      <span class="hero-line"><span class="hero-line-inner">We build brands,</span></span>
-      <span class="hero-line"><span class="hero-line-inner">websites &amp; ads</span></span>
-      <span class="hero-line"><span class="hero-line-inner"><em>that sell more.</em></span></span>
-    </h1>
-    <p class="hero-lede">
-      Websites, SEO, branding, photography, social media and ads —
-      one team to plan, build and grow your brand online.
-    </p>
-    <div class="hero-actions">
-      <button class="primary hero-btn-primary magnetic" type="button" data-open-consultation>
-        Book a call <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
-      </button>
-      <button class="secondary hero-btn-secondary" type="button" data-scroll-to="work">
-        Explore our work <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg></span>
-      </button>
+<section class="hero12" id="top" aria-labelledby="hero-heading">
+  <div class="hero12-bg" aria-hidden="true"></div>
+  <div class="hero12-glow" aria-hidden="true"></div>
+  <div class="hero12-inner">
+    <div class="hero12-copy">
+      <p class="hero12-avail">{hero.locationChip}</p>
+      {availability && <p class="hero12-avail hero12-avail--status"><span class="hero12-dot" aria-hidden="true"></span>{availability}</p>}
+      <h1 class="hero12-title" id="hero-heading">
+        {leadLines.map((line, i) => (
+          <span class="hero12-line" style={`--i:${i}`}><span class="hero12-line-inner">{line}</span></span>
+        ))}
+        <span class="hero12-line hero12-line--accent" style={`--i:${leadLines.length}`}><span class="hero12-line-inner"><em>{hero.h1Accent}</em><svg class="hero12-underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 10 C 60 3, 160 3, 217 8" vector-effect="non-scaling-stroke" /></svg></span></span>
+      </h1>
+      <p class="hero12-sub">{hero.sub}</p>
+      <div class="hero12-actions">
+        <a class="btn btn-primary magnetic" href={bookingUrl}>{hero.primaryCta} <span class="hero12-arrow" aria-hidden="true" set:html={arrowUpRight} /></a>
+        <a class="btn btn-secondary" href={hero.secondaryHref}>{hero.secondaryCta} <span class="hero12-arrow hero12-arrow--down" aria-hidden="true" set:html={arrowDown} /></a>
+      </div>
+      <p class="hero12-proof">{proofParts.map((part) => <span>{part}</span>)}</p>
+    </div>
+    <div class="hero12-visual">
+      <ContactSheet />
     </div>
   </div>
-
-  <div class="hero-visual" aria-label="Featured product campaign">
-    <div class="hero-card-stack">
-      {
-        HERO_PHOTOS.map((photo, index) => {
-          const decorative = index > 0;
-          return (
-            <div class={`hero-photo hero-photo-${index + 1}`}>
-              <div class="hero-feature-card">
-                <Picture
-                  src={photo.src}
-                  alt={decorative ? '' : photo.alt}
-                  formats={['webp', 'avif']}
-                  widths={index === 0 ? [480, 800] : [480]}
-                  sizes="(max-width: 760px) 86vw, 510px"
-                  fallbackFormat="webp"
-                  inferSize={true}
-                  draggable={false}
-                  decoding="async"
-                  loading="eager"
-                  fetchpriority="high"
-                />
-                <div class="hero-feature-shade" />
-                {!decorative && (
-                  <>
-                    <span class="hero-feature-index">PHOTOSTREETS STUDIO</span>
-                    <div class="hero-feature-caption">
-                      <small>Brand photography</small>
-                      <strong>Made to be remembered.</strong>
-                      <span class="hero-feature-tags" aria-hidden="true"><span>Product</span><span>Lifestyle</span><span>Campaigns</span></span>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        })
-      }
-    </div>
-  </div>
-
-  <button class="hero-scroll-cue" type="button" data-scroll-to="services" aria-label="Scroll to services">
-    <span>Scroll</span>
-    <span class="hero-scroll-line" aria-hidden="true" />
-  </button>
+  <div class="hero12-perf" aria-hidden="true"></div>
 </section>
 
-<script>
-  // Hero card stack: subtle mouse-parallax tilt (max 4deg), desktop only.
-  const heroSection = document.querySelector('.hero');
-  const cardStack = document.querySelector('.hero-card-stack');
-  if (
-    heroSection &&
-    cardStack instanceof HTMLElement &&
-    window.matchMedia('(pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    heroSection.addEventListener(
-      'pointermove',
-      (event) => {
-        if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-        const r = heroSection.getBoundingClientRect();
-        const px = (event.clientX - r.left) / r.width - 0.5;
-        const py = (event.clientY - r.top) / r.height - 0.5;
-        cardStack.style.transform = `rotateY(${(px * 8).toFixed(2)}deg) rotateX(${(-py * 8).toFixed(2)}deg)`;
-      },
-      { passive: true },
-    );
-    heroSection.addEventListener('pointerleave', () => {
-      cardStack.style.transform = '';
-    });
+<style>
+  .hero12 {
+    position: relative; display: flex; align-items: center;
+    min-height: min(100svh, 860px); overflow: clip; background: var(--bg); color: var(--text);
   }
-</script>
+  .hero12-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 58% 38%, #000 25%, transparent 78%);
+    mask-image: radial-gradient(ellipse 85% 75% at 58% 38%, #000 25%, transparent 78%);
+  }
+  .hero12-glow {
+    position: absolute; top: 10%; right: 6%; width: min(560px, 44vw); aspect-ratio: 1;
+    border-radius: 50%; pointer-events: none; opacity: .16;
+    background: radial-gradient(circle, var(--lime), var(--mint) 42%, transparent 62%);
+  }
+  .hero12-inner {
+    position: relative; z-index: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px; align-items: center; width: 100%; max-width: var(--container); margin-inline: auto;
+    padding: 100px var(--gutter) 88px;
+  }
+  .hero12-copy { grid-column: 1 / 6; min-width: 0; }
+  .hero12-visual { grid-column: 6 / 13; min-width: 0; }
+  .hero12-avail {
+    display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 8px 16px;
+    border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.04);
+    color: var(--text); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .hero12-avail--status { margin-top: 10px; }
+  .hero12-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--lime); animation: heroPulse 2s ease-in-out infinite; }
+  @keyframes heroPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+  .hero12-title {
+    margin-top: 22px; color: var(--text-h);
+    font-size: clamp(44px, 5vw, 88px); font-weight: 600; line-height: .98; letter-spacing: -.03em;
+  }
+  .hero12-line { display: block; overflow: hidden; padding-bottom: .09em; margin-bottom: -.09em; }
+  .hero12-line-inner { display: block; position: relative; }
+  .hero12-title em {
+    color: var(--lime); font-family: var(--serif-italic); font-style: italic;
+    font-weight: 400; font-size: 1.12em; letter-spacing: -.01em;
+  }
+  .hero12-underline { position: absolute; left: 0; bottom: -.1em; width: 2.7em; height: .18em; overflow: visible; }
+  .hero12-underline path {
+    fill: none; stroke: var(--lime); stroke-width: 3; stroke-linecap: round;
+    stroke-dasharray: 240; stroke-dashoffset: 0;
+  }
+  .hero12-sub { margin-top: 16px; max-width: 42ch; color: var(--muted); font-size: 18px; line-height: 1.6; }
+  .hero12-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+  .hero12-arrow { display: inline-flex; }
+  .hero12-actions .hero12-arrow--down { transition: transform .25s ease; }
+  .hero12-actions a:hover .hero12-arrow--down { transform: translateY(3px); }
+  .hero12-proof {
+    margin-top: 26px; color: var(--muted);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  }
+  .hero12-proof span + span::before { content: "·"; margin: 0 10px; color: var(--lime); }
+  .hero12-perf {
+    position: absolute; left: 50%; right: auto; bottom: 0; height: 28px; pointer-events: none;
+    width: min(var(--container), 100%); transform: translateX(-50%);
+    background-image: radial-gradient(ellipse 7px 5px at 50% 50%, rgba(255,255,255,.06) 98%, transparent 100%);
+    background-size: 28px 28px; background-repeat: repeat-x;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero12-line-inner { animation: lineUp .9s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+    @keyframes lineUp { from { transform: translateY(110%); } to { transform: translateY(0); } }
+    .hero12-underline path { animation: drawUnderline .9s ease .75s both; }
+    @keyframes drawUnderline { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero12-underline path { stroke-dashoffset: 0; }
+    .hero12-dot { animation: none; }
+  }
+  @media (max-width: 1023px) {
+    .hero12-inner { grid-template-columns: 1fr; }
+    .hero12-copy { grid-column: 1 / -1; }
+    .hero12-visual { grid-column: 1 / -1; width: 100%; }
+  }
+  @media (max-width: 767px) {
+    .hero12-inner { padding-top: 108px; padding-bottom: 64px; }
+  }
+  @media (max-width: 639px) {
+    .hero12-actions { flex-direction: column; align-items: stretch; }
+    .hero12-actions .btn { width: 100%; }
+  }
+</style>

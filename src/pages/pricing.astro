@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import Packages from '../components/Packages.astro';
+import { bookingUrl } from '../data/site';
+import { breadcrumbJsonLd } from '../data/schema';
+---
+
+<Base
+  title="Packages — PhotoStreets"
+  description="Ways to work with PhotoStreets: a launch shoot, a brand site sprint, or a growth retainer. Fixed scope, custom quotes."
+  path="/pricing/"
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Packages' }]} />
+      <span class="eyebrow" data-reveal>Pricing</span>
+      <h1 class="subpage-title" data-reveal>Packages</h1>
+      <p class="subpage-lede" data-reveal>Three ways to work with us, each fixed in scope.</p>
+    </main>
+    <Packages heading={false} showFooterLink={false} />
+    <div class="subpage-main" style="padding-top:0">
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href={bookingUrl}>Book a call <span aria-hidden="true">→</span></a>
+        <span class="subpage-cta-note">Tell us your goals — we reply within one business day.</span>
+      </div>
+    </div>
+    <Footer />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Packages', path: '/pricing/' },
+      ])}
+    />
+  </div>
+</Base>

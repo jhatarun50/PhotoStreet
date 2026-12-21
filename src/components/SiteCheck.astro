@@ -1,0 +1,304 @@
+---
+import { bookingUrl } from '../data/site';
+
+const psiKey = (import.meta.env.PUBLIC_PSI_KEY as string | undefined) ?? '';
+---
+
+<section class="sitecheck-section" id="site-check" aria-labelledby="site-check-heading">
+  <div class="sitecheck-inner">
+    <div class="sitecheck-copy" data-reveal>
+      <small class="eyebrow">SITE CHECK</small>
+      <h2 id="site-check-heading" data-split>Free site check.</h2>
+      <p class="sitecheck-sub">Paste your URL. 30 seconds.</p>
+    </div>
+
+    <div class="sitecheck-card glass" data-reveal>
+      <form class="sitecheck-form" data-sitecheck-form novalidate>
+        <label class="sitecheck-label" for="sitecheck-url">Website URL</label>
+        <div class="sitecheck-row">
+          <input
+            id="sitecheck-url"
+            name="url"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="yourbrand.com"
+            required
+          />
+          <button class="btn btn-primary sitecheck-run" type="submit">Run check</button>
+        </div>
+      </form>
+
+      <div class="sitecheck-loading" data-sitecheck-loading hidden>
+        <div class="sitecheck-skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <svg class="sitecheck-spinner" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" />
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <line x1="60" y1="8" x2="95" y2="60" transform={`rotate(${deg} 60 60)`} />
+          ))}
+        </svg>
+        <p class="sitecheck-status" data-sitecheck-status aria-live="polite">Measuring speed…</p>
+      </div>
+
+      <div class="sitecheck-error" data-sitecheck-error hidden>
+        <p role="alert" data-sitecheck-error-text></p>
+        <button type="button" class="btn btn-secondary sitecheck-retry" data-sitecheck-retry>Try again</button>
+      </div>
+
+      <div class="sitecheck-result" data-sitecheck-result role="status" aria-live="polite" hidden>
+        <div class="sitecheck-rings" data-sitecheck-rings></div>
+        <div class="sitecheck-opps" data-sitecheck-opps></div>
+        <div class="sitecheck-actions">
+          <a class="btn btn-primary" data-sitecheck-cta href={bookingUrl}>Want this fixed? Book a call</a>
+          <button type="button" class="btn btn-ghost" data-sitecheck-again>Run another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* No bottom padding: the FAQ section's top padding is the single
+     --section-y gap below the card (Fix 5). */
+  .sitecheck-section { padding-top: var(--section-y); padding-bottom: 0; }
+  .sitecheck-inner {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 72px);
+    align-items: center; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter);
+  }
+  .sitecheck-copy h2 { margin-top: 16px; }
+  .sitecheck-sub { margin-top: 16px; max-width: 36ch; color: var(--muted); font-size: 18px; line-height: 1.6; }
+  .sitecheck-copy, .sitecheck-card { align-self: center; }
+  /* Single border: the .glass ::before gradient ring only (the
+     1px solid border under it made a double border). */
+  .sitecheck-card.glass { border-color: transparent; padding: 30px; border-radius: var(--radius-card); }
+  .sitecheck-label {
+    display: block; margin-bottom: 12px; color: var(--muted); font-family: var(--mono);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  }
+  .sitecheck-row { display: flex; gap: 12px; }
+  .sitecheck-row input {
+    flex: 1; min-width: 0; min-height: 56px; padding: 0 18px;
+    border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.04);
+    color: var(--text); font-size: 16px;
+  }
+  .sitecheck-row input::placeholder { color: var(--muted); }
+  .sitecheck-row input:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-color: var(--lime); }
+  .sitecheck-loading { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 26px 0 8px; text-align: center; }
+  .sitecheck-loading[hidden], .sitecheck-error[hidden], .sitecheck-result[hidden] { display: none; }
+  .sitecheck-spinner { width: 84px; height: 84px; color: var(--lime); animation: sitecheckSpin 1.8s linear infinite; }
+  .sitecheck-skeleton { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; width: min(420px, 100%); }
+  .sitecheck-skeleton i { display: block; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.09); animation: scPulse 1.2s ease-in-out infinite; }
+  .sitecheck-skeleton i:nth-child(2) { animation-delay: .15s; }
+  .sitecheck-skeleton i:nth-child(3) { animation-delay: .3s; }
+  .sitecheck-skeleton i:nth-child(4) { animation-delay: .45s; }
+  @keyframes scPulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sitecheck-skeleton i, .sitecheck-spinner { animation: none; }
+  }
+  @keyframes sitecheckSpin { to { transform: rotate(360deg); } }
+  .sitecheck-status { margin: 0; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .sitecheck-error { padding-top: 6px; }
+  .sitecheck-error p { margin: 0 0 16px; color: #ffbaba; font-size: 15.5px; line-height: 1.6; }
+  .sitecheck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 28px; }
+  @media (max-width: 900px) {
+    .sitecheck-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .sitecheck-row { flex-direction: column; }
+    .sitecheck-rings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<script define:vars={{ psiKey, bookingUrl }}>
+  const initSiteCheck = () => {
+  const form = document.querySelector('[data-sitecheck-form]');
+  const input = document.querySelector('#sitecheck-url');
+  const loadingEl = document.querySelector('[data-sitecheck-loading]');
+  const statusEl = document.querySelector('[data-sitecheck-status]');
+  const errorEl = document.querySelector('[data-sitecheck-error]');
+  const errorText = document.querySelector('[data-sitecheck-error-text]');
+  const retryBtn = document.querySelector('[data-sitecheck-retry]');
+  const resultEl = document.querySelector('[data-sitecheck-result]');
+  const ringsEl = document.querySelector('[data-sitecheck-rings]');
+  const oppsEl = document.querySelector('[data-sitecheck-opps]');
+  const ctaLink = document.querySelector('[data-sitecheck-cta]');
+  const againBtn = document.querySelector('[data-sitecheck-again]');
+  if (form && input && loadingEl && resultEl) {
+    if (form.dataset.bound) return; form.dataset.bound = '1';
+    const STATUS_LINES = ['Measuring speed…', 'Checking SEO basics…', 'Checking accessibility…'];
+    let lastRunAt = 0;
+    let statusTimer = null;
+    let lastUrl = '';
+
+    const esc = (text) =>
+      String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function normalize(raw) {
+      let value = String(raw).replace(/\s+/g, '');
+      if (!value) return null;
+      if (!/^https?:\/\//i.test(value)) value = 'https://' + value;
+      try {
+        const url = new URL(value);
+        if (!url.hostname.includes('.')) return null;
+        return url.href;
+      } catch {
+        return null;
+      }
+    }
+
+    function bookingHrefFor(url) {
+      const notes = encodeURIComponent(url);
+      const hashIndex = bookingUrl.indexOf('#');
+      if (hashIndex >= 0) {
+        return bookingUrl.slice(0, hashIndex) + '?notes=' + notes + bookingUrl.slice(hashIndex);
+      }
+      const sep = bookingUrl.includes('?') ? '&' : '?';
+      return bookingUrl + sep + 'notes=' + notes;
+    }
+
+    function show(state) {
+      form.hidden = state !== 'form';
+      loadingEl.hidden = state !== 'loading';
+      errorEl.hidden = state !== 'error';
+      resultEl.hidden = state !== 'result';
+    }
+
+    function showError(message) {
+      if (statusTimer !== null) { window.clearInterval(statusTimer); statusTimer = null; }
+      if (errorText) errorText.textContent = message;
+      show('error');
+      retryBtn?.focus();
+    }
+
+    function ringColor(score) {
+      if (score >= 90) return 'var(--mint)';
+      if (score >= 50) return 'var(--amber)';
+      return 'var(--t-ads)';
+    }
+
+    function renderResult(data) {
+      if (!ringsEl || !oppsEl) return;
+      ringsEl.innerHTML = data.scores.map((entry, i) =>
+        '<div class="ring-wrap" style="--i:' + i + '">' +
+          '<span class="ring-box">' +
+            '<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="' + esc(entry.label) + ' score ' + entry.score + ' out of 100">' +
+              '<circle class="ring-track" cx="50" cy="50" r="42" pathLength="100" />' +
+              '<circle class="ring-progress" cx="50" cy="50" r="42" pathLength="100" style="--ring-color:' + ringColor(entry.score) + ';--ring-offset:' + (100 - entry.score) + '" />' +
+            '</svg>' +
+            '<span class="ring-value" aria-hidden="true">' + entry.score + '</span>' +
+          '</span>' +
+          '<span class="ring-label">' + esc(entry.label) + '</span>' +
+        '</div>').join('');
+      oppsEl.innerHTML = data.opportunities.length > 0
+        ? '<h3>Top opportunities</h3><ul>' + data.opportunities.map((opp) => '<li><span>' + esc(opp.title) + '</span><span class="opp-savings">' + esc(opp.savings) + '</span></li>').join('') + '</ul>'
+        : '<p class="sitecheck-status">No major opportunities flagged.</p>';
+      if (ctaLink) ctaLink.href = bookingHrefFor(data.url);
+      try { sessionStorage.setItem('ps-notes', data.url); } catch {}
+      show('result');
+      requestAnimationFrame(() => resultEl.classList.add('is-shown'));
+      if (document.documentElement.dataset.tier === '2') {
+        resultEl.querySelectorAll('.ring-value').forEach(function (el, i) {
+          var target = data.scores[i] ? data.scores[i].score : 0;
+          var t0 = performance.now();
+          var stepFn = function (now) {
+            var p = Math.min(1, (now - t0) / 900);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = String(Math.round(target * eased));
+            if (p < 1) requestAnimationFrame(stepFn);
+          };
+          requestAnimationFrame(stepFn);
+        });
+      }
+    }
+
+    function parseResult(json, url) {
+      const report = json && json.lighthouseResult;
+      if (!report) throw new Error('shape');
+      const cat = (key) => Math.round(((report.categories?.[key]?.score ?? 0)) * 100);
+      const scores = [
+        { label: 'Performance', score: cat('performance') },
+        { label: 'Accessibility', score: cat('accessibility') },
+        { label: 'Best practices', score: cat('best-practices') },
+        { label: 'SEO', score: cat('seo') },
+      ];
+      const opportunities = Object.values(report.audits ?? {})
+        .filter((audit) => audit?.details?.type === 'opportunity' && (audit.details.overallSavingsMs ?? 0) > 0)
+        .sort((a, b) => (b.details.overallSavingsMs ?? 0) - (a.details.overallSavingsMs ?? 0))
+        .slice(0, 3)
+        .map((audit) => ({
+          title: String(audit.title ?? ''),
+          savings: String(audit.displayValue ?? '~' + (Math.round((audit.details.overallSavingsMs ?? 0) / 100) / 10) + 's'),
+        }));
+      return { url: url, scores: scores, opportunities: opportunities };
+    }
+
+    async function runCheck(rawUrl) {
+      const url = normalize(rawUrl);
+      if (!url) {
+        showError('That URL does not look valid — try something like yourbrand.com.');
+        return;
+      }
+      lastUrl = url;
+      const cacheKey = 'ps-site-check:' + url;
+      try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) { renderResult(JSON.parse(cached)); return; }
+      } catch {}
+      const now = Date.now();
+      if (now - lastRunAt < 10000) {
+        showError('Please wait a few seconds before running another check.');
+        return;
+      }
+      lastRunAt = now;
+      show('loading');
+      if (statusEl) statusEl.textContent = STATUS_LINES[0];
+      let lineIndex = 0;
+      statusTimer = window.setInterval(() => {
+        lineIndex = (lineIndex + 1) % STATUS_LINES.length;
+        if (statusEl) statusEl.textContent = STATUS_LINES[lineIndex];
+      }, 2200);
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 60000);
+      try {
+        const keyParam = psiKey ? '&key=' + psiKey : '';
+        const endpoint = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=' + encodeURIComponent(url) + '&strategy=mobile&category=performance&category=accessibility&category=best-practices&category=seo' + keyParam;
+        const response = await fetch(endpoint, { signal: controller.signal });
+        window.clearTimeout(timeoutId);
+        if (!response.ok) {
+          if (response.status === 403 || response.status === 429) throw new Error('blocked');
+          throw new Error('failed');
+        }
+        const json = await response.json();
+        const data = parseResult(json, url);
+        try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch {}
+        if (statusTimer !== null) { window.clearInterval(statusTimer); statusTimer = null; }
+        renderResult(data);
+      } catch (error) {
+        window.clearTimeout(timeoutId);
+        if (statusTimer !== null) { window.clearInterval(statusTimer); statusTimer = null; }
+        const aborted = error instanceof DOMException && error.name === 'AbortError';
+        if (aborted) showError('That check timed out — the site took too long to respond. Please try again.');
+        else if (error instanceof Error && error.message === 'blocked') showError('The check was blocked or rate-limited — please wait a moment and try again.');
+        else showError('Something went wrong running that check. Please try again.');
+      }
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void runCheck(input.value);
+    });
+    retryBtn?.addEventListener('click', () => void runCheck(lastUrl || input.value));
+    againBtn?.addEventListener('click', () => {
+      resultEl.classList.remove('is-shown');
+      show('form');
+      input.focus();
+      input.select();
+    });
+  }
+  };
+  initSiteCheck();
+  document.addEventListener('astro:page-load', initSiteCheck);
+</script>

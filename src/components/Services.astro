@@ -1,305 +1,251 @@
 ---
-import { Picture } from 'astro:assets';
-import { SERVICES } from '../data/services';
-import { SERVICE_PAGE_LINKS } from '../data/nav';
+import { BENTO_SERVICES, bentoHref, getCategory } from '../data/services';
 
-const first = SERVICES[0];
-const sectionStyle = [
-  `--accent:${first.theme.accent}`,
-  `--fill:${first.theme.fill}`,
-  `--deep:${first.theme.deep}`,
-  `--hi:${first.theme.hi}`,
-  `--glow:${first.theme.glow}`,
-  `--on-fill:${first.theme.onFill}`,
-].join(';');
+const nn = (n: number) => String(n).padStart(2, '0');
+const arrowSvg =
+  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>';
+
+const tiles = BENTO_SERVICES.map((service) => {
+  const category = getCategory(service.categorySlug);
+  const subCount = category?.subs.filter((sub) => sub.published).length ?? service.chips.length;
+  return { service, outcome: category?.outcome ?? '', extra: Math.max(0, subCount - service.chips.length) };
+});
 ---
 
-<section
-  class="services-editorial-section"
-  id="services"
-  aria-labelledby="services-heading"
-  style={sectionStyle}
-  data-services-section
->
-  <div class="services-editorial-heading" data-reveal>
-    <div><small>ALL OUR SERVICES</small><h2 id="services-heading">Everything your brand<br />needs to <em>grow online.</em></h2></div>
-    <p>Websites, SEO, brand management, photography, social media and ads — one partner for strategy, creation and measured growth.</p>
+<section class="services-bento-section" id="services" aria-labelledby="services-heading">
+  <div class="services-bento-head" data-reveal>
+    <div>
+      <small class="eyebrow">SERVICES</small>
+      <h2 id="services-heading" data-split>Everything your brand needs to <em>grow online.</em></h2>
+    </div>
   </div>
 
-  <div class="services-editorial-card" data-reveal>
-    <div class="services-editorial-list" role="tablist" aria-label="Our services" aria-orientation="vertical" data-service-tabs>
-      {
-        SERVICES.map((item, index) => (
-          <button
-            id={`service-tab-${index}`}
-            class={index === 0 ? 'service-editorial-tab active' : 'service-editorial-tab'}
-            type="button"
-            role="tab"
-            aria-selected={index === 0}
-            aria-controls="service-editorial-panel"
-            tabindex={index === 0 ? 0 : -1}
-            data-service-tab={index}
-            data-service-title={item.title}
-            data-theme-accent={item.theme.accent}
-            data-theme-fill={item.theme.fill}
-            data-theme-deep={item.theme.deep}
-            data-theme-hi={item.theme.hi}
-            data-theme-glow={item.theme.glow}
-            data-theme-on-fill={item.theme.onFill}
-            style={`--svc-accent:${item.theme.accent}`}
-          >
-            <span class="service-tab-number">0{index + 1}</span>
-            <span class="service-tab-title">{item.title}</span>
-            <span class="service-tab-arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
-            <span class="service-tab-indicator" aria-hidden="true" />
-          </button>
-        ))
-      }
-    </div>
+  <div class="services-bento" data-reveal>
+    {
+      tiles.map(({ service, outcome, extra }, tileIndex) => (
+        <a
+          class={`bento-tile bento-tile--${service.illustration} spotlight`}
+          href={bentoHref(service)}
+          aria-label={service.title}
+          style={`--tint:${service.tint};--tag-color:${service.tint};--i:${tileIndex}`}
+        >
+          {service.illustration === 'aperture' && (
+            <span class="bento-aperture-big" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="60" cy="60" r="52" />
+                {[0, 60, 120, 180, 240, 300].map((deg) => (
+                  <line x1="60" y1="8" x2="95" y2="60" transform={`rotate(${deg} 60 60)`} />
+                ))}
+              </svg>
+            </span>
+          )}
+          <span class="bento-top">
+            <span class="bento-num">{nn(service.n)}</span>
+            <span class="bento-dot" aria-hidden="true" />
+          </span>
 
-    <div
-      class="service-stage"
-      id="service-editorial-panel"
-      role="tabpanel"
-      aria-labelledby="service-tab-0"
-      tabindex="0"
-      data-service-stage
-    >
-      {
-        SERVICES.map((service, index) => (
-          <div
-            class="svc-page"
-            data-service-page={index}
-            aria-hidden={index === 0 ? undefined : 'true'}
-            style={`z-index:${index === 0 ? 30 : 5};transform-origin:0% 0%;transform-style:preserve-3d;pointer-events:none`}
-          >
-            <div class="svc-page-front" style="backface-visibility:hidden">
-              <div class="svc-page-imgwrap">
-                <Picture
-                  src={service.image}
-                  alt={`${service.title} visual`}
-                  formats={['avif', 'webp']}
-                  widths={[480, 800, 1200]}
-                  sizes="(max-width: 900px) 92vw, 62vw"
-                  fallbackFormat="webp"
-                inferSize={true}
-                  draggable={false}
-                  decoding="async"
-                  loading="lazy"
-                  style={`object-position:${service.focal}`}
-                />
-              </div>
-              <div class="svc-grade-color" />
-              <div class="svc-grade-hi" />
-              <div class="svc-light-leak" />
-              <div class="svc-scrim" />
-              <div class="svc-vignette" />
-              <div class="svc-grain" />
-              <div class="svc-letterbox svc-letterbox-top" />
-              <div class="svc-letterbox svc-letterbox-bottom" />
-              <div class="svc-edge-shade" style="opacity:0" />
-            </div>
-            <div class="svc-page-back" aria-hidden="true" style="backface-visibility:hidden;transform:rotate3d(1,-1,0,180deg)">
-              <Picture
-                src={service.image}
-                alt=""
-                formats={['avif', 'webp']}
-                widths={[480]}
-                sizes="(max-width: 900px) 92vw, 62vw"
-                fallbackFormat="webp"
-                inferSize={true}
-                draggable={false}
-                decoding="async"
-                loading="lazy"
-                style={`object-position:${service.focal}`}
-              />
-              <div class="hero-flip-sheen" />
-            </div>
-          </div>
-        ))
-      }
+          <span class="bento-illu" aria-hidden="true">
+            {service.illustration === 'aperture' && (
+              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5">
+                <g class="illu-aperture-blades">
+                  <circle cx="60" cy="60" r="52" />
+                  {[0, 60, 120, 180, 240, 300].map((deg) => (
+                    <line x1="60" y1="8" x2="95" y2="60" transform={`rotate(${deg} 60 60)`} />
+                  ))}
+                </g>
+              </svg>
+            )}
+            {service.illustration === 'bag' && (
+              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5">
+                <g class="illu-bag">
+                  <path d="M28 44 L92 44 L85 106 L35 106 Z" />
+                  <path d="M46 44 a14 14 0 0 1 28 0" />
+                  <circle cx="60" cy="72" r="8" />
+                  <path d="M56 72 h8 M60 68 v8" />
+                </g>
+              </svg>
+            )}
+            {service.illustration === 'brand' && (
+              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5">
+                {[
+                  [-14, -52], [-7, -26], [0, 0], [7, 26], [14, 52],
+                ].map(([closed, open]) => (
+                  <rect
+                    class="sw"
+                    x="52" y="32" width="16" height="74" rx="3"
+                    style={`--ac:${closed}deg;--ao:${open}deg;transform-origin:60px 106px;transform-box:view-box`}
+                  />
+                ))}
+                <line x1="30" y1="106" x2="90" y2="106" />
+              </svg>
+            )}
+            {service.illustration === 'web' && (
+              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect class="wb" pathLength="100" style="--d:0" x="14" y="16" width="92" height="76" rx="6" />
+                <line class="wb" pathLength="100" style="--d:1" x1="14" y1="30" x2="106" y2="30" />
+                <circle cx="22" cy="23" r="2" fill="currentColor" stroke="none" />
+                <circle cx="30" cy="23" r="2" fill="currentColor" stroke="none" />
+                <rect class="wb" pathLength="100" style="--d:2" x="22" y="40" width="34" height="30" rx="3" />
+                <rect class="wb" pathLength="100" style="--d:3" x="64" y="42" width="34" height="5" rx="2.5" />
+                <rect class="wb" pathLength="100" style="--d:4" x="64" y="52" width="26" height="5" rx="2.5" />
+                <rect class="wb" pathLength="100" style="--d:5" x="64" y="62" width="30" height="5" rx="2.5" />
+                <rect class="wb" pathLength="100" style="--d:6" x="22" y="78" width="30" height="9" rx="4.5" />
+              </svg>
+            )}
+          </span>
 
-      <div class="svc-spotlight" aria-hidden="true" data-service-spotlight />
-      <div class="svc-streak" aria-hidden="true" data-service-streak />
+          <span class="bento-bottom">
+            <span class="bento-title">{service.title}</span>
+            <span class="bento-outcome">{outcome}</span>
+            <span class="bento-tags">
+              {service.chips.map((chip, chipIndex) => <span class="tag" style={`--ci:${chipIndex}`}>{chip}</span>)}
+              {extra > 0 && <span class="tag" style={`--ci:${service.chips.length}`}>+{extra}</span>}
+            </span>
+          </span>
+          <span class="bento-arrow" aria-hidden="true" set:html={arrowSvg} />
+        </a>
+      ))
+    }
 
-      <div class="svc-text-zone" data-service-text-zone>
-        {
-          SERVICES.map((service, index) => (
-            <div
-              class={index === 0 ? 'svc-text-block svc-in' : 'svc-text-block'}
-              data-service-text={index}
-              hidden={index === 0 ? undefined : true}
-            >
-              <small class="svc-eyebrow">{service.eyebrow}</small>
-              <h3 class="svc-title"><span class="svc-title-mask"><span class="svc-title-line">{service.title}</span></span></h3>
-              <p class="svc-blurb">{service.desc}</p>
-              <ul class="svc-chips" aria-label={`${service.title} includes`}>
-                {service.subServices.map((sub) => <li><span class="svc-chip">{sub}</span></li>)}
-              </ul>
-              <div data-svc-cta-wrap>
-                <a class="svc-cta" href={SERVICE_PAGE_LINKS[service.id]}>
-                  Explore {service.title} <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-
-      <div class="svc-scene-bars" role="group" aria-label="Service scenes">
-        {
-          SERVICES.map((scene, sceneIndex) => (
-            <button
-              type="button"
-              class={sceneIndex === 0 ? 'svc-scene-bar active' : 'svc-scene-bar'}
-              aria-current={sceneIndex === 0 ? true : undefined}
-              aria-label={`Show service ${sceneIndex + 1} of 6: ${scene.title}`}
-              data-service-bar={sceneIndex}
-            />
-          ))
-        }
-      </div>
-    </div>
+    <a class="bento-tile bento-tile--cta spotlight" href="/#contact" aria-label="One retainer, everything — contact us">
+      <span class="bento-cta-title">One retainer, everything.</span>
+      <span class="bento-arrow" aria-hidden="true" set:html={arrowSvg} />
+    </a>
   </div>
 </section>
 
-<script>
-  const section = document.querySelector('[data-services-section]');
-  if (section) {
-    const tabs = Array.from(section.querySelectorAll('[data-service-tab]'));
-    const bars = Array.from(section.querySelectorAll('[data-service-bar]'));
-    const pages = Array.from(section.querySelectorAll('[data-service-page]'));
-    const texts = Array.from(section.querySelectorAll('[data-service-text]'));
-    const stage = section.querySelector('[data-service-stage]');
-    const spotlight = section.querySelector('[data-service-spotlight]');
-    const textZone = section.querySelector('[data-service-text-zone]');
-    const streak = section.querySelector('[data-service-streak]');
-    const count = tabs.length;
-    let counter = 0;
-
-    const restartStreak = () => {
-      if (!streak) return;
-      streak.style.animation = 'none';
-      void streak.offsetWidth;
-      streak.style.animation = '';
-    };
-
-    function selectService(nextIndex, focus = false) {
-      const target = ((nextIndex % count) + count) % count;
-      const current = ((counter % count) + count) % count;
-      if (target === current) {
-        if (focus) tabs[target]?.focus();
-        return;
-      }
-      // Forward-only counter, as in React: pages between the old and new
-      // scene (going forward, wrapping) flip away, the rest sit below.
-      const delta = (target - current + count) % count;
-      counter += delta;
-      const flipped = new Set();
-      for (let i = 1; i <= delta; i++) {
-        flipped.add(((current + i - 1) % count + count) % count);
-      }
-
-      tabs.forEach((tab, i) => {
-        const active = i === target;
-        tab.classList.toggle('active', active);
-        tab.setAttribute('aria-selected', String(active));
-        tab.setAttribute('tabindex', active ? '0' : '-1');
-      });
-      bars.forEach((bar, i) => {
-        const active = i === target;
-        bar.classList.toggle('active', active);
-        if (active) bar.setAttribute('aria-current', 'true');
-        else bar.removeAttribute('aria-current');
-      });
-      pages.forEach((page, i) => {
-        const isFlipped = flipped.has(i);
-        page.classList.toggle('is-flipped', isFlipped);
-        page.style.zIndex = String(i === target ? 30 : isFlipped ? 40 + i : 5);
-        if (i === target) page.removeAttribute('aria-hidden');
-        else page.setAttribute('aria-hidden', 'true');
-      });
-      texts.forEach((block, i) => {
-        const active = i === target;
-        block.hidden = !active;
-        block.classList.toggle('svc-in', active);
-      });
-      if (stage) stage.setAttribute('aria-labelledby', `service-tab-${target}`);
-
-      const tab = tabs[target];
-      if (tab) {
-        section.style.setProperty('--accent', tab.dataset.themeAccent || '');
-        section.style.setProperty('--fill', tab.dataset.themeFill || '');
-        section.style.setProperty('--deep', tab.dataset.themeDeep || '');
-        section.style.setProperty('--hi', tab.dataset.themeHi || '');
-        section.style.setProperty('--glow', tab.dataset.themeGlow || '');
-        section.style.setProperty('--on-fill', tab.dataset.themeOnFill || '');
-        // Keep the consultation modal's "You selected …" in sync.
-        const modalService = document.querySelector('[data-consultation-service]');
-        if (modalService && tab.dataset.serviceTitle) {
-          modalService.textContent = tab.dataset.serviceTitle;
-        }
-      }
-      restartStreak();
-      if (focus) tabs[target]?.focus();
-    }
-
-    // Hover selection (mouse/pen only, debounced so sweeping across the
-    // list does not flicker through every scene).
-    let hoverTimer = 0;
-    const queueHoverSelect = (index, event) => {
-      if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-      window.clearTimeout(hoverTimer);
-      hoverTimer = window.setTimeout(() => selectService(index), 120);
-    };
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => selectService(index));
-      tab.addEventListener('pointerenter', (event) => queueHoverSelect(index, event));
-      tab.addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowDown') { event.preventDefault(); selectService(index + 1, true); }
-        if (event.key === 'ArrowUp') { event.preventDefault(); selectService(index - 1, true); }
-        if (event.key === 'Home') { event.preventDefault(); selectService(0, true); }
-        if (event.key === 'End') { event.preventDefault(); selectService(count - 1, true); }
-      });
-    });
-    bars.forEach((bar, index) => {
-      bar.addEventListener('click', () => selectService(index));
-      bar.addEventListener('pointerenter', (event) => queueHoverSelect(index, event));
-    });
-
-
-    // Pointer spotlight + parallax (no springs; direct CSS var transforms).
-    if (stage) {
-      const imgWraps = stage.querySelectorAll('.svc-page-imgwrap');
-      stage.addEventListener('pointermove', (event) => {
-        if (event.pointerType !== 'mouse') return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const r = stage.getBoundingClientRect();
-        const x = event.clientX - r.left;
-        const y = event.clientY - r.top;
-        if (spotlight) {
-          spotlight.style.background =
-            `radial-gradient(420px circle at ${x}px ${y}px, color-mix(in oklab, var(--hi) 28%, transparent), transparent 60%)`;
-        }
-        const px = r.width ? x / r.width : 0.5;
-        const py = r.height ? y / r.height : 0.5;
-        if (textZone) {
-          textZone.style.transform = `translate(${-4 + px * 8}px, ${-3 + py * 6}px)`;
-        }
-        imgWraps.forEach((wrap) => {
-          wrap.style.transform = `translate(${10 - px * 20}px, ${8 - py * 16}px)`;
-        });
-      }, { passive: true });
-    }
-
-    // Grain/drift animations only run while the section is on screen.
-    const svcIO = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => entry.target.classList.toggle('svc-live', entry.isIntersecting));
-      },
-      { rootMargin: '200px' },
-    );
-    svcIO.observe(section);
+<style>
+  .services-bento-section { padding-block: var(--section-y); }
+  .services-bento-head { max-width: var(--container); margin: 0 auto clamp(32px, 3vw, 48px); padding-inline: var(--gutter); }
+  .services-bento-head h2 { margin-top: 16px; }
+  .services-bento-head h2 em { color: var(--lime); }
+  .services-bento {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 240px; gap: 16px;
+    max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter);
   }
+  .bento-tile--aperture { grid-column: 1 / 8; grid-row: 1 / 3; }
+  .bento-tile--bag { grid-column: 8 / 13; grid-row: 1 / 2; }
+  .bento-tile--brand { grid-column: 8 / 13; grid-row: 2 / 3; }
+  .bento-tile--web { grid-column: 1 / 9; grid-row: 3 / 4; }
+  .bento-tile--cta { grid-column: 9 / 13; grid-row: 3 / 4; }
+  .bento-tile {
+    position: relative; display: flex; flex-direction: column; align-items: stretch; overflow: hidden;
+    padding: 28px; border: 1px solid var(--line); border-radius: var(--radius-md);
+    background: var(--surface); color: var(--text); text-decoration: none;
+    transition: border-color .3s ease, transform .35s cubic-bezier(.22, 1, .36, 1);
+  }
+  .bento-tile.bento-tile--cta { background: var(--lime); color: var(--ink); border-color: transparent; }
+  .bento-tile::after {
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--tint, var(--lime)) 16%, transparent), transparent 65%);
+  }
+  .bento-tile:not(.bento-tile--cta):hover,
+  .bento-tile:not(.bento-tile--cta):focus-visible {
+    border-color: color-mix(in oklab, var(--tint, var(--lime)) 40%, transparent);
+  }
+  .bento-tile:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  .bento-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bento-tile--aperture::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent 45%, rgba(7,7,7,.78));
+  }
+  .bento-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; }
+  .bento-num { color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; }
+  .bento-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tint, var(--lime)); flex: none; }
+  .bento-illu { position: absolute; top: 18px; right: 20px; z-index: 0; width: 96px; height: 96px; color: var(--lime); pointer-events: none; }
+  .bento-illu svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .bento-bottom { position: relative; z-index: 2; display: flex; flex-direction: column; margin-top: auto; max-width: calc(100% - 120px); }
+  .bento-title { color: var(--text-h); font-size: clamp(22px, 1.8vw, 30px); font-weight: 600; line-height: 1.05; letter-spacing: -.03em; }
+  .bento-outcome { margin-top: 8px; max-width: 38ch; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+  .bento-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .bento-arrow {
+    position: absolute; right: 22px; bottom: 22px; z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+    color: var(--text); transition: background .3s ease, color .3s ease, border-color .3s ease, transform .3s ease;
+  }
+  .bento-tile:hover .bento-arrow, .bento-tile:focus-visible .bento-arrow {
+    background: var(--lime); border-color: var(--lime); color: var(--ink); transform: translate(2px, -2px);
+  }
+  .bento-tile--cta .bento-arrow { border-color: rgba(11,11,11,.35); color: var(--ink); }
+  .bento-tile--cta:hover .bento-arrow, .bento-tile--cta:focus-visible .bento-arrow { background: var(--ink); border-color: var(--ink); color: var(--lime); }
+  .bento-cta-title {
+    position: relative; z-index: 2; margin-top: auto; max-width: 12ch;
+    color: var(--ink); font-size: clamp(22px, 1.8vw, 30px); font-weight: 600; line-height: 1.05; letter-spacing: -.03em;
+  }
+  .bento-tile--aperture .bento-num { color: #fff; }
+  .bento-tile--aperture .bento-title { color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+  .bento-tile--aperture .bento-outcome { color: rgba(255,255,255,.85); }
+  .bento-tile--aperture .tag { background: rgba(0,0,0,.45); color: #fff;   }
+  .bento-tile--aperture .bento-arrow { border-color: rgba(255,255,255,.35); color: #fff; }
+  /* Illustration motion (600ms, drawn in once when 40% in view) */
+  .illu-aperture-blades { transition: transform .6s cubic-bezier(.16, 1, .3, 1); transform-origin: 60px 60px; }
+  .illu-bag { transition: transform .6s cubic-bezier(.16, 1, .3, 1); transform-origin: 60px 104px; }
+  .bento-tile.inview .illu-bag { transform: translateY(-4px); }
+  .sw { transform: rotate(var(--ac, 0deg)); transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .bento-tile.inview .sw { transform: rotate(var(--ao, 0deg)); }
+  @media (hover: hover) {
+    .bento-tile:hover .illu-aperture-blades { transform: rotate(30deg) scale(1.06); }
+    .bento-tile:hover .illu-bag { transform: translateY(-6px) rotate(-2deg); }
+    .bento-tile:hover .sw { transform: rotate(var(--ao, 0deg)); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .wb { stroke-dasharray: 100; stroke-dashoffset: 100; }
+    .bento-tile.inview .wb { animation: drawBlock .7s ease both; animation-delay: calc(var(--d, 0) * 130ms); }
+    @keyframes drawBlock { to { stroke-dashoffset: 0; } }
+  }
+  @media (max-width: 1023px) {
+    .services-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
+    .bento-tile { grid-column: auto; grid-row: auto; min-height: 220px; }
+    .bento-tile--aperture { grid-column: 1 / -1; min-height: 300px; }
+    .bento-tile--cta { grid-column: 1 / -1; min-height: 180px; }
+  }
+  @media (max-width: 767px) {
+    .services-bento { grid-template-columns: 1fr; }
+    .bento-tile { grid-column: auto !important; grid-row: auto !important; min-height: 200px; }
+    .bento-tile--aperture { min-height: 300px; }
+    .bento-tile--cta { min-height: 180px; }
+    .bento-illu { width: 84px; height: 84px; top: 14px; right: 16px; }
+    .bento-bottom { max-width: calc(100% - 104px); }
+  }
+  html.js[data-tier="2"] .bento-tile { opacity: 0; transform: translateY(24px); }
+  html.js[data-tier="2"] .bento-tile.inview {
+    opacity: 1; transform: none;
+    animation: tileIn .6s var(--ease-out) calc(var(--i, 0) * 60ms) backwards;
+  }
+  @keyframes tileIn { from { opacity: 0; transform: translateY(24px); } }
+  html.js[data-tier="2"] .bento-tile .bento-tags .tag { transform: translateY(3px); opacity: .75; transition: transform .3s var(--ease-out), opacity .3s ease; }
+  @media (hover: hover) {
+    html.js[data-tier="2"] .bento-tile:hover .bento-tags .tag { transform: none; opacity: 1; transition-delay: calc(var(--ci, 0) * 40ms); }
+  }
+  .bento-tile--aperture { background: linear-gradient(160deg, #3a2a12, #171106 55%, #0d0d0d); }
+  .bento-aperture-big {
+    position: absolute; right: -50px; top: 50%; transform: translateY(-50%) rotate(12deg);
+    width: 340px; height: 340px; opacity: .14; color: #FFB347; pointer-events: none;
+  }
+  .bento-aperture-big svg { display: block; width: 100%; height: 100%; }
+</style>
+
+<script>
+  const initServices = () => {
+  const tiles = document.querySelectorAll('.bento-tile');
+  if ((tiles[0] as HTMLElement | undefined)?.dataset.bound) return;
+  tiles.forEach((tile) => { (tile as HTMLElement).dataset.bound = '1'; });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('inview');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .4 });
+    tiles.forEach((tile) => io.observe(tile));
+    const regIO = (o: IntersectionObserver) => { const w = window as unknown as { __psIOs?: IntersectionObserver[] }; (w.__psIOs ??= []).push(o); };
+    regIO(io);
+  } else {
+    tiles.forEach((tile) => tile.classList.add('inview'));
+  }
+  };
+  initServices();
+  document.addEventListener('astro:page-load', initServices);
 </script>

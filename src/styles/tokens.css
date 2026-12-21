@@ -1,49 +1,89 @@
-/* Design tokens — single source (see AGENTS.md).
- *
- * Canonical tokens are the AGENTS.md values. The legacy aliases below are
- * the :root values extracted verbatim from the former index.css /
- * Application.css during the Astro migration (Part 1); the copied
- * stylesheet still references those names (--black, --text, --accent, …)
- * so the migrated page is visually identical. Later polish parts switch
- * the aliases over to the canonical values.
+/* Design tokens — single source (see AGENTS.md, Part 11).
+ * Values below are the Part 11 design-system tokens. Legacy aliases
+ * (--black, --accent, --text, …) are kept pointing at the new tokens so
+ * the existing application/subpage/enquiry stylesheets keep working
+ * without a sweep; new code should use the canonical names.
  */
 
 :root {
-  /* Canonical tokens (AGENTS.md) */
   --bg: #070707;
-  --surface: #0F0F0F;
-  --color-text: #F4F1EA;
-  --color-muted: #9A9A94;
-  --color-accent: #C8FF2E;
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-card: 24px;
-  --radius-pill: 999px;
-
-  /* Legacy aliases (flipped to canonical values in Part 6a) */
-  --black: #070707;
-  --black-2: #0B0B0B;
-  --card: #0F0F0F;
-  --card-2: #0F0F0F;
-  --white: #f5f5f2;
+  --surface: #0E0E0E;
+  --surface-2: #141414;
+  --line: rgba(255, 255, 255, .08);
   --text: #F4F1EA;
-  --text-h: #F4F1EA;
-  --muted: #9A9A94;
-  --muted-2: #9A9A94;
-  --line: rgba(255, 255, 255, .11);
-  --line-soft: rgba(255, 255, 255, .065);
-  --border: #292929;
-  --accent: #C8FF2E;
-  --accent-soft: rgba(200, 255, 46, .09);
-  --purple: #C8FF2E;
-  --container: 1280px;
+  --muted: #A3A39B;
+  --lime: #C8FF2E;
+  --mint: #2EE6A6;
+  --amber: #FFB347;
+  --paper: #F4F1EA;
+  --ink: #0B0B0B;
+  --grad-brand: linear-gradient(90deg, #C8FF2E, #2EE6A6);
+
+  /* Service tints — dots/tags/15% glows only, never CTAs. */
+  --t-web: #5B8CFF;
+  --t-seo: #C8FF2E;
+  --t-brand: #A78BFA;
+  --t-photo: #FFB347;
+  --t-social: #FF5FA2;
+  --t-ads: #FF6B4A;
+
+  /* Radii, container, gutter, section padding (Part 11). */
+  --radius-sm: 12px;
+  --radius-md: 24px;
+  --radius-card: 28px;
+  --radius-pill: 999px;
+  --container: 1400px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --section-y: clamp(56px, 5vw, 88px);
+  --section-pad: var(--section-y);
   --nav-height: 76px;
+
+  /* Legacy aliases -> canonical tokens (existing stylesheets). */
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--lime);
+  --black: var(--bg);
+  --black-2: var(--ink);
+  --card: var(--surface);
+  --card-2: var(--surface-2);
+  --white: #f5f5f2;
+  --text-h: var(--text);
+  --muted-2: var(--muted);
+  --line-soft: rgba(255, 255, 255, .065);
+  --border: var(--surface-2);
+  --accent: var(--lime);
+  --accent-soft: rgba(200, 255, 46, .09);
+  --purple: var(--lime);
+
   /* Self-hosted fonts (Part 3): Inter Tight for headings/body,
      Instrument Serif for italic accent words, JetBrains Mono for eyebrows. */
   --display: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --body: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
-  --sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --sans: "Inter Tight Variable", "Inter Tight Fallback", ui-sans-serif, system-ui, sans-serif;
   --heading: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
-  --serif-italic: "Instrument Serif", Georgia, serif;
-  --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+  --serif-italic: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono Fallback", ui-monospace, Consolas, monospace;
+
+  /* Part 28 motion tokens */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* Light ("paper") theme: any subtree with this attribute flips the
+   core tokens; legacy aliases follow so existing styles flip too. */
+[data-theme="paper"] {
+  --bg: var(--paper);
+  --surface: #fff;
+  --text: var(--ink);
+  --muted: #5E5E57;
+  --line: rgba(0, 0, 0, .1);
+  --black: var(--paper);
+  --black-2: #fff;
+  --card: #fff;
+  --card-2: #fff;
+  --text-h: var(--ink);
+  --muted-2: #5E5E57;
+  --line-soft: rgba(0, 0, 0, .06);
+  --border: rgba(0, 0, 0, .12);
 }

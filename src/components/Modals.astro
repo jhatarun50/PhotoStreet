@@ -1,5 +1,5 @@
 ---
-import { SERVICES } from '../data/services';
+import { SERVICE_CATEGORIES } from '../data/services';
 ---
 
 <!-- Project consultation modal (opened by [data-open-consultation] triggers
@@ -10,14 +10,17 @@ import { SERVICES } from '../data/services';
     <button type="button" class="modal-close" data-consultation-close aria-label="Close">×</button>
     <small>PROJECT CONSULTATION</small>
     <h3 id="consultation-modal-title">Start with a strategy call.</h3>
-    <p>You selected <b data-consultation-service>{SERVICES[0].title}</b>. Tell us your goals and budget — we’ll recommend the right mix of web, SEO, branding, content and ads.</p>
+    <p>You selected <b data-consultation-service>{SERVICE_CATEGORIES[0].title}</b>. Tell us your goals and budget — we’ll recommend the right mix of photography, e-commerce, branding and digital.</p>
     <button type="button" class="primary wide" data-consultation-continue>Continue to Consultation →</button>
   </div>
 </div>
 
 <script>
+  const initModals = () => {
   const bg = document.querySelector('[data-consultation-bg]');
   if (bg) {
+    if ((bg as HTMLElement).dataset.bound) return;
+    (bg as HTMLElement).dataset.bound = '1';
     const panel = bg.querySelector('.modal');
     const closeBtn = bg.querySelector('[data-consultation-close]');
     const continueBtn = bg.querySelector('[data-consultation-continue]');
@@ -62,4 +65,7 @@ import { SERVICES } from '../data/services';
       if (event.key === 'Escape' && !bg.hidden) closeModal();
     });
   }
+  };
+  initModals();
+  document.addEventListener('astro:page-load', initModals);
 </script>

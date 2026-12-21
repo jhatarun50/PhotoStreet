@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { NAV_SERVICE_LINKS } from '../data/nav';
+import { NAV_CATEGORY_LINKS } from '../data/nav';
 ---
 
 <Base title="Page not found — PhotoStreets" description="This page could not be found. Head home, browse our work, or explore our services." noindex={true}>
@@ -23,7 +23,7 @@ import { NAV_SERVICE_LINKS } from '../data/nav';
       <h2 class="subpage-section-heading" id="notfound-services-heading">Our services</h2>
       <div class="other-services">
         {
-          NAV_SERVICE_LINKS.map((link) => (
+          NAV_CATEGORY_LINKS.map((link) => (
             <a class="other-service-link" href={link.href}>
               <strong>{link.name}</strong>
               <span>{link.desc}</span>

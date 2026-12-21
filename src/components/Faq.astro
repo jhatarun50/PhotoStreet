@@ -1,0 +1,36 @@
+---
+import JsonLd from './JsonLd.astro';
+import { FAQS } from '../data/faq';
+import { faqListJsonLd } from '../data/schema';
+import { bookingUrl } from '../data/site';
+---
+
+{
+  FAQS.length > 0 && (
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <div class="faq-inner">
+        <div class="faq-left" data-reveal>
+          <small class="eyebrow">FAQ</small>
+          <h2 id="faq-heading" data-split>Questions, <em>answered.</em></h2>
+          <p class="faq-cta">
+            <a class="btn btn-secondary faq-cta-btn" href={bookingUrl}>Book a call</a>
+          </p>
+        </div>
+        <div class="faq-acc-list" data-reveal>
+          {FAQS.map((item) => (
+            <details class="faq-acc">
+              <summary>
+                <span>{item.q}</span>
+                <span class="faq-acc-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="faq-acc-answer">
+                <p>{item.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+      <JsonLd data={faqListJsonLd(FAQS)} />
+    </section>
+  )
+}

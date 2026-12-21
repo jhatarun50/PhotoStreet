@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import CaseCard from '../components/CaseCard.astro';
+import { publishedCases } from '../data/case-studies';
+import { SERVICE_CATEGORIES } from '../data/services';
+import { INDUSTRIES } from '../data/industries';
+import { breadcrumbJsonLd } from '../data/schema';
+
+const cases = publishedCases();
+const presentCategories = SERVICE_CATEGORIES.filter((category) =>
+  cases.some((study) => study.categoryIds.includes(category.slug)),
+);
+const presentIndustries = INDUSTRIES.filter((industry) =>
+  cases.some((study) => study.industryId === industry.id),
+);
+---
+
+<Base
+  title="Case Studies — PhotoStreets"
+  description="Client case studies from PhotoStreets across photography, e-commerce, branding and digital. Filter by category or industry."
+  path="/case-studies/"
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Case Studies' }]} />
+      <span class="eyebrow" data-reveal>Case Studies</span>
+      <h1 class="subpage-title" data-reveal>Case studies</h1>
+      <p class="subpage-lede" data-reveal>Client results, project by project. Filter by category or industry.</p>
+
+      {
+        cases.length > 0 ? (
+          <>
+            <div class="case-filters" data-reveal>
+              <div class="case-filter-group" role="group" aria-label="Filter by category">
+                <span class="case-filter-label">Category</span>
+                <button type="button" class="case-filter-btn active" data-case-category="All" aria-pressed="true">All</button>
+                {presentCategories.map((category) => (
+                  <button type="button" class="case-filter-btn" data-case-category={category.slug} aria-pressed="false">{category.title}</button>
+                ))}
+              </div>
+              <div class="case-filter-group" role="group" aria-label="Filter by industry">
+                <span class="case-filter-label">Industry</span>
+                <button type="button" class="case-filter-btn active" data-case-industry="All" aria-pressed="true">All</button>
+                {presentIndustries.map((industry) => (
+                  <button type="button" class="case-filter-btn" data-case-industry={industry.id} aria-pressed="false">{industry.title}</button>
+                ))}
+              </div>
+            </div>
+            <p class="sr-only" role="status" aria-live="polite" data-case-count>{cases.length} case studies shown</p>
+            <div class="related-cases-grid cases-index-grid" data-reveal>
+              {cases.map((study) => (
+                <div data-case-card data-categories={study.categoryIds.join(' ')} data-industry={study.industryId}>
+                  <CaseCard study={study} variant="grid" />
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p class="case-empty" data-reveal>
+            Case studies are on the way. In the meantime, browse <a href="/work/">selected work</a>.
+          </p>
+        )
+      }
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-ghost" href="/work/">Browse all work <span aria-hidden="true">→</span></a>
+      </div>
+    </main>
+    <Footer />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Case Studies', path: '/case-studies/' },
+      ])}
+    />
+  </div>
+</Base>
+
+<script>
+  const initCaseIndex = () => {
+  const cards = Array.from(document.querySelectorAll('[data-case-card]'));
+  const caseRoot = document.querySelector('main') as HTMLElement | null;
+  if (!caseRoot || caseRoot.dataset.bound) return;
+  caseRoot.dataset.bound = '1';
+  const countEl = document.querySelector('[data-case-count]');
+  const catBtns = Array.from(document.querySelectorAll('[data-case-category]'));
+  const indBtns = Array.from(document.querySelectorAll('[data-case-industry]'));
+  let selectedCategory = 'All';
+  let selectedIndustry = 'All';
+
+  function applyCaseFilters() {
+    catBtns.forEach((btn) => {
+      const active = btn.getAttribute('data-case-category') === selectedCategory;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    indBtns.forEach((btn) => {
+      const active = btn.getAttribute('data-case-industry') === selectedIndustry;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      if (!(card instanceof HTMLElement)) return;
+      const cats = (card.dataset.categories || '').split(/\s+/);
+      const show =
+        (selectedCategory === 'All' || cats.includes(selectedCategory)) &&
+        (selectedIndustry === 'All' || card.dataset.industry === selectedIndustry);
+      card.hidden = !show;
+      if (show) visibleCount++;
+    });
+    if (countEl) countEl.textContent = `${visibleCount} case stud${visibleCount === 1 ? 'y' : 'ies'} shown`;
+  }
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedCategory = btn.getAttribute('data-case-category') || 'All';
+      applyCaseFilters();
+    });
+  });
+  indBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedIndustry = btn.getAttribute('data-case-industry') || 'All';
+      applyCaseFilters();
+    });
+  });
+  };
+  initCaseIndex();
+  document.addEventListener('astro:page-load', initCaseIndex);
+</script>

@@ -1,202 +1,530 @@
 ---
-import { Picture } from 'astro:assets';
-import { WORK_ITEMS, WORK_FILTERS } from '../data/work';
+import Media from './Media.astro';
+import { workAsset } from '../data/assets';
+import {
+  WORK_ITEMS,
+  WORK_FILTERS,
+  featuredWorkItem,
+  workCategoryTitle,
+  workCategoryTint,
+} from '../data/work';
+import { INDUSTRIES } from '../data/industries';
+import ArrowLink from './ArrowLink.astro';
+
+interface Props {
+  /** Show the industry filter row (Part 11B; only on the /work page). */
+  withIndustry?: boolean;
+  /** Show the "View all work" link under the grid (home only). */
+  viewAll?: boolean;
+}
+
+const { withIndustry = false, viewAll = false } = Astro.props as Props;
+const featured = featuredWorkItem();
+const gridItems = WORK_ITEMS.filter((item) => item !== featured);
+// Home shows a uniform 3x2 grid (6 cards); /work shows every item masonry.
+const displayItems = viewAll ? gridItems.slice(0, 6) : gridItems;
+const featuredHref = featured?.caseSlug ? `/case-studies/${featured.caseSlug}/` : undefined;
+const featuredMetrics = featured?.metrics.filter((metric) => metric.isReal).slice(0, 3) ?? [];
+const cardAspect = (item: (typeof WORK_ITEMS)[number]) =>
+  viewAll ? '4 / 5' : item.aspect.replace(':', ' / ');
 ---
 
-<section class="work-section" id="work" aria-labelledby="work-heading">
-  <div class="section-heading work-heading" data-reveal>
+<section class="work2-section" id="work" aria-labelledby="work-heading">
+  <div class="work2-head" data-reveal>
     <div>
-      <small>SELECTED WORK</small>
-      <h2 id="work-heading">Work that helps brands <em>grow.</em></h2>
+      <small class="eyebrow">SELECTED WORK</small>
+      <h2 id="work-heading" data-split>Work that <em>sells.</em></h2>
     </div>
-    <p>Websites, identities, photography, social content and campaigns — filter by service to explore what we make.</p>
   </div>
 
-  <div class="work-filters" role="group" aria-label="Work categories" data-reveal>
-    {
-      WORK_FILTERS.map((filter) => (
+  {
+    featured &&
+      (featured.caseSlug ? (
+        <a
+          class="work2-featured frame"
+          href={featuredHref}
+          aria-label={`${featured.title} — view case`}
+          data-work-featured
+          data-category={workCategoryTitle(featured)}
+          data-industry={featured.industryId}
+          data-reveal
+        >
+              <span class="work2-featured-media" {...(featured.caseSlug ? { "transition:name": `case-${featured.caseSlug}` } : {})}>
+      <Media
+          asset={workAsset(featured.slug, featured.title, workCategoryTitle(featured), true)}
+          sizes="(max-width: 900px) 92vw, 1152px"
+          widths={[480, 800, 1200, 1600]}
+        />
+      <span class="work2-featured-shade" aria-hidden="true" />
+    </span>
+    <span class="work2-featured-body">
+      <span class="tag work2-tag" style={`--tag-color:${workCategoryTint(featured)}`}>{workCategoryTitle(featured)}</span>
+      <span class="work2-featured-title">{featured.title}</span>
+      {featuredMetrics.length > 0 && (
+        <span class="work2-featured-metrics">
+          {featuredMetrics.map((metric) => (
+            <span class="tag">{metric.label}: <span data-metric-value>{metric.value}</span></span>
+          ))}
+        </span>
+      )}
+      <span class="btn btn-primary work2-viewcase">{featured.caseSlug ? 'View case' : 'View work'}</span>
+    </span>
+        </a>
+      ) : (
         <button
           type="button"
-          class={filter === 'All' ? 'active' : undefined}
-          data-work-filter={filter}
-          aria-pressed={filter === 'All'}
+          class="work2-featured frame"
+          data-work-open={featured.slug}
+          data-work-title={featured.title}
+          data-work-summary={featured.summary}
+          data-work-category={workCategoryTitle(featured)}
+          aria-label={`${featured.title} — view work`}
+          data-work-featured
+          data-category={workCategoryTitle(featured)}
+          data-industry={featured.industryId}
+          data-reveal
         >
-          {filter}
+              <span class="work2-featured-media" {...(featured.caseSlug ? { "transition:name": `case-${featured.caseSlug}` } : {})}>
+      <Media
+          asset={workAsset(featured.slug, featured.title, workCategoryTitle(featured), true)}
+          sizes="(max-width: 900px) 92vw, 1152px"
+          widths={[480, 800, 1200, 1600]}
+        />
+      <span class="work2-featured-shade" aria-hidden="true" />
+    </span>
+    <span class="work2-featured-body">
+      <span class="tag work2-tag" style={`--tag-color:${workCategoryTint(featured)}`}>{workCategoryTitle(featured)}</span>
+      <span class="work2-featured-title">{featured.title}</span>
+      {featuredMetrics.length > 0 && (
+        <span class="work2-featured-metrics">
+          {featuredMetrics.map((metric) => (
+            <span class="tag">{metric.label}: <span data-metric-value>{metric.value}</span></span>
+          ))}
+        </span>
+      )}
+      <span class="btn btn-primary work2-viewcase">{featured.caseSlug ? 'View case' : 'View work'}</span>
+    </span>
         </button>
       ))
+  }
+
+  <div class="work2-filters">
+    <div class="work-filters work2-filter-row" role="group" aria-label="Work categories">
+      {
+        WORK_FILTERS.map((filter) => (
+          <button
+            type="button"
+            class={filter === 'All' ? 'active' : undefined}
+            data-work-filter={filter}
+            aria-pressed={filter === 'All'}
+          >
+            {filter}
+          </button>
+        ))
+      }
+    </div>
+    {
+      withIndustry && (
+        <div class="work-filters work2-filter-row work2-industry-filters" role="group" aria-label="Work industries" data-reveal>
+          <button type="button" class="active" data-work-industry="All" aria-pressed="true">All industries</button>
+          {INDUSTRIES.map((industry) => (
+            <button type="button" data-work-industry={industry.id} aria-pressed="false">{industry.title}</button>
+          ))}
+        </div>
+      )
     }
   </div>
-  <p class="sr-only" role="status" aria-live="polite" data-work-count>{WORK_ITEMS.length} works shown</p>
+  <p class="sr-only" role="status" aria-live="polite" data-work-count>{displayItems.length + (featured ? 1 : 0)} works shown</p>
 
-  <div class="work-grid">
+  <div class:list={['work2-grid', viewAll && 'work2-grid--home']}>
     {
-      WORK_ITEMS.map((item, index) => (
+      displayItems.map((item) => (
         <article
-          class={`work-card ${item.size}`}
+          class="work2-card spotlight frame"
+          data-cursor="View"
           data-work-card
-          data-category={item.category}
+          data-category={workCategoryTitle(item)}
+          data-industry={item.industryId}
           data-title={item.title}
-          data-reveal
-          style={`--i:${index % 3}`}
+          data-work-title={item.title}
+          data-work-summary={item.summary}
+                    data-work-category={workCategoryTitle(item)}
         >
-          <button type="button" class="work-card-media" data-work-open data-img-reveal style="--i:1" aria-label={`View ${item.title}`}>
-            <Picture
-              src={item.image}
-              alt={item.title}
-              formats={['avif', 'webp']}
-              widths={[480, 800, 1200]}
-              sizes="(max-width: 640px) 92vw, (max-width: 1050px) 46vw, 33vw"
-              fallbackFormat="webp"
-              inferSize={true}
-              loading="lazy"
-              decoding="async"
-            />
-            <span class="work-overlay" />
-            <span class="work-tag">{item.category}</span>
-          </button>
-          <span class="work-copy"><b>{item.title}</b><a class="work-view-link" href="/work/">View work <span aria-hidden="true">↗</span></a></span>
+          {item.caseSlug ? (
+            <a class="work2-card-link" href={`/case-studies/${item.caseSlug}/`} aria-label={`${item.title} — view case`}>
+            <span class="work2-media" {...(item.caseSlug ? { "transition:name": `case-${item.caseSlug}` } : {})} style={`aspect-ratio:${cardAspect(item)}`}>
+              <Media
+                asset={workAsset(item.slug, item.title, workCategoryTitle(item))}
+                ratio={cardAspect(item)}
+                sizes="(max-width: 640px) 92vw, (max-width: 1023px) 46vw, 33vw"
+                widths={[320, 480, 720, 960]}
+              >
+              <span class="tag work2-tag work2-card-tag" style={`--tag-color:${workCategoryTint(item)}`}>{workCategoryTitle(item)}</span>
+              <span class="work2-cursor" aria-hidden="true">View</span>
+              </Media>
+            </span>
+            <span class="work2-card-title">{item.title}</span>
+            </a>
+          ) : (
+            <button type="button" class="work2-card-link" data-work-open={item.slug} aria-label={`${item.title} — view work`}>
+            <span class="work2-media" {...(item.caseSlug ? { "transition:name": `case-${item.caseSlug}` } : {})} style={`aspect-ratio:${cardAspect(item)}`}>
+              <Media
+                asset={workAsset(item.slug, item.title, workCategoryTitle(item))}
+                ratio={cardAspect(item)}
+                sizes="(max-width: 640px) 92vw, (max-width: 1023px) 46vw, 33vw"
+                widths={[320, 480, 720, 960]}
+              >
+              <span class="tag work2-tag work2-card-tag" style={`--tag-color:${workCategoryTint(item)}`}>{workCategoryTitle(item)}</span>
+              <span class="work2-cursor" aria-hidden="true">View</span>
+              </Media>
+            </span>
+            <span class="work2-card-title">{item.title}</span>
+            </button>
+          )}
         </article>
       ))
     }
   </div>
-</section>
 
-<div class="work-modal-bg" data-work-modal-bg hidden>
-  <div class="work-modal" role="dialog" aria-modal="true">
-    <button type="button" class="modal-close" data-work-modal-close aria-label="Close">×</button>
-    <picture data-work-modal-picture>
-      <source data-work-modal-source-1 />
-      <source data-work-modal-source-2 />
-      <img data-work-modal-img src="" alt="" width="1200" height="800" />
-    </picture>
-    <div>
-      <small data-work-modal-category></small>
-      <h3 data-work-modal-title></h3>
-      <p>Like what you see? We can plan the same kind of work for your brand — from first sketch to launch and measured growth.</p>
-      <button type="button" class="primary" data-open-consultation>Plan a project like this →</button>
+  {
+    viewAll && (
+      <p class="work2-viewall" data-reveal>
+        <ArrowLink href="/work/">View all work</ArrowLink>
+      </p>
+    )
+  }
+  <div class="work2-lightbox" data-work-lightbox hidden>
+    <div class="work2-lightbox-backdrop" data-work-lightbox-close aria-hidden="true" />
+    <div class="work2-lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="work-lightbox-title">
+      <button type="button" class="modal-close work2-lightbox-close" data-work-lightbox-close aria-label="Close preview">×</button>
+      <div class="work2-lightbox-art lb-art--amber" data-work-lightbox-art aria-hidden="true">
+        <span class="work2-lightbox-art-label" data-work-lightbox-art-label></span>
+      </div>
+      <div class="work2-lightbox-body">
+        <small class="work2-lightbox-category" data-work-lightbox-category />
+        <h3 id="work-lightbox-title" data-work-lightbox-title />
+        <p data-work-lightbox-summary />
+      </div>
     </div>
   </div>
-</div>
+</section>
+
+<style>
+  .work2-section { padding-block: var(--section-y); }
+  .work2-head { max-width: var(--container); margin: 0 auto clamp(32px, 3vw, 48px); padding-inline: var(--gutter); }
+  .work2-head h2 { margin-top: 16px; }
+  .work2-head h2 em { color: var(--lime); }
+  .work2-featured[hidden] { display: none; }
+  .work2-featured {
+    position: relative; display: block; max-width: var(--container); margin: 0 auto 36px; padding: 0;
+    aspect-ratio: 2.6 / 1; max-height: 520px; overflow: hidden; border: 1px solid var(--line);
+    border-radius: var(--radius-card); background: var(--surface-2); text-decoration: none;
+  }
+  button.work2-featured { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  /* Corner brackets inset 16px on the featured card. */
+  .work2-featured.frame::before, .work2-featured.frame::after { inset: 16px; }
+  .work2-featured-media, .work2-featured-media picture, .work2-featured-media video {
+    position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  }
+  .work2-featured-media img, .work2-featured-media video { width: 100%; height: 100%; object-fit: cover; transition: filter .5s ease; }
+  .work2-featured-shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 45%, rgba(7,7,7,.78));
+  }
+  .work2-featured-body {
+    position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start;
+    justify-content: flex-end; gap: 14px; max-width: 620px; padding: 36px;
+  }
+  .work2-featured-title { color: #fff; font-size: clamp(22px, 1.8vw, 30px); font-weight: 600; line-height: 1.05; letter-spacing: -.03em; }
+  .work2-featured-metrics { display: flex; flex-wrap: wrap; gap: 8px; }
+  .work2-featured-metrics .tag { background: rgba(0,0,0,.45); color: #fff;   }
+  .work2-tag { background: rgba(7,7,7,.55); color: #fff;   }
+  .work2-viewcase { min-height: 44px; padding: 0 20px; font-size: 14px; margin-top: 6px; }
+  .work2-featured:hover .work2-viewcase { transform: translateY(-2px); box-shadow: 0 14px 40px -12px rgba(200,255,46,.55); }
+  .work2-filters {
+    position: sticky; top: 92px; z-index: 60; max-width: var(--container); margin: 0 auto;
+    padding: 12px var(--gutter); border-block: 1px solid var(--line);
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
+     
+  }
+  .work2-filter-row { margin: 0; }
+  .work2-industry-filters { margin-top: 10px; }
+  .work2-grid { columns: 3; column-gap: 18px; max-width: var(--container); margin: 26px auto 0; padding-inline: var(--gutter); }
+  /* Home: uniform 3x2 grid (no masonry). /work keeps CSS columns,
+     which balance column heights automatically. */
+  .work2-grid--home { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; columns: auto; }
+  .work2-grid--home .work2-card { margin-bottom: 0; }
+  /* No masonry card taller than 520px (media capped; image crops). */
+  .work2-grid:not(.work2-grid--home) .work2-media { max-height: 520px; }
+  .work2-card { break-inside: avoid; margin-bottom: 18px; position: relative; }
+  .work2-card-link { display: block; text-decoration: none; }
+  button.work2-card-link {
+    width: 100%; padding: 0; border: 0; background: none; font: inherit;
+    color: inherit; text-align: left; cursor: pointer;
+  }
+  .work2-media {
+    position: relative; display: block; overflow: hidden;
+    border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-2);
+  }
+  .work2-media picture { display: block; width: 100%; height: 100%; }
+  .work2-media img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: transform .8s cubic-bezier(.22, 1, .36, 1), filter .5s ease;
+  }
+  html:not([data-tier="0"]) .work2-media img,
+  html:not([data-tier="0"]) .work2-featured-media img { filter: grayscale(1); }
+  .work2-card:hover .work2-media img, .work2-card-link:focus-visible .work2-media img { transform: scale(1.04); filter: grayscale(0); }
+  .work2-featured:hover .work2-featured-media img, .work2-featured:focus-visible .work2-featured-media img { filter: grayscale(0); }
+  .work2-card-tag { position: absolute; top: 12px; left: 12px; z-index: 3; }
+  .work2-cursor {
+    position: absolute; left: var(--mx, 50%); top: var(--my, 50%); z-index: 4;
+    transform: translate(-50%, -50%); padding: 8px 16px; border-radius: 999px;
+    background: var(--lime); color: var(--ink); font-family: var(--mono);
+    font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  .work2-card:hover .work2-cursor, .work2-card-link:focus-visible .work2-cursor { opacity: 1; }
+  .work2-card-title {
+    display: block; margin-top: 12px; color: var(--text-h); font-size: clamp(22px, 1.8vw, 30px); font-weight: 600; line-height: 1.3;
+  }
+  .work2-viewall { max-width: var(--container); margin: 26px auto 0; padding-inline: var(--gutter); text-align: right; }
+  .work2-viewall a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .work2-viewall a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  /* Lightbox (cards without a case study) */
+  .work2-lightbox[hidden] { display: none !important; }
+  .work2-lightbox {
+    position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
+  }
+  .work2-lightbox-backdrop { position: absolute; inset: 0; background: rgba(7,7,7,.82);   }
+  .work2-lightbox-panel {
+    position: relative; width: min(880px, calc(100vw - 40px)); max-height: 90svh; overflow-y: auto;
+    border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--text);
+  }
+  .work2-lightbox-close { position: absolute; top: 12px; right: 12px; z-index: 2; }
+  .work2-lightbox-art { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; }
+  .work2-lightbox-art-label {
+    position: absolute; left: 16px; bottom: 16px; padding: 5px 10px; border-radius: 999px;
+    background: rgba(0,0,0,.55); color: #fff; font-family: var(--mono);
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  }
+  .lb-art--amber { background: linear-gradient(135deg, #FFB347, #FF6B4A); }
+  .lb-art--coral { background: linear-gradient(135deg, #FF6B4A, #C2185B); }
+  .lb-art--violet { background: linear-gradient(135deg, #A78BFA, #4C1D95); }
+  .lb-art--blue { background: linear-gradient(135deg, #5B8CFF, #0B1F5C); }
+  .lb-art--mint { background: linear-gradient(135deg, #2EE6A6, #0B3D2E); }
+  .lb-art--lime { background: linear-gradient(135deg, #C8FF2E, #2EE6A6); }
+  .lb-art--ink { background: linear-gradient(135deg, #141414, #0B0B0B); }
+  .lb-art--paper { background: linear-gradient(135deg, #F4F1EA, #E4DFD3); }
+  .work2-lightbox-body { padding: 24px 28px 30px; }
+  .work2-lightbox-category { color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+  .work2-lightbox-body h3 { margin-top: 10px; color: var(--text-h); font-size: clamp(22px, 1.8vw, 30px); font-weight: 600; letter-spacing: -.03em; }
+  .work2-lightbox-body p { margin-top: 12px; color: var(--muted); font-size: 16.5px; line-height: 1.65; }
+  @media (max-width: 1023px) {
+    .work2-grid { columns: 2; }
+    .work2-grid--home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 767px) {
+    .work2-featured { aspect-ratio: auto; min-height: 340px; max-height: 520px; }
+    .work2-featured-body { padding: 24px; }
+  }
+  @media (max-width: 639px) {
+    .work2-grid { columns: 1; }
+    .work2-grid--home { grid-template-columns: 1fr; }
+  }
+</style>
 
 <script>
-  const filtersRoot = document.querySelector('.work-filters');
+  const initWork = () => {
+  const workRootEl = document.querySelector('.work2-section') as HTMLElement | null;
+  if (!workRootEl || workRootEl.dataset.bound) return;
+  workRootEl.dataset.bound = '1';
   const filterButtons = Array.from(document.querySelectorAll('[data-work-filter]'));
+  const industryButtons = Array.from(document.querySelectorAll('[data-work-industry]'));
   const cards = Array.from(document.querySelectorAll('[data-work-card]'));
+  const featuredEl = document.querySelector('[data-work-featured]');
   const countEl = document.querySelector('[data-work-count]');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tier0 = document.documentElement.dataset.tier === '0';
+  let gsapFlip: any = null;
+  const loadFlip = async () => {
+    if (document.documentElement.dataset.tier !== '2') return;
+    try {
+      const gsap = (await import('gsap')).default;
+      const { Flip } = await import('gsap/Flip');
+      gsap.registerPlugin(Flip);
+      gsapFlip = Flip;
+    } catch {}
+  };
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(loadFlip, { timeout: 2000 });
+  } else {
+    window.setTimeout(loadFlip, 300);
+  }
+  let selectedCategory = 'All';
+  let selectedIndustry = new URLSearchParams(window.location.search).get('industry') || 'All';
 
-  function setWorkFilter(filter) {
+  function syncButtons() {
     filterButtons.forEach((btn) => {
-      const active = btn.getAttribute('data-work-filter') === filter;
+      const active = btn.getAttribute('data-work-filter') === selectedCategory;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-    let visibleCount = 0;
-    cards.forEach((card) => {
-      const show = filter === 'All' || card.getAttribute('data-category') === filter;
-      if (show) visibleCount++;
-      const token = Number(card.dataset.filterToken || 0) + 1;
-      card.dataset.filterToken = String(token);
-      if (reduceMotion) {
-        card.hidden = !show;
-        card.classList.remove('filter-fade', 'filter-hide');
-        return;
-      }
-      if (show) {
-        if (card.hidden) {
-          card.hidden = false;
-          card.classList.add('filter-fade', 'filter-hide');
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              if (Number(card.dataset.filterToken) === token) card.classList.remove('filter-hide');
-            }),
-          );
-          window.setTimeout(() => {
-            if (Number(card.dataset.filterToken) === token) card.classList.remove('filter-fade');
-          }, 270);
-        }
-      } else if (!card.hidden) {
-        card.classList.add('filter-fade', 'filter-hide');
-        window.setTimeout(() => {
-          if (Number(card.dataset.filterToken) === token) {
-            card.hidden = true;
-            card.classList.remove('filter-fade', 'filter-hide');
-          }
-        }, 250);
-      }
+    industryButtons.forEach((btn) => {
+      const active = btn.getAttribute('data-work-industry') === selectedIndustry;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
-    if (countEl) {
-      countEl.textContent = `${visibleCount} work${visibleCount === 1 ? '' : 's'} shown`;
+  }
+
+  function matches(el: Element) {
+    return (
+      (selectedCategory === 'All' || el.getAttribute('data-category') === selectedCategory) &&
+      (selectedIndustry === 'All' || el.getAttribute('data-industry') === selectedIndustry)
+    );
+  }
+
+  function applyWorkFilters(animate = true) {
+    syncButtons();
+    const visible = cards.filter(matches);
+    const featuredVisible = featuredEl ? matches(featuredEl) : false;
+    if (featuredEl instanceof HTMLElement) featuredEl.hidden = !featuredVisible;
+    const visibleCount = visible.length + (featuredVisible ? 1 : 0);
+
+    if (!animate || reduced || tier0) {
+      cards.forEach((card) => { (card as HTMLElement).hidden = !visible.includes(card as HTMLElement); });
+    } else {
+      // FLIP (400ms): GSAP Flip when loaded (idle import above),
+      // WAAPI invert/play fallback otherwise.
+      const first = new Map<Element, DOMRect>();
+      cards.forEach((card) => { if (!(card as HTMLElement).hidden) first.set(card, card.getBoundingClientRect()); });
+      const flipState = gsapFlip ? gsapFlip.getState(cards) : null;
+      cards.forEach((card) => { (card as HTMLElement).hidden = !visible.includes(card as HTMLElement); });
+      if (flipState) {
+        gsapFlip.from(flipState, { duration: .4, ease: 'power3.out', absolute: true, scale: true });
+        visible.forEach((card) => {
+          if (!first.has(card)) {
+            (card as HTMLElement).animate(
+              [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }],
+              { duration: 250, easing: 'ease-out' },
+            );
+          }
+        });
+      } else requestAnimationFrame(() => {
+        visible.forEach((card) => {
+          const before = first.get(card);
+          const el = card as HTMLElement;
+          if (!before) {
+            el.animate(
+              [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }],
+              { duration: 250, easing: 'ease-out' },
+            );
+            return;
+          }
+          const now = el.getBoundingClientRect();
+          const dx = before.left - now.left;
+          const dy = before.top - now.top;
+          if (dx || dy) {
+            el.animate(
+              [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+              { duration: 400, easing: 'cubic-bezier(.22,1,.36,1)' },
+            );
+          }
+        });
+      });
     }
+    if (countEl) countEl.textContent = `${visibleCount} work${visibleCount === 1 ? '' : 's'} shown`;
   }
 
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      setWorkFilter(btn.getAttribute('data-work-filter') || 'All');
+      selectedCategory = btn.getAttribute('data-work-filter') || 'All';
+      applyWorkFilters();
     });
   });
-  void filtersRoot;
+  industryButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedIndustry = btn.getAttribute('data-work-industry') || 'All';
+      applyWorkFilters();
+    });
+  });
+  if (selectedIndustry !== 'All' && industryButtons.some((btn) => btn.getAttribute('data-work-industry') === selectedIndustry)) {
+    applyWorkFilters(false);
+  } else {
+    selectedIndustry = 'All';
+    syncButtons();
+  }
 
-  // Work detail modal (populated from the clicked card).
-  const modalBg = document.querySelector('[data-work-modal-bg]');
-  if (modalBg) {
-    const modalImg = modalBg.querySelector('[data-work-modal-img]');
-    const modalCategory = modalBg.querySelector('[data-work-modal-category]');
-    const modalTitle = modalBg.querySelector('[data-work-modal-title]');
-    const closeBtn = modalBg.querySelector('[data-work-modal-close]');
-
-    const modalSources = [
-      modalBg.querySelector('[data-work-modal-source-1]'),
-      modalBg.querySelector('[data-work-modal-source-2]'),
-    ];
-
-    const openModal = (card) => {
-      if (modalImg instanceof HTMLImageElement) {
-        // Reuse the card's <picture> variants (avif/webp srcsets generated
-        // by astro:assets) instead of a second remote download.
-        const cardSources = card.querySelectorAll('picture source');
-        modalSources.forEach((source, i) => {
-          if (!(source instanceof HTMLSourceElement)) return;
-          const cardSource = cardSources[i];
-          if (cardSource) {
-            source.setAttribute('srcset', cardSource.getAttribute('srcset') || '');
-            source.setAttribute('sizes', cardSource.getAttribute('sizes') || '');
-            source.setAttribute('type', cardSource.getAttribute('type') || '');
-          }
-        });
-        const cardImg = card.querySelector('picture img');
-        modalImg.src = cardImg instanceof HTMLImageElement ? cardImg.src : '';
-        const srcset = cardImg instanceof HTMLImageElement ? cardImg.getAttribute('srcset') : null;
-        if (srcset) modalImg.setAttribute('srcset', srcset);
-        else modalImg.removeAttribute('srcset');
-        const sizes = cardImg instanceof HTMLImageElement ? cardImg.getAttribute('sizes') : null;
-        if (sizes) modalImg.setAttribute('sizes', sizes);
-        modalImg.alt = card.getAttribute('data-title') || '';
-      }
-      if (modalCategory) modalCategory.textContent = card.getAttribute('data-category') || '';
-      if (modalTitle) modalTitle.textContent = card.getAttribute('data-title') || '';
-      modalBg.hidden = false;
-      if (closeBtn instanceof HTMLElement) closeBtn.focus();
+  // Lightbox for work items without a case study (Fix 4).
+  const lightbox = document.querySelector('[data-work-lightbox]');
+  if (lightbox instanceof HTMLElement) {
+    const lbArt = lightbox.querySelector('[data-work-lightbox-art]') as HTMLElement | null;
+    const lbArtLabel = lightbox.querySelector('[data-work-lightbox-art-label]');
+    const lbTitle = lightbox.querySelector('[data-work-lightbox-title]');
+    const lbCategory = lightbox.querySelector('[data-work-lightbox-category]');
+    const lbSummary = lightbox.querySelector('[data-work-lightbox-summary]');
+    const lbClose = lightbox.querySelector('.work2-lightbox-close') as HTMLElement | null;
+    const lenis = (window as unknown as { __lenis?: { stop?: () => void; start?: () => void } }).__lenis;
+    let lastOpener: HTMLElement | null = null;
+    const closeLightbox = () => {
+      lightbox.hidden = true;
+      lenis?.start?.();
+      lastOpener?.focus();
     };
-    const closeModal = () => {
-      modalBg.hidden = true;
-    };
-
-    document.querySelectorAll('[data-work-open]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const card = btn.closest('[data-work-card]');
-        if (card) openModal(card);
+    document.querySelectorAll('[data-work-open]').forEach((opener) => {
+      opener.addEventListener('click', () => {
+        const host = (opener.closest('[data-work-card]') || opener) as HTMLElement;
+        const data = host.dataset;
+        if (lbArt) {
+          const palettes = ['amber', 'coral', 'violet', 'blue', 'mint', 'lime', 'ink', 'paper'];
+          const idx = Math.max(0, cards.indexOf(host as HTMLElement));
+          lbArt.className = 'work2-lightbox-art lb-art--' + palettes[idx % palettes.length];
+          if (lbArtLabel) lbArtLabel.textContent = data.workCategory || host.getAttribute('data-category') || '';
+        }
+        if (lbTitle) lbTitle.textContent = data.workTitle || data.title || '';
+        if (lbCategory) lbCategory.textContent = data.workCategory || host.getAttribute('data-category') || '';
+        if (lbSummary) lbSummary.textContent = data.workSummary || '';
+        lastOpener = opener as HTMLElement;
+        lightbox.hidden = false;
+        lenis?.stop?.();
+        lbClose?.focus();
       });
     });
-    modalBg.addEventListener('click', (event) => {
-      if (event.target === modalBg) closeModal();
+    lightbox.querySelectorAll('[data-work-lightbox-close]').forEach((el) => {
+      el.addEventListener('click', closeLightbox);
     });
-    modalBg.querySelector('.work-modal')?.addEventListener('click', (event) => {
-      event.stopPropagation();
-    });
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !modalBg.hidden) closeModal();
+      if (event.key === 'Escape' && !lightbox.hidden) closeLightbox();
     });
   }
+
+  // Part 28: real-metric count-up over 800ms (tier 2 only).
+  const metricEls = Array.from(document.querySelectorAll<HTMLElement>('[data-metric-value]'));
+  if (document.documentElement.dataset.tier === '2' && metricEls.length) {
+    const countIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        countIO.unobserve(entry.target);
+        const el = entry.target as HTMLElement;
+        const raw = el.textContent.trim();
+        const match = raw.match(/^([^\d]*)([\d.,]+)(.*)$/);
+        if (!match) return;
+        const target = Number(match[2].replace(/,/g, ''));
+        const decimals = (match[2].split('.')[1] || '').length;
+        const t0 = performance.now();
+        const step = (now: number) => {
+          const prog = Math.min(1, (now - t0) / 800);
+          const eased = 1 - Math.pow(1 - prog, 3);
+          el.textContent = match[1] + (target * eased).toFixed(decimals) + match[3];
+          if (prog < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }, { threshold: .4 });
+    metricEls.forEach((el) => countIO.observe(el));
+    const regIO = (o: IntersectionObserver) => { const w = window as unknown as { __psIOs?: IntersectionObserver[] }; (w.__psIOs ??= []).push(o); };
+    regIO(countIO);
+  }
+  };
+  initWork();
+  document.addEventListener('astro:page-load', initWork);
 </script>

@@ -1,16 +1,35 @@
 ---
 import EnquiryForm from './EnquiryForm.astro';
 import { EMAIL, showClientPortal } from '../data/site';
+
+// "What happens next" steps (Part 18) — draft copy, owner-editable.
+const NEXT_STEPS = [
+  { title: 'Reply within 1 business day', desc: 'We answer with honest next steps.' },
+  { title: '15-min call', desc: 'A short call to understand your goals.' },
+  { title: 'Proposal in 48h', desc: 'A clear scope, timeline and quote.' },
+];
 ---
 
 <section class="enquiry-section" id="contact" aria-labelledby="contact-heading">
-  <span class="enquiry-orb enquiry-orb-a" aria-hidden="true" />
-  <span class="enquiry-orb enquiry-orb-b" aria-hidden="true" />
   <div class="enquiry-wrap">
     <div class="enquiry-copy">
-      <small data-reveal>START A PROJECT</small>
-      <h2 id="contact-heading" data-reveal>Tell us where you<br />want to <em>grow.</em></h2>
-      <p data-reveal>Share a few details about your goals and we’ll reply with honest next steps — the right services, a clear timeline and a transparent quote. No obligation.</p>
+      <small class="eyebrow" data-reveal>START A PROJECT</small>
+      <h2 id="contact-heading" data-split>Tell us where you<br />want to <em>grow.</em></h2>
+
+      <div class="enquiry-next" data-reveal>
+        <p class="eyebrow">What happens next</p>
+        <ol class="enquiry-next-steps">
+          {
+            NEXT_STEPS.map((step) => (
+              <li>
+                <strong>{step.title}</strong>
+                <span>{step.desc}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
       <div class="enquiry-contact-rows">
         <a class="enquiry-contact-row" data-reveal href={`mailto:${EMAIL}`}>
           <span class="enquiry-contact-icon" aria-hidden="true">✉</span>
@@ -24,10 +43,6 @@ import { EMAIL, showClientPortal } from '../data/site';
             <span class="enquiry-contact-arrow" aria-hidden="true">↗</span>
           </a>
         )}
-        <div class="enquiry-contact-row" data-reveal>
-          <span class="enquiry-contact-icon" aria-hidden="true">◷</span>
-          <span><strong>Replies within one business day</strong><small>Usually much faster</small></span>
-        </div>
       </div>
     </div>
 

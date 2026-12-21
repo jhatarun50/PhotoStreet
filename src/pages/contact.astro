@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import JsonLd from '../components/JsonLd.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { ADDRESS_LINE_LONG, EMAIL, PHONE_DISPLAY, PHONE_TEL } from '../data/site';
+import { breadcrumbJsonLd } from '../data/schema';
+---
+
+<Base
+  title="Contact PhotoStreets in Gurugram | PhotoStreets"
+  description="Contact PhotoStreets in Gurugram: address, phone and email for product photography, e-commerce and digital enquiries."
+  path="/contact/"
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} />
+      <span class="eyebrow" data-reveal>Contact</span>
+      <h1 class="subpage-title" data-reveal>Contact PhotoStreets in Gurugram</h1>
+      <p class="subpage-lede" data-reveal>
+        Ship products to our studio or talk through a project — address, phone and email are below,
+        and the enquiry form answers within one business day.
+      </p>
+
+      <dl class="case-summary-row contact-nap" data-reveal>
+        <div>
+          <dt>Address</dt>
+          <dd>{ADDRESS_LINE_LONG}</dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd><a href={PHONE_TEL}>{PHONE_DISPLAY}</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+        </div>
+        <div>
+          <dt>Hours</dt>
+          <dd>Open 24 hours, as listed on Google.</dd>
+        </div>
+      </dl>
+
+      <section aria-labelledby="contact-map-heading">
+        <h2 class="subpage-section-heading" id="contact-map-heading" data-reveal>Find us in Gurugram</h2>
+        <div class="map-facade" data-map-facade data-maps-query={ADDRESS_LINE_LONG} data-reveal>
+          <p>{ADDRESS_LINE_LONG}</p>
+          <button type="button" class="btn btn-primary" data-map-load>Load map</button>
+        </div>
+      </section>
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href="/#contact">Send an enquiry <span aria-hidden="true">→</span></a>
+        <span class="subpage-cta-note">Tell us your goals — we reply within one business day.</span>
+      </div>
+    </main>
+    <Footer />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Contact', path: '/contact/' },
+      ])}
+    />
+  </div>
+</Base>
+
+<style>
+  .contact-nap a { color: var(--text-h); }
+  .contact-nap a:hover { color: var(--lime); }
+  .map-facade {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px;
+    padding: 28px; border: 1px solid var(--line); border-radius: var(--radius-md);
+    background: var(--surface); color: var(--muted); font-size: 16px; line-height: 1.6;
+  }
+  .map-facade iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-sm); }
+</style>
+
+<script>
+  const initContactMap = () => {
+  document.querySelectorAll('[data-map-facade]').forEach((facade) => {
+    if ((facade as HTMLElement).dataset.bound) return;
+    (facade as HTMLElement).dataset.bound = '1';
+    const btn = facade.querySelector('[data-map-load]');
+    btn?.addEventListener('click', () => {
+      const query = facade.getAttribute('data-maps-query') || '';
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.google.com/maps?q=' + encodeURIComponent(query) + '&output=embed';
+      iframe.title = 'Map: ' + query;
+      iframe.loading = 'lazy';
+      facade.replaceChildren(iframe);
+    });
+  });
+  };
+  initContactMap();
+  document.addEventListener('astro:page-load', initContactMap);
+</script>

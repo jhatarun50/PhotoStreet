@@ -2,12 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { breadcrumbJsonLd } from '../data/schema';
 ---
 
 <Base title="About — PhotoStreets" description="PhotoStreets is a digital growth agency for websites, SEO, branding, photography, social and ads — one team to grow your brand." path="/about/">
   <div class="application-page">
     <Header />
     <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
       <span class="subpage-eyebrow" data-reveal>About PhotoStreets</span>
       <h1 class="subpage-title" data-reveal>One team for your<br />entire <em>online presence.</em></h1>
       <p class="subpage-lede" data-reveal>
@@ -45,5 +49,6 @@ import Footer from '../components/Footer.astro';
       </div>
     </main>
     <Footer />
+    <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }])} />
   </div>
 </Base>
