@@ -1,0 +1,138 @@
+---
+import { TESTIMONIALS, SOURCE_LABELS } from '../data/testimonials';
+import { BRANDS } from '../data/brands';
+
+// Homepage testimonials (Part 11B). Renders nothing without
+// permissioned testimonials (production data is empty by default).
+const list = TESTIMONIALS;
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+---
+
+{
+  list.length > 0 && (
+    <section class="testimonials-section" id="testimonials" aria-labelledby="testimonials-heading">
+      <div class="section-heading testimonials-heading" data-reveal>
+        <div>
+          <small class="eyebrow">TESTIMONIALS</small>
+          <h2 id="testimonials-heading" data-split>In their <em>words.</em></h2>
+        </div>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="t-featured" data-reveal>
+          <div class="t-stack">
+            {list.map((entry, index) => {
+              const brandName = BRANDS.find((brand) => brand.id === entry.brandId)?.name;
+              const verifiedTag = entry.verified ? `Verified via ${SOURCE_LABELS[entry.source]}` : null;
+              return (
+                <figure class={`t-slide${index === 0 ? ' is-active' : ''}`} data-t-slide>
+                  <span class="t-mark" aria-hidden="true">&ldquo;</span>
+                  <blockquote>{entry.quote}</blockquote>
+                  <figcaption class="t-meta">
+                    <span class="t-monogram" aria-hidden="true">{initials(entry.name)}</span>
+                    <span class="t-who">
+                      <span class="t-name">{entry.name}</span>
+                      <span class="t-role">{entry.role}{brandName ? ` — ${brandName}` : ''}</span>
+                      {verifiedTag &&
+                        (entry.sourceUrl ? (
+                          <a class="tag t-verified" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer">{verifiedTag}</a>
+                        ) : (
+                          <span class="tag t-verified">{verifiedTag}</span>
+                        ))}
+                    </span>
+                    {entry.sample && <span class="sample-badge sample-badge--inline">SAMPLE</span>}
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+          {list.length > 1 && (
+            <div class="t-nav">
+              <button type="button" class="t-nav-btn" data-t-prev aria-label="Previous testimonial">←</button>
+              <button type="button" class="t-nav-btn" data-t-next aria-label="Next testimonial">→</button>
+            </div>
+          )}
+        </div>
+
+        {list.length > 1 && (
+          <div class="t-compact-list" role="group" aria-label="Choose a testimonial">
+            {list.slice(0, 3).map((entry, index) => {
+              const brandName = BRANDS.find((brand) => brand.id === entry.brandId)?.name;
+              return (
+                <button
+                  type="button"
+                  class={`t-compact${index === 0 ? ' is-active' : ''}`}
+                  data-t-compact={index}
+                  aria-pressed={index === 0}
+                >
+                  <span class="t-compact-quote">&ldquo;{entry.quote}&rdquo;</span>
+                  <span class="t-compact-name">
+                    {entry.name}{brandName ? ` · ${brandName}` : ''}
+                    {entry.sample && <span class="sample-badge sample-badge--inline">SAMPLE</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<script>
+  const initTestimonials = () => {
+  const slides = Array.from(document.querySelectorAll('[data-t-slide]'));
+  if ((slides[0] as HTMLElement | undefined)?.dataset.bound) return;
+  slides.forEach((slide) => { (slide as HTMLElement).dataset.bound = '1'; });
+  const compacts = Array.from(document.querySelectorAll('[data-t-compact]'));
+  const prevBtn = document.querySelector('[data-t-prev]');
+  const nextBtn = document.querySelector('[data-t-next]');
+  if (slides.length > 1) {
+    let active = 0;
+    const tier2 = document.documentElement.dataset.tier === '2';
+    const prepareWords = (slide: Element) => {
+      if (!tier2) return false;
+      const bq = slide.querySelector('blockquote');
+      if (!bq || bq.dataset.wrapped) return false;
+      bq.dataset.wrapped = '1';
+      const words = (bq.textContent || '').split(/\s+/).filter(Boolean);
+      bq.innerHTML = words.map((w, i) => '<span class="w" style="transition-delay:' + i * 20 + 'ms">' + w + '</span>').join(' ');
+      return true;
+    };
+    const setActive = (index: number) => {
+      active = ((index % slides.length) + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === active));
+      const target = slides[active] as HTMLElement;
+      if (prepareWords(target)) {
+        target.classList.remove('is-active');
+        void target.offsetWidth;
+        target.classList.add('is-active');
+      }
+      compacts.forEach((btn, i) => {
+        btn.classList.toggle('is-active', i === active);
+        btn.setAttribute('aria-pressed', String(i === active));
+      });
+    };
+    compacts.forEach((btn) => {
+      btn.addEventListener('click', () => setActive(Number((btn as HTMLElement).dataset.tCompact)));
+    });
+    prevBtn?.addEventListener('click', () => setActive(active - 1));
+    nextBtn?.addEventListener('click', () => setActive(active + 1));
+    if (prepareWords(slides[0])) {
+      const first = slides[0] as HTMLElement;
+      first.classList.remove('is-active');
+      void first.offsetWidth;
+      first.classList.add('is-active');
+    }
+  }
+  };
+  initTestimonials();
+  document.addEventListener('astro:page-load', initTestimonials);
+</script>

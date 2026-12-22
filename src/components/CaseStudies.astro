@@ -1,0 +1,40 @@
+---
+import CaseCard from './CaseCard.astro';
+import ArrowLink from './ArrowLink.astro';
+import { publishedCases } from '../data/case-studies';
+
+// Homepage case-studies section (Part 11B). Renders nothing when there
+// are no published cases (production data is empty by default).
+const studies = publishedCases().slice(0, 3);
+const [featured, ...stacked] = studies;
+---
+
+{
+  studies.length > 0 && featured && (
+    <section class="case-studies-home" id="case-studies" aria-labelledby="case-studies-heading">
+      <div class="section-heading case-studies-heading" data-reveal>
+        <div>
+          <small class="eyebrow">CASE STUDIES</small>
+          <h2 id="case-studies-heading" data-split>Client <em>results.</em></h2>
+        </div>
+      </div>
+      <div class="case-home-grid">
+        <div class="case-home-featured" data-reveal>
+          <CaseCard study={featured} variant="featured" />
+        </div>
+        {stacked.length > 0 && (
+          <div class="case-home-stack">
+            {stacked.map((study, index) => (
+              <div data-reveal style={`--i:${index + 1}`}>
+                <CaseCard study={study} variant="stack" />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <p class="case-all-link-wrap" data-reveal>
+        <ArrowLink class="case-all-link" href="/case-studies/">All case studies</ArrowLink>
+      </p>
+    </section>
+  )
+}

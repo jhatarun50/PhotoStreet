@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { SERVICE_CATEGORIES, categoryHref } from '../../data/services';
+import { breadcrumbJsonLd } from '../../data/schema';
+---
+
+<Base
+  title="Services — PhotoStreets"
+  description="Photography, e-commerce, branding and digital services from PhotoStreets — explore four categories and every sub-service we offer."
+  path="/services/"
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services' }]} />
+      <span class="eyebrow" data-reveal>Our Services</span>
+      <h1 class="subpage-title" data-reveal>Services</h1>
+      <p class="subpage-lede" data-reveal>Four categories: photography, e-commerce, branding and digital.</p>
+
+      <div class="service-index-grid" data-reveal>
+        {
+          SERVICE_CATEGORIES.map((category) => (
+            <a class="service-index-card" href={categoryHref(category.slug)}>
+              <span class="tag" style={`--tag-color:${category.tint}`}>{category.title}</span>
+              <span class="service-index-outcome">{category.outcome}</span>
+              <span class="service-index-subs">
+                {category.subs.map((sub) => sub.title).join(' · ')}
+              </span>
+              <span class="service-index-link" aria-hidden="true">Explore category →</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+        <span class="subpage-cta-note">Not sure where to start? Tell us your goals.</span>
+      </div>
+    </main>
+    <Footer />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Services', path: '/services/' },
+      ])}
+    />
+  </div>
+</Base>

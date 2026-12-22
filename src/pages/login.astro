@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { breadcrumbJsonLd } from '../data/schema';
 import { EMAIL } from '../data/site';
 ---
 
@@ -39,14 +41,18 @@ import { EMAIL } from '../data/site';
       </form>
     </main>
     <Footer />
+    <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Client Login', path: '/login/' }])} />
   </div>
 </Base>
 
 <script>
+  const initLogin = () => {
   const form = document.querySelector('[data-login-form]');
   const message = document.querySelector('[data-login-message]');
   const errorEl = document.getElementById('login-error');
   if (form && message && errorEl) {
+    if ((form as HTMLElement).dataset.bound) return;
+    (form as HTMLElement).dataset.bound = '1';
     form.noValidate = true;
     const emailField = form.querySelector('[name="email"]');
     const passwordField = form.querySelector('[name="password"]');
@@ -77,4 +83,7 @@ import { EMAIL } from '../data/site';
       message.hidden = false;
     });
   }
+  };
+  initLogin();
+  document.addEventListener('astro:page-load', initLogin);
 </script>

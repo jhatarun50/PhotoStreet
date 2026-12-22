@@ -1,0 +1,105 @@
+---
+import { FOUNDERS } from '../data/founders';
+import { overlapNote } from '../data/site';
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+---
+
+{
+  FOUNDERS.length > 0 && (
+    <section class="founders-section" aria-labelledby="founders-heading">
+      <div class="founders-head" data-reveal>
+        <div>
+          <small class="eyebrow">FOUNDERS</small>
+          <h2 id="founders-heading" data-split>Meet the <em>founders.</em></h2>
+        </div>
+      </div>
+      <div class="founders-grid">
+        {FOUNDERS.map((founder, i) => (
+          <article class="founder-card" data-reveal style={`--i:${i}`}>
+            {founder.photo ? (
+              <img class="founder-photo" src={founder.photo} alt={founder.name} width="120" height="120" loading="lazy" decoding="async" />
+            ) : (
+              <span class="founder-photo founder-photo--initials" aria-hidden="true">{initials(founder.name)}</span>
+            )}
+            <div class="founder-body">
+              <h3 class="founder-name">{founder.name}</h3>
+              <p class="founder-role">{founder.role}</p>
+              <p class="founder-bio">{founder.bio}</p>
+              {founder.links.length > 0 && (
+                <ul class="founder-links">
+                  {founder.links.map((link) => (
+                    <li>
+                      <a href={link.href} aria-label={`${founder.name} on ${link.label}`} target="_blank" rel="noopener noreferrer">
+                        {link.label} <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="founders-strip" data-reveal>
+        <p class="founder-based">Based in Gurugram, India</p>
+        <p class="founder-note">{overlapNote}</p>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .founders-section { padding-block: var(--section-y); }
+  .founders-head { max-width: var(--container); margin: 0 auto clamp(32px, 3vw, 48px); padding-inline: var(--gutter); }
+  .founders-head h2 { margin-top: 16px; }
+  .founders-head h2 em { color: var(--lime); }
+  .founders-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 20px;
+    max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter);
+  }
+  .founders-strip {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px;
+    max-width: var(--container); margin: 20px auto 0; padding: 20px var(--gutter) 0;
+    border-top: 1px solid rgba(0,0,0,.12);
+  }
+  .founder-card {
+    display: flex; gap: 28px; align-items: flex-start;
+    padding: 30px; border: 1px solid rgba(0,0,0,.08); border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .founder-photo { flex: none; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; }
+  .founder-photo--initials {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2); color: var(--muted);
+    font-family: var(--mono); font-size: 30px; font-weight: 600; letter-spacing: .04em;
+  }
+  .founder-name { color: var(--text-h); font-size: 24px; font-weight: 600; line-height: 1.2; }
+  .founder-role {
+    margin-top: 6px; color: var(--muted); font-family: var(--mono);
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .founder-bio { margin-top: 12px; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+  .founder-based { margin: 0; color: var(--text-h); font-size: 16px; font-weight: 600; }
+  .founder-note { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+  .founder-links { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 18px 0 0; padding: 0; }
+  .founder-links a {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 999px; color: var(--text);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+    transition: border-color .25s ease, color .25s ease;
+  }
+  .founder-links a:hover { border-color: #42510a; color: #42510a; }
+  @media (max-width: 900px) {
+    .founders-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .founder-card { flex-direction: column; gap: 20px; }
+  }
+</style>

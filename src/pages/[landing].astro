@@ -1,0 +1,112 @@
+---
+import Media from '../components/Media.astro';
+import { landingAsset, paletteAt, hasRealImage, realImageUrl } from '../data/assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import JsonLd from '../components/JsonLd.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import RelatedWork from '../components/RelatedWork.astro';
+import LandingLinks from '../components/LandingLinks.astro';
+import { LANDING_PAGES, type LandingPage } from '../data/landing';
+import { workByCategory } from '../data/work';
+import {
+  breadcrumbJsonLd,
+  faqListJsonLd,
+  imageObjectJsonLd,
+  landingServiceJsonLd,
+} from '../data/schema';
+
+export async function getStaticPaths() {
+  return LANDING_PAGES.map((page) => ({ params: { landing: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: LandingPage;
+}
+
+const { page } = Astro.props as Props;
+const relatedWork = workByCategory('photography-videography').slice(0, 3);
+const landingIndex = LANDING_PAGES.findIndex((entry) => entry.slug === page.slug);
+const heroAssetObj = landingAsset(page.slug, page.h1, 'Photography', paletteAt(landingIndex));
+const heroRealUrl = hasRealImage(heroAssetObj.id) ? realImageUrl(heroAssetObj.id) : undefined;
+---
+
+<Base title={page.title} description={page.description} path={page.path}>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Photography & Videography', href: '/services/photography-videography/' },
+          { label: page.h1 },
+        ]}
+      />
+      <span class="eyebrow" data-reveal>Gurugram Studio</span>
+      <h1 class="subpage-title" data-reveal>{page.h1}</h1>
+      <p class="subpage-lede" data-reveal>{page.intro[0]}</p>
+
+      <Media
+        asset={heroAssetObj}
+        class="subpage-hero-img"
+        sizes="(max-width: 900px) 92vw, 1152px"
+        widths={[480, 800, 1200, 1600]}
+        eager={true}
+        fetchPriority="high"
+        data-reveal
+      />
+
+      <p class="landing-intro" data-reveal>{page.intro[1]}</p>
+
+      {
+        page.sections.map((section, index) => (
+          <section aria-labelledby={`landing-section-${index + 1}-heading`}>
+            <h2 class="subpage-section-heading" id={`landing-section-${index + 1}-heading`} data-reveal>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p class="case-text" data-reveal>{paragraph}</p>
+            ))}
+          </section>
+        ))
+      }
+
+      <section aria-labelledby="landing-faq-heading">
+        <h2 class="subpage-section-heading" id="landing-faq-heading" data-reveal>Frequently asked questions</h2>
+        <dl class="faq-list" data-reveal>
+          {
+            page.faqs.map((entry) => (
+              <div class="faq-item">
+                <dt>{entry.q}</dt>
+                <dd>{entry.a}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <RelatedWork items={relatedWork} headingId="landing-work-heading" heading="Related work" />
+
+      <LandingLinks all={true} currentSlug={page.slug} />
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+        <span class="subpage-cta-note">Ship your products to our Gurugram studio — tell us your goals and we reply within one business day.</span>
+      </div>
+    </main>
+    <Footer />
+    <JsonLd data={landingServiceJsonLd(page)} />
+    <JsonLd data={faqListJsonLd(page.faqs)} />
+    {heroRealUrl && <JsonLd data={imageObjectJsonLd({ src: heroRealUrl, alt: page.imageAlt, title: page.h1 })} />}
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Photography & Videography', path: '/services/photography-videography/' },
+        { name: page.h1, path: page.path },
+      ])}
+    />
+  </div>
+</Base>
+
+<style>
+  .landing-intro { margin-top: 20px; max-width: 68ch; color: var(--muted); font-size: 17px; line-height: 1.7; }
+</style>

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Subset the self-hosted Fontsource fonts to the glyphs the built site
 actually uses. Source files come from the @fontsource packages in
-node_modules; outputs land in src/assets/fonts/ and are referenced by
+node_modules; outputs land in public/fonts/ (stable URLs for the
+_headers Early Hints, Part 25) and are referenced by
 src/styles/fonts.css. Re-run after adding new copy or glyphs:
     npm run build && python3 scripts/subset-fonts.py
 """
@@ -12,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
-OUT = ROOT / 'src' / 'assets' / 'fonts'
+OUT = ROOT / 'public' / 'fonts'
 OUT.mkdir(parents=True, exist_ok=True)
 
 def html_text():

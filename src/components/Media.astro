@@ -1,0 +1,95 @@
+---
+import { Picture } from 'astro:assets';
+import PlaceholderCard from './PlaceholderCard.astro';
+import type { Asset } from '../data/assets';
+
+// Real-file swap-in: drop a file named <asset.id>.<ext> into
+// src/assets/real/ and it renders here with no code change.
+const imageFiles = import.meta.glob('/src/assets/real/**/*.{jpg,jpeg,png,webp,avif}', {
+  eager: true,
+  import: 'default',
+}) as Record<string, import('astro').ImageMetadata>;
+const videoFiles = import.meta.glob('/src/assets/real/**/*.{mp4,webm}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const basename = (path: string) => (path.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, '');
+const findById = <T,>(record: Record<string, T>, id: string): T | undefined => {
+  const key = Object.keys(record).find((k) => basename(k) === id);
+  return key ? record[key] : undefined;
+};
+
+interface Props {
+  asset: Asset;
+  /** Override the slot aspect ratio (defaults to asset.ratio). */
+  ratio?: string;
+  sizes?: string;
+  widths?: number[];
+  eager?: boolean;
+  fetchPriority?: 'high' | 'low' | 'auto';
+  class?: string;
+}
+
+const {
+  asset,
+  ratio = asset.ratio,
+  sizes = '(max-width: 900px) 92vw, 1152px',
+  widths = [480, 800, 1200, 1600],
+  eager = false,
+  fetchPriority,
+  class: className = '',
+} = Astro.props as Props;
+
+const image = findById(imageFiles, asset.id);
+const videoUrl = asset.kind === 'video' ? findById(videoFiles, asset.id) : undefined;
+const showRealPhoto = asset.kind === 'photo' && !!image;
+const showRealVideo = asset.kind === 'video' && !!videoUrl;
+---
+
+<span
+  class:list={['media-slot', 'spotlight', className]}
+  style={`aspect-ratio:${ratio.replace(':', ' / ')}`}
+  data-media-id={asset.id}
+  data-media-kind={asset.kind}
+>
+  {
+    showRealPhoto && image ? (
+      <Picture
+        class="media-img"
+        src={image}
+        alt={asset.alt}
+        formats={['avif', 'webp']}
+        widths={widths}
+        sizes={sizes}
+        fallbackFormat="webp"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={fetchPriority}
+        decoding="async"
+        draggable={false}
+      />
+    ) : showRealVideo ? (
+      <video
+        class="media-video"
+        muted
+        loop
+        playsinline
+        preload="none"
+        poster={image?.src}
+        aria-hidden="true"
+      >
+        <source src={videoUrl} type={videoUrl.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+      </video>
+    ) : (
+      <PlaceholderCard asset={asset} />
+    )
+  }
+  <slot />
+</span>
+
+<style>
+  .media-slot { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+  .media-slot picture { display: block; width: 100%; height: 100%; }
+  .media-img, .media-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+</style>

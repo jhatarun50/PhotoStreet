@@ -2,15 +2,27 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Reels from '../components/Reels.astro';
 import Brands from '../components/Brands.astro';
+import Receipts from '../components/Receipts.astro';
 import Services from '../components/Services.astro';
-import Gallery from '../components/Gallery.astro';
+import AtAGlance from '../components/AtAGlance.astro';
+import Filmstrip from '../components/Filmstrip.astro';
 import Work from '../components/Work.astro';
+import CaseStudies from '../components/CaseStudies.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Industries from '../components/Industries.astro';
+import PaperBand from '../components/PaperBand.astro';
+import ProcessStrip from '../components/ProcessStrip.astro';
+import Packages from '../components/Packages.astro';
+import Founders from '../components/Founders.astro';
+import SiteCheck from '../components/SiteCheck.astro';
+import Faq from '../components/Faq.astro';
 import Enquiry from '../components/Enquiry.astro';
 import Footer from '../components/Footer.astro';
 import Modals from '../components/Modals.astro';
 import JsonLd from '../components/JsonLd.astro';
-import { organizationJsonLd, websiteJsonLd } from '../data/schema';
+import { homeGraphJsonLd } from '../data/schema';
 ---
 
 <Base>
@@ -18,15 +30,27 @@ import { organizationJsonLd, websiteJsonLd } from '../data/schema';
     <Header />
     <main id="main-content">
       <Hero />
+      <Reels />
       <Brands />
+      <Receipts />
+      <AtAGlance />
       <Services />
-      <Gallery />
-      <Work />
+      <Filmstrip />
+      <Work viewAll />
+      <CaseStudies />
+      <Testimonials />
+      <Industries />
+      <PaperBand>
+        <ProcessStrip id="process" />
+        <Packages />
+        <Founders />
+      </PaperBand>
+      <SiteCheck />
+      <Faq />
       <Enquiry />
     </main>
     <Footer />
     <Modals />
-    <JsonLd data={organizationJsonLd} />
-    <JsonLd data={websiteJsonLd} />
+    <JsonLd data={homeGraphJsonLd} />
   </div>
 </Base>

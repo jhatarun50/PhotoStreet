@@ -1,0 +1,23 @@
+---
+import CaseCard from './CaseCard.astro';
+import { casesByCategory } from '../data/case-studies';
+
+interface Props {
+  categorySlug: string;
+  headingId: string;
+}
+
+const { categorySlug, headingId } = Astro.props as Props;
+const cases = casesByCategory(categorySlug).slice(0, 3);
+---
+
+{
+  cases.length > 0 && (
+    <section aria-labelledby={headingId}>
+      <h2 class="subpage-section-heading" id={headingId} data-reveal>Related case studies</h2>
+      <div class="related-cases-grid" data-reveal>
+        {cases.map((study) => <CaseCard study={study} variant="grid" />)}
+      </div>
+    </section>
+  )
+}

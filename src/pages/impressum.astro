@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { breadcrumbJsonLd } from '../data/schema';
+import { LEGAL_ENTITY } from '../data/legal';
+
+const entity = LEGAL_ENTITY;
+const rows: { label: string; value: string; href?: string }[] = [
+  { label: 'Company', value: entity.legalForm ? `${entity.name} (${entity.legalForm})` : entity.name },
+  ...(entity.address ? [{ label: 'Address', value: entity.address }] : []),
+  ...(entity.responsiblePerson ? [{ label: 'Represented by', value: entity.responsiblePerson }] : []),
+  { label: 'Email', value: entity.email, href: `mailto:${entity.email}` },
+  ...(entity.phone ? [{ label: 'Phone', value: entity.phone }] : []),
+  ...(entity.vatId ? [{ label: 'VAT ID', value: entity.vatId }] : []),
+  ...(entity.registrationId ? [{ label: 'Registration', value: entity.registrationId }] : []),
+];
+const hasMissing = [entity.legalForm, entity.address, entity.phone, entity.responsiblePerson, entity.vatId, entity.registrationId].some(
+  (value) => value === null,
+);
+---
+
+<Base
+  title="Impressum — PhotoStreets"
+  description="Legal notice for PhotoStreets: provider, contact details and registration information."
+  path="/impressum/"
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main legal-page" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Impressum' }]} />
+      <span class="subpage-eyebrow" data-reveal>PhotoStreets</span>
+      <h1 class="subpage-title" data-reveal>Impressum / Legal notice</h1>
+      <p class="subpage-lede" data-reveal>Legal notice for this website, in the style of § 5 DDG (Germany).</p>
+
+      <dl class="case-summary-row" data-reveal>
+        {
+          rows.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>{row.href ? <a href={row.href}>{row.value}</a> : row.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      {
+        hasMissing && (
+          <p class="case-text" data-reveal>
+            Full legal details will be published here before launch. For anything else, email us at the address above.
+          </p>
+        )
+      }
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="primary" href="/#contact">Talk to us <span aria-hidden="true">→</span></a>
+        <a class="other-service-link" href="/">Back to home</a>
+      </div>
+    </main>
+    <Footer />
+    <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Impressum', path: '/impressum/' }])} />
+  </div>
+</Base>

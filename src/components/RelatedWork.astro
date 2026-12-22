@@ -1,0 +1,37 @@
+---
+import Media from './Media.astro';
+import { workAsset } from '../data/assets';
+import { workCategoryTitle, type WorkItem } from '../data/work';
+
+interface Props {
+  items: WorkItem[];
+  headingId: string;
+  heading: string;
+}
+
+const { items, headingId, heading } = Astro.props as Props;
+---
+
+{
+  items.length > 0 && (
+    <section aria-labelledby={headingId}>
+      <h2 class="subpage-section-heading" id={headingId} data-reveal>{heading}</h2>
+      <div class="related-work-grid" data-reveal>
+        {items.map((item) => (
+          <a class="related-work-card" href="/work/">
+            <Media
+              asset={workAsset(item.slug, item.title, workCategoryTitle(item))}
+              ratio="4/3"
+              sizes="(max-width: 900px) 92vw, 33vw"
+              widths={[320, 480, 720, 960]}
+            />
+            <span class="related-work-meta">
+              <small>{workCategoryTitle(item)}</small>
+              <strong>{item.title}</strong>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}

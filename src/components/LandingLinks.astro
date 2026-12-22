@@ -1,0 +1,32 @@
+---
+import { LANDING_PAGES, PRIMARY_LANDING_SLUGS } from '../data/landing';
+
+interface Props {
+  /** Landing slug to exclude (when rendered on a landing page itself). */
+  currentSlug?: string;
+  /** Show all landing pages instead of only the three primary ones. */
+  all?: boolean;
+}
+
+const { currentSlug, all = false } = Astro.props as Props;
+const pages = LANDING_PAGES.filter(
+  (page) => page.slug !== currentSlug && (all || PRIMARY_LANDING_SLUGS.includes(page.slug)),
+);
+---
+
+{
+  pages.length > 0 && (
+    <section aria-labelledby="landing-links-heading">
+      <h2 class="subpage-section-heading" id="landing-links-heading" data-reveal>Photography in Gurugram &amp; Delhi NCR</h2>
+      <div class="other-services" data-reveal>
+        {pages.map((page) => (
+          <a class="other-service-link" href={page.path}>
+            <small>PhotoStreets</small>
+            <strong>{page.h1}</strong>
+            <span>{page.description}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,73 @@
+---
+// Custom cursor ring (Part 20): 12px lime ring following the pointer
+// with lerp, labelled states over work cards / reels / rails. Native
+// cursor is kept; initialised only for fine pointers without
+// reduced-motion preference. Markup is aria-hidden decoration.
+---
+
+<div class="cs-cursor" data-cs-cursor aria-hidden="true"><span data-cs-cursor-label></span></div>
+
+<style>
+  .cs-cursor {
+    position: fixed; top: 0; left: 0; z-index: 2600; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    width: 12px; height: 12px; border: 1.5px solid var(--lime); border-radius: 999px;
+    transition: width .25s ease, height .25s ease, background-color .25s ease, border-color .25s ease;
+    will-change: transform;
+  }
+  .cs-cursor span {
+    opacity: 0; transition: opacity .2s ease;
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  }
+  .cs-cursor.is-labelled {
+    width: auto; height: auto; padding: 9px 16px;
+    background: var(--lime); border-color: transparent;
+  }
+  .cs-cursor.is-labelled span { opacity: 1; color: var(--ink); }
+</style>
+
+<script>
+  const cursor = document.querySelector('[data-cs-cursor]');
+  const label = cursor?.querySelector('[data-cs-cursor-label]');
+  if (
+    cursor instanceof HTMLElement &&
+    window.matchMedia('(pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !['0', '1'].includes(document.documentElement.dataset.tier || '')
+  ) {
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let curX = targetX;
+    let curY = targetY;
+    let running = false;
+    let dead = false;
+    const loop = () => {
+      if (dead) return;
+      curX += (targetX - curX) * .15;
+      curY += (targetY - curY) * .15;
+      cursor.style.transform = `translate(${curX}px, ${curY}px) translate(-50%, -50%)`;
+      if (Math.abs(targetX - curX) > .1 || Math.abs(targetY - curY) > .1) {
+        requestAnimationFrame(loop);
+      } else {
+        running = false;
+      }
+    };
+    document.addEventListener('pointermove', (event) => {
+      if (dead) return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!running) {
+        running = true;
+        requestAnimationFrame(loop);
+      }
+      const zone = (event.target as Element)?.closest?.('[data-cursor]');
+      const text = zone?.getAttribute('data-cursor') || '';
+      cursor.classList.toggle('is-labelled', Boolean(text));
+      if (label && label.textContent !== text) label.textContent = text;
+    }, { passive: true });
+    window.addEventListener('tier:change', () => { dead = true; cursor.remove(); });
+  } else {
+    cursor?.remove();
+  }
+</script>

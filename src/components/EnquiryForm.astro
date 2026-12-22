@@ -1,69 +1,124 @@
 ---
-// Homepage enquiry form: POSTs to Web3Forms (key from PUBLIC_WEB3FORMS_KEY),
-// with inline validation, a honeypot field, and a WhatsApp deep-link
-// fallback built from the same fields. Vanilla <script>, no framework.
-import { EMAIL, WHATSAPP_LINK } from '../data/site';
+// Homepage enquiry wizard (Part 18): 3 steps with progress bar,
+// per-step validation, honeypot + minimum-submit-time anti-spam,
+// Web3Forms submit. Server renders all steps visible; JS activates
+// the wizard (hiding later steps) so no-JS still shows every field.
+// NOTE: this script uses define:vars, so it ships untransformed —
+// keep it plain JavaScript (no TypeScript syntax).
+import { EMAIL, WHATSAPP_LINK, bookingUrl } from '../data/site';
 
-const SERVICE_OPTIONS = [
-  'Web Development',
-  'SEO',
-  'Brand Management',
-  'Brand Photography',
-  'Social Media Management',
-  'Ads & Performance',
-  'Complete Growth Package',
-];
+const INTERESTS = ['Photography', 'Reels', 'Website', 'SEO & AI search', 'Ads', 'Social'];
 
-const BUDGET_OPTIONS = [
-  'Under ₹1 lakh',
-  '₹1–3 lakh',
-  '₹3–5 lakh',
-  '₹5–10 lakh',
-  '₹10 lakh+',
+const BUDGET_OPTIONS = ['Under $2,500', '$2,500 – $5,000', '$5,000 – $10,000', '$10,000 – $25,000', '$25,000+'];
+
+const TIMELINE_OPTIONS = ['As soon as possible', 'Within a month', 'Next quarter', 'Just exploring'];
+
+const COUNTRIES = [
+  { code: 'US', name: 'United States' },
+  { code: 'CA', name: 'Canada' },
+  { code: 'DE', name: 'Germany' },
+  { code: 'FR', name: 'France' },
+  { code: 'UK', name: 'United Kingdom' },
+  { code: 'NL', name: 'Netherlands' },
+  { code: 'ES', name: 'Spain' },
+  { code: 'IT', name: 'Italy' },
+  { code: 'AU', name: 'Australia' },
+  { code: 'AE', name: 'United Arab Emirates' },
+  { code: 'IN', name: 'India' },
+  { code: 'Other', name: 'Other' },
 ];
 
 const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
 ---
 
-<form class="enquiry-form" data-enquiry-form>
-  <div class="enquiry-form-head" data-reveal>
+<form class="enquiry-form" data-enquiry-form novalidate>
+  <div class="enquiry-form-head">
     <small>PROJECT ENQUIRY</small>
   </div>
 
-  <div class="enquiry-fields">
-    <div class="enquiry-field floating" data-reveal>
-      <input id="enquiry-name" name="name" type="text" autocomplete="name" placeholder=" " required />
-      <label for="enquiry-name">Your name *</label>
-      <p class="form-error" id="enquiry-name-error" hidden>Please enter your name.</p>
+  <div class="enq-progress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-label="Enquiry progress" data-enq-progress>
+    <span data-enq-progress-fill></span>
+  </div>
+  <p class="enq-step-label" data-enq-step-label>Step 1 of 3</p>
+
+  <div class="enq-step" data-enq-step="1">
+    <h3 class="enq-step-title" tabindex="-1" data-enq-step-focus>What are you interested in?</h3>
+    <fieldset class="enq-chips-fs">
+      <legend class="sr-only">What are you interested in?</legend>
+      <div class="enq-chips" data-enq-chips>
+        {
+          INTERESTS.map((interest) => (
+            <label class="enq-chip">
+              <input type="checkbox" name="interests" value={interest} />
+              <span>{interest}</span>
+            </label>
+          ))
+        }
+      </div>
+      <p class="form-error" id="enquiry-interests-error" role="alert" hidden>Please choose at least one.</p>
+    </fieldset>
+  </div>
+
+  <div class="enq-step" data-enq-step="2">
+    <h3 class="enq-step-title" tabindex="-1" data-enq-step-focus>Budget &amp; timeline</h3>
+    <div class="enquiry-fields">
+      <div class="enquiry-field floating">
+        <select id="enquiry-budget" name="budget" required>
+          <option value="">Select a range</option>
+          {BUDGET_OPTIONS.map((option) => <option value={option}>{option}</option>)}
+        </select>
+        <label for="enquiry-budget">Budget (USD) *</label>
+        <p class="form-error" id="enquiry-budget-error" hidden>Please choose a budget range.</p>
+      </div>
+      <div class="enquiry-field floating">
+        <select id="enquiry-timeline" name="timeline" required>
+          <option value="">Select a timeline</option>
+          {TIMELINE_OPTIONS.map((option) => <option value={option}>{option}</option>)}
+        </select>
+        <label for="enquiry-timeline">Timeline *</label>
+        <p class="form-error" id="enquiry-timeline-error" hidden>Please choose a timeline.</p>
+      </div>
+      <div class="enquiry-field floating enquiry-field-wide">
+        <input id="enquiry-website" name="website" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder=" " />
+        <label for="enquiry-website">Website (optional)</label>
+        <p class="form-error" id="enquiry-website-error" hidden>That website address does not look valid.</p>
+      </div>
     </div>
-    <div class="enquiry-field floating" data-reveal>
-      <input id="enquiry-company" name="company" type="text" autocomplete="organization" placeholder=" " />
-      <label for="enquiry-company">Company / brand</label>
+  </div>
+
+  <div class="enq-step" data-enq-step="3">
+    <h3 class="enq-step-title" tabindex="-1" data-enq-step-focus>About you</h3>
+    <div class="enquiry-fields">
+      <div class="enquiry-field floating">
+        <input id="enquiry-name" name="name" type="text" autocomplete="name" placeholder=" " required />
+        <label for="enquiry-name">Your name *</label>
+        <p class="form-error" id="enquiry-name-error" hidden>Please enter your name.</p>
+      </div>
+      <div class="enquiry-field floating">
+        <input id="enquiry-email" name="email" type="email" autocomplete="email" placeholder=" " required />
+        <label for="enquiry-email">Email *</label>
+        <p class="form-error" id="enquiry-email-error" hidden>Please enter a valid email address.</p>
+      </div>
+      <div class="enquiry-field floating">
+        <input id="enquiry-company" name="company" type="text" autocomplete="organization" placeholder=" " />
+        <label for="enquiry-company">Company / brand</label>
+      </div>
+      <div class="enquiry-field floating">
+        <select id="enquiry-country" name="country" required>
+          <option value="">Select a country</option>
+          {COUNTRIES.map((country) => <option value={country.code}>{country.name}</option>)}
+        </select>
+        <label for="enquiry-country">Country *</label>
+        <p class="form-error" id="enquiry-country-error" hidden>Please choose your country.</p>
+      </div>
     </div>
-    <div class="enquiry-field floating" data-reveal>
-      <input id="enquiry-email" name="email" type="email" autocomplete="email" placeholder=" " required />
-      <label for="enquiry-email">Email *</label>
-      <p class="form-error" id="enquiry-email-error" hidden>Please enter a valid email address.</p>
-    </div>
-    <div class="enquiry-field floating" data-reveal>
-      <select id="enquiry-service" name="projectType" required>
-        <option value="">Select a service</option>
-        {SERVICE_OPTIONS.map((option) => <option value={option}>{option}</option>)}
-      </select>
-      <label for="enquiry-service">I’m interested in *</label>
-      <p class="form-error" id="enquiry-service-error" hidden>Please choose a service.</p>
-    </div>
-    <div class="enquiry-field floating" data-reveal>
-      <select id="enquiry-budget" name="budget">
-        <option value="">No preference</option>
-        {BUDGET_OPTIONS.map((option) => <option value={option}>{option}</option>)}
-      </select>
-      <label for="enquiry-budget">Budget (optional)</label>
-    </div>
-    <div class="enquiry-field floating enquiry-field-wide" data-reveal>
-      <textarea id="enquiry-details" name="details" rows="5" placeholder=" " required></textarea>
-      <label for="enquiry-details">Project details *</label>
-      <p class="form-error" id="enquiry-details-error" hidden>Please tell us a little about your project.</p>
+    <input type="hidden" name="timezone" data-enq-timezone value="" />
+    <div class="enq-consent">
+      <label class="enq-consent-label">
+        <input type="checkbox" id="enquiry-consent" name="consent" required />
+        <span>I agree to the <a href="/privacy/">Privacy Policy</a> *</span>
+      </label>
+      <p class="form-error" id="enquiry-consent-error" hidden>Please accept the Privacy Policy to continue.</p>
     </div>
     <div class="honeypot-field" aria-hidden="true">
       <label>Leave this field empty<input type="text" name="botcheck" tabindex="-1" autocomplete="off" /></label>
@@ -75,10 +130,14 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
     <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or use WhatsApp below.
   </p>
 
-  <button type="submit" class="enquiry-submit" data-enquiry-submit>
-    <span data-enquiry-submit-text>Send enquiry</span>
-    <span class="spinner" data-enquiry-spinner hidden aria-hidden="true"></span>
-  </button>
+  <div class="enq-nav">
+    <button type="button" class="btn btn-ghost enq-back" data-enq-back hidden>Back</button>
+    <button type="button" class="btn btn-primary enq-next" data-enq-next>Next</button>
+    <button type="submit" class="btn btn-primary enquiry-submit enq-submit" data-enquiry-submit>
+      <span data-enquiry-submit-text>Send enquiry</span>
+      <span class="spinner" data-enquiry-spinner hidden aria-hidden="true"></span>
+    </button>
+  </div>
   <p class="enquiry-alt">
     or <button type="button" class="enquiry-wa-link" data-enquiry-whatsapp>chat on WhatsApp</button>
   </p>
@@ -95,72 +154,41 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
     on its way. We’ll reply within one business day with honest next steps.
   </p>
   <div class="enquiry-success-actions">
-    <button type="button" class="enquiry-ghost-btn" data-enquiry-reset>Send another enquiry</button>
+    <a class="btn btn-primary" href={bookingUrl}>Book a time</a>
     <a class="enquiry-ghost-btn" data-enquiry-email href={`mailto:${EMAIL}`}>Email us instead ↗</a>
+    <button type="button" class="enquiry-ghost-btn" data-enquiry-reset>Send another enquiry</button>
   </div>
 </div>
 
 <script define:vars={{ whatsappLink: WHATSAPP_LINK, email: EMAIL, web3formsKey: web3formsKey ?? '' }}>
+  const initEnquiry = () => {
   const form = document.querySelector('[data-enquiry-form]');
   const success = document.querySelector('[data-enquiry-success]');
   const submitBtn = document.querySelector('[data-enquiry-submit]');
   const submitText = document.querySelector('[data-enquiry-submit-text]');
   const spinner = document.querySelector('[data-enquiry-spinner]');
   const submitError = document.getElementById('enquiry-submit-error');
-
-  function buildWhatsAppMessage(values) {
-    const lines = [
-      "Hello PhotoStreets! I'd like to enquire about a project.",
-      '',
-      `*Name:* ${values.name.trim()}`,
-    ];
-    if (values.company.trim()) lines.push(`*Company / Brand:* ${values.company.trim()}`);
-    lines.push(`*Email:* ${values.email.trim()}`);
-    lines.push(`*I'm interested in:* ${values.projectType}`);
-    if (values.budget) lines.push(`*Budget:* ${values.budget}`);
-    lines.push('', '*Project details:*', values.details.trim(), '', 'Looking forward to your reply. Thank you!');
-    return lines.join('\n');
-  }
+  const progressEl = document.querySelector('[data-enq-progress]');
+  const progressFill = document.querySelector('[data-enq-progress-fill]');
+  const stepLabel = document.querySelector('[data-enq-step-label]');
+  const backBtn = document.querySelector('[data-enq-back]');
+  const nextBtn = document.querySelector('[data-enq-next]');
+  const tzInput = document.querySelector('[data-enq-timezone]');
 
   if (form && success) {
-    // JS takes over validation (aria-invalid/describedby errors below);
-    // without JS the native required validation still applies and the
-    // form posts natively (no backend configured without JS anyway).
+    if (form.dataset.bound) return; form.dataset.bound = '1';
     form.noValidate = true;
-
-    const errFields = {
-      name: form.querySelector('[name="name"]'),
-      email: form.querySelector('[name="email"]'),
-      projectType: form.querySelector('[name="projectType"]'),
-      details: form.querySelector('[name="details"]'),
-    };
-    const errEls = {
-      name: document.getElementById('enquiry-name-error'),
-      email: document.getElementById('enquiry-email-error'),
-      projectType: document.getElementById('enquiry-service-error'),
-      details: document.getElementById('enquiry-details-error'),
-    };
-    const validity = {
-      name: (v) => v.name.trim().length > 0,
-      email: (v) => /.+@.+\..+/.test(v.email.trim()),
-      projectType: (v) => v.projectType.length > 0,
-      details: (v) => v.details.trim().length > 0,
-    };
-    function readValues() {
-      const data = new FormData(form);
-      return {
-        name: String(data.get('name') || ''),
-        company: String(data.get('company') || ''),
-        email: String(data.get('email') || ''),
-        projectType: String(data.get('projectType') || ''),
-        budget: String(data.get('budget') || ''),
-        details: String(data.get('details') || ''),
-        botcheck: String(data.get('botcheck') || ''),
-      };
+    const shownAt = { value: Date.now() };
+    if (tzInput) {
+      try { tzInput.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
     }
-    function applyErrorState(key, valid) {
-      const field = errFields[key];
-      const err = errEls[key];
+
+    const panels = Array.from(form.querySelectorAll('[data-enq-step]'));
+    let currentStep = 1;
+
+    function fieldError(id, valid) {
+      const field = document.getElementById(id);
+      const err = document.getElementById(id + '-error');
       if (!field || !err) return;
       if (valid) {
         field.removeAttribute('aria-invalid');
@@ -172,26 +200,113 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
         err.hidden = false;
       }
     }
-    function validateAll(values) {
+
+    function readValues() {
+      const data = new FormData(form);
+      return {
+        name: String(data.get('name') || ''),
+        company: String(data.get('company') || ''),
+        email: String(data.get('email') || ''),
+        country: String(data.get('country') || ''),
+        consent: data.get('consent') === 'on',
+        interests: data.getAll('interests').map(String),
+        budget: String(data.get('budget') || ''),
+        timeline: String(data.get('timeline') || ''),
+        website: String(data.get('website') || ''),
+        timezone: String(data.get('timezone') || ''),
+        botcheck: String(data.get('botcheck') || ''),
+      };
+    }
+
+    function validateStep(step, values) {
       let firstInvalid = null;
-      Object.keys(errFields).forEach((key) => {
-        const valid = validity[key](values);
-        applyErrorState(key, valid);
-        if (!valid && !firstInvalid) firstInvalid = errFields[key];
-      });
+      const mark = (id, valid, focusEl) => {
+        fieldError(id, valid);
+        if (!valid && !firstInvalid) firstInvalid = focusEl || document.getElementById(id);
+      };
+      if (step === 1) {
+        const boxes = Array.from(form.querySelectorAll('input[name="interests"]'));
+        const ok = values.interests.length > 0;
+        const err = document.getElementById('enquiry-interests-error');
+        if (err) err.hidden = ok;
+        if (!ok && !firstInvalid) firstInvalid = boxes[0];
+      }
+      if (step === 2) {
+        mark('enquiry-budget', values.budget.length > 0);
+        mark('enquiry-timeline', values.timeline.length > 0);
+        const site = values.website.trim();
+        mark('enquiry-website', site.length === 0 || /\.[a-z]{2,}/i.test(site.replace(/^https?:\/\//i, '')));
+      }
+      if (step === 3) {
+        mark('enquiry-name', values.name.trim().length > 0);
+        mark('enquiry-email', /.+@.+\..+/.test(values.email.trim()));
+        mark('enquiry-country', values.country.length > 0);
+        const consentBox = document.getElementById('enquiry-consent');
+        const consentErr = document.getElementById('enquiry-consent-error');
+        if (consentErr) consentErr.hidden = values.consent;
+        if (!values.consent && !firstInvalid) firstInvalid = consentBox;
+        if (!values.consent && consentBox) consentBox.setAttribute('aria-invalid', 'true');
+        if (values.consent && consentBox) consentBox.removeAttribute('aria-invalid');
+      }
       return firstInvalid;
     }
-    Object.keys(errFields).forEach((key) => {
-      const field = errFields[key];
-      if (!field) return;
+
+    function validateAll() {
+      const values = readValues();
+      for (let step = 1; step <= 3; step += 1) {
+        const invalid = validateStep(step, values);
+        if (invalid) return { step: step, field: invalid };
+      }
+      return null;
+    }
+
+    function goToStep(step) {
+      currentStep = Math.max(1, Math.min(3, step));
+      panels.forEach((panel) => {
+        panel.hidden = Number(panel.dataset.enqStep) !== currentStep;
+      });
+      if (progressEl) progressEl.setAttribute('aria-valuenow', String(currentStep));
+      if (progressFill) progressFill.style.width = (currentStep * 100 / 3).toFixed(1) + '%';
+      if (stepLabel) stepLabel.textContent = 'Step ' + currentStep + ' of 3';
+      if (backBtn) backBtn.hidden = currentStep === 1;
+      if (nextBtn) nextBtn.hidden = currentStep === 3;
+      if (submitBtn) submitBtn.hidden = currentStep !== 3;
+      const title = panels[currentStep - 1]?.querySelector('[data-enq-step-focus]');
+      if (title instanceof HTMLElement) title.focus({ preventScroll: true });
+    }
+
+    nextBtn?.addEventListener('click', () => {
+      const invalid = validateStep(currentStep, readValues());
+      if (invalid) { invalid.focus(); return; }
+      goToStep(currentStep + 1);
+    });
+    backBtn?.addEventListener('click', () => goToStep(currentStep - 1));
+
+    form.querySelectorAll('input, select').forEach((field) => {
       const recheck = () => {
-        if (field.getAttribute('aria-invalid') === 'true') {
-          applyErrorState(key, validity[key](readValues()));
-        }
+        if (field.getAttribute('aria-invalid') === 'true') validateAll();
       };
       field.addEventListener('input', recheck);
       field.addEventListener('change', recheck);
     });
+
+    function buildMessage(values) {
+      const lines = [
+        "Hello PhotoStreets! I'd like to enquire about a project.",
+        '',
+        '*Name:* ' + values.name.trim(),
+      ];
+      if (values.company.trim()) lines.push('*Company / Brand:* ' + values.company.trim());
+      lines.push('*Email:* ' + values.email.trim());
+      lines.push("*I'm interested in:* " + values.interests.join(', '));
+      lines.push('*Budget:* ' + values.budget);
+      lines.push('*Timeline:* ' + values.timeline);
+      if (values.website.trim()) lines.push('*Website:* ' + values.website.trim());
+      lines.push('*Country:* ' + values.country);
+      if (values.timezone) lines.push('*Timezone:* ' + values.timezone);
+      lines.push('', 'Looking forward to your reply. Thank you!');
+      return lines.join('\n');
+    }
 
     function setSending(sending) {
       if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = sending;
@@ -203,12 +318,12 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
       const nameEl = success.querySelector('[data-enquiry-success-name]');
       const serviceEl = success.querySelector('[data-enquiry-success-service]');
       const emailLink = success.querySelector('[data-enquiry-email]');
-      if (nameEl) nameEl.textContent = values.name ? `, ${values.name.trim().split(' ')[0]}` : '';
-      if (serviceEl) serviceEl.textContent = values.projectType;
+      if (nameEl) nameEl.textContent = values.name ? ', ' + values.name.trim().split(' ')[0] : '';
+      if (serviceEl) serviceEl.textContent = values.interests.join(', ');
       if (emailLink) {
         emailLink.setAttribute(
           'href',
-          `mailto:${email}?subject=${encodeURIComponent(`Enquiry: ${values.projectType}`)}`,
+          'mailto:' + email + '?subject=' + encodeURIComponent('Enquiry: ' + values.interests.join(', ')),
         );
       }
       form.hidden = true;
@@ -217,16 +332,17 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const values = readValues();
-      const firstInvalid = validateAll(values);
-      if (firstInvalid) {
-        firstInvalid.focus();
+      const check = validateAll();
+      if (check) {
+        goToStep(check.step);
+        check.field.focus();
         return;
       }
+      const values = readValues();
       if (submitError) submitError.hidden = true;
 
-      // Honeypot: silently pretend success, send nothing.
-      if (values.botcheck.trim()) {
+      // Honeypot + minimum submit time: silently pretend success.
+      if (values.botcheck.trim() || Date.now() - shownAt.value < 3000) {
         showSuccess(values);
         return;
       }
@@ -236,54 +352,74 @@ const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
       }
 
       setSending(true);
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000);
       try {
         const response = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
+          signal: controller.signal,
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             access_key: web3formsKey,
             name: values.name.trim(),
             email: values.email.trim(),
             company: values.company.trim(),
-            projectType: values.projectType,
+            country: values.country,
+            interests: values.interests.join(', '),
             budget: values.budget,
-            message: values.details.trim(),
-            subject: `New enquiry: ${values.projectType}`,
+            timeline: values.timeline,
+            website: values.website.trim(),
+            timezone: values.timezone,
+            consent: 'yes',
+            message: buildMessage(values),
+            subject: 'New enquiry: ' + values.interests.join(', '),
             from_name: values.name.trim(),
           }),
         });
-        if (!response.ok) throw new Error(`Web3Forms responded ${response.status}`);
+        if (!response.ok) throw new Error('Web3Forms responded ' + response.status);
         showSuccess(values);
       } catch {
         if (submitError) submitError.hidden = false;
       } finally {
+        window.clearTimeout(timeoutId);
         setSending(false);
       }
     });
 
     const whatsappBtn = document.querySelector('[data-enquiry-whatsapp]');
-    if (whatsappBtn) {
-      whatsappBtn.addEventListener('click', () => {
-        const values = readValues();
-        const firstInvalid = validateAll(values);
-        if (firstInvalid) {
-          firstInvalid.focus();
-          return;
-        }
-        const url = `${whatsappLink}?text=${encodeURIComponent(buildWhatsAppMessage(values))}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
-      });
-    }
+    whatsappBtn?.addEventListener('click', () => {
+      const check = validateAll();
+      if (check) {
+        goToStep(check.step);
+        check.field.focus();
+        return;
+      }
+      const values = readValues();
+      const url = whatsappLink + '?text=' + encodeURIComponent(buildMessage(values));
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
 
     const resetBtn = success.querySelector('[data-enquiry-reset]');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        form.reset();
-        Object.keys(errFields).forEach((key) => applyErrorState(key, true));
-        if (submitError) submitError.hidden = true;
-        success.hidden = true;
-        form.hidden = false;
-      });
-    }
+    resetBtn?.addEventListener('click', () => {
+      form.reset();
+      if (tzInput) {
+        try { tzInput.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+      }
+      ['enquiry-budget', 'enquiry-timeline', 'enquiry-website', 'enquiry-name', 'enquiry-email', 'enquiry-country'].forEach((id) => fieldError(id, true));
+      const interestsErr = document.getElementById('enquiry-interests-error');
+      if (interestsErr) interestsErr.hidden = true;
+      const consentErr = document.getElementById('enquiry-consent-error');
+      if (consentErr) consentErr.hidden = true;
+      if (submitError) submitError.hidden = true;
+      success.hidden = true;
+      form.hidden = false;
+      shownAt.value = Date.now();
+      goToStep(1);
+    });
+
+    goToStep(1);
   }
+  };
+  initEnquiry();
+  document.addEventListener('astro:page-load', initEnquiry);
 </script>

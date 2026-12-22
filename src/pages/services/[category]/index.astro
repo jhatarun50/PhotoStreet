@@ -1,0 +1,116 @@
+---
+import Media from '../../../components/Media.astro';
+import { serviceAsset } from '../../../data/assets';
+import Base from '../../../layouts/Base.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import ProcessStrip from '../../../components/ProcessStrip.astro';
+import RelatedWork from '../../../components/RelatedWork.astro';
+import RelatedCases from '../../../components/RelatedCases.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import LandingLinks from '../../../components/LandingLinks.astro';
+import BeforeAfter from '../../../components/BeforeAfter.astro';
+import {
+  SERVICE_CATEGORIES,
+  categoryHref,
+  subHref,
+  type ServiceCategory,
+} from '../../../data/services';
+import { workByCategory } from '../../../data/work';
+import { breadcrumbJsonLd, categoryServiceJsonLd } from '../../../data/schema';
+
+export async function getStaticPaths() {
+  return SERVICE_CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: ServiceCategory;
+}
+
+const { category } = Astro.props as Props;
+const publishedSubs = category.subs.filter((sub) => sub.published);
+
+const CATEGORY_LABELS: Record<string, string> = {
+  'photography-videography': 'Product',
+  'ecommerce-solutions': 'Marketplace',
+  'creative-branding': 'Product',
+  'digital-solutions': 'Social',
+};
+---
+
+<Base
+  title={`${category.title} | PhotoStreets`}
+  description={`${category.outcome} Explore ${category.title} sub-services from PhotoStreets.`}
+  path={categoryHref(category.slug)}
+>
+  <div class="application-page">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: category.title }]} />
+      <span class="eyebrow" data-reveal>Our Services</span>
+      <h1 class="subpage-title" data-reveal>{category.title}</h1>
+      <p class="subpage-lede" data-reveal>{category.outcome}</p>
+
+      <Media
+        asset={serviceAsset(category.slug, `${category.title} visual`, CATEGORY_LABELS[category.slug] ?? 'Product')}
+        class="subpage-hero-img"
+        sizes="(max-width: 900px) 92vw, 1152px"
+        widths={[480, 800, 1200, 1600]}
+        data-reveal
+      />
+
+      <section aria-labelledby="subs-heading">
+        <h2 class="subpage-section-heading" id="subs-heading" data-reveal>Sub-services</h2>
+        <div class="subpage-card-grid" data-reveal>
+          {
+            publishedSubs.map((sub) => (
+              <a class="subpage-card" href={subHref(category.slug, sub.slug)}>
+                <span class="tag" style={`--tag-color:${category.tint}`}>{category.title}</span>
+                <h3>{sub.title}</h3>
+                <p>{sub.summary}</p>
+                <span class="card-link" aria-hidden="true">Explore →</span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        category.slug === 'photography-videography' && (
+          <section aria-labelledby="category-beforeafter-heading">
+            <h2 class="subpage-section-heading" id="category-beforeafter-heading" data-reveal>Before / after</h2>
+            <div data-reveal>
+              <BeforeAfter alt={`${category.title} — before and after editing`} />
+            </div>
+          </section>
+        )
+      }
+
+      <ProcessStrip heading={false} />
+
+      <RelatedWork items={workByCategory(category.slug)} headingId="category-work-heading" heading="Related work" />
+
+      <RelatedCases categorySlug={category.slug} headingId="category-cases-heading" />
+
+      <LandingLinks />
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+        <span class="subpage-cta-note">Tell us your goals — we reply within one business day.</span>
+      </div>
+    </main>
+    <Footer />
+    <JsonLd data={categoryServiceJsonLd(category)} />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Services', path: '/services/' },
+        { name: category.title, path: categoryHref(category.slug) },
+      ])}
+    />
+  </div>
+</Base>

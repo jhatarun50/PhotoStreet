@@ -1,32 +1,50 @@
-// Navigation content: the "Our Services" dropdown / footer service links
-// and the deep links from each homepage service scene to its dedicated
-// service page. Both are derived from the services data (single source).
+// Navigation content (Part 11A): the Services mega-menu structure and
+// flat service links, both derived from the services taxonomy (single
+// source in services.ts). The enquiry form options and footer reuse
+// SERVICE_CATEGORIES directly.
 
-import { SERVICES } from './services';
+import { SERVICE_CATEGORIES, categoryHref, subHref } from './services';
 
-export interface NavServiceLink {
+export interface NavSubLink {
   name: string;
   href: string;
-  desc: string;
 }
 
-/** Short panel sub-lines for the header dropdown, keyed by service id. */
-const PANEL_DESCS: Record<string, string> = {
-  web: 'Websites that convert',
-  seo: 'Get found, compound growth',
-  brand: 'One voice, every channel',
-  photo: 'Made to be remembered',
-  social: 'Always-on content',
-  ads: 'Paid media that converts',
-};
+export interface NavCategoryLink {
+  name: string;
+  href: string;
+  tint: string;
+  subs: NavSubLink[];
+}
 
-export const NAV_SERVICE_LINKS: NavServiceLink[] = SERVICES.map((service) => ({
-  name: service.title,
-  href: `/services/${service.slug}/`,
-  desc: PANEL_DESCS[service.id] ?? service.eyebrow,
+/** Mega-menu: four category columns with their published sub links. */
+export const NAV_CATEGORIES: NavCategoryLink[] = SERVICE_CATEGORIES.map((category) => ({
+  name: category.title,
+  href: categoryHref(category.slug),
+  tint: category.tint,
+  subs: category.subs
+    .filter((sub) => sub.published)
+    .slice(0, 6)
+    .map((sub) => ({ name: sub.title, href: subHref(category.slug, sub.slug) })),
 }));
 
-/** Homepage service id -> dedicated service page (linked from the stage). */
-export const SERVICE_PAGE_LINKS: Record<string, string> = Object.fromEntries(
-  SERVICES.map((service) => [service.id, `/services/${service.slug}/`]),
+/** Flat category links with outcome sub-lines (404 page). */
+export const NAV_CATEGORY_LINKS: (NavSubLink & { desc: string })[] = SERVICE_CATEGORIES.map(
+  (category) => ({
+    name: category.title,
+    href: categoryHref(category.slug),
+    desc: category.outcome,
+  }),
+);
+
+/** Every published sub-service as a flat link list (404 page, sitemap-adjacent UI). */
+export const NAV_SERVICE_LINKS: (NavSubLink & { desc: string })[] = SERVICE_CATEGORIES.flatMap(
+  (category) =>
+    category.subs
+      .filter((sub) => sub.published)
+      .map((sub) => ({
+        name: sub.title,
+        href: subHref(category.slug, sub.slug),
+        desc: category.title,
+      })),
 );

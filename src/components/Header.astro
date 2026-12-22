@@ -1,16 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import logoUrl from '../assets/logo.webp';
-import { NAV_SERVICE_LINKS } from '../data/nav';
+import { NAV_CATEGORIES } from '../data/nav';
+import { LANDING_PAGES } from '../data/landing';
 ---
 
 <header>
-<nav class="glass spotlight" aria-label="Main navigation" data-site-nav>
+<nav class="glass spotlight" aria-label="Main navigation" data-site-nav transition:persist="site-nav">
   <a class="nav-wordmark" href="/" aria-label="PhotoStreets — home">
     <Image class="nav-logo-img" src={logoUrl} width={256} height={Math.round((256 * logoUrl.height) / logoUrl.width)} alt="PhotoStreets" loading="eager" decoding="async" />
   </a>
   <div class="nav-links" data-nav-links>
-    <a href="/">Home</a>
     <div class="nav-service-menu" data-services-menu>
       <button
         type="button"
@@ -19,30 +19,77 @@ import { NAV_SERVICE_LINKS } from '../data/nav';
         aria-controls="nav-service-panel"
         data-services-toggle
       >
-        Our Services <span class="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+        Services <span class="nav-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
       </button>
       <div class="service-menu-panel" id="nav-service-panel" data-services-panel>
         {
-          NAV_SERVICE_LINKS.map((link) => (
-            <a class="service-menu-link" href={link.href}>
-              <strong>{link.name}</strong>
-              <span>{link.desc}</span>
-            </a>
+          NAV_CATEGORIES.map((category) => (
+            <div class="mega-col">
+              <a class="mega-cat" href={category.href} style={`--mega-tint:${category.tint}`}>{category.name}</a>
+              <ul class="mega-subs">
+                {category.subs.map((sub) => (
+                  <li><a class="mega-sub-link" href={sub.href}>{sub.name}</a></li>
+                ))}
+              </ul>
+            </div>
           ))
         }
+        <nav class="mega-landings" aria-label="Local photography services">
+          {LANDING_PAGES.map((page) => <a href={page.path}>{page.h1}</a>)}
+        </nav>
+        <a class="mega-talk" href="/#contact">Not sure what you need? Talk to us <span aria-hidden="true">→</span></a>
       </div>
     </div>
-    <a href="/work/">Case studies</a>
-    <a href="/work/">Our work</a>
+    <a href="/work/">Work</a>
+    <a href="/case-studies/">Case Studies</a>
+    <a href="/#process">Process</a>
   </div>
   <a class="nav-contact magnetic" href="/#contact">Book a call</a>
   <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="Open menu">☰</button>
+  <span class="nav-progress" aria-hidden="true"></span>
 </nav>
 </header>
 
 <script>
-  const nav = document.querySelector('[data-site-nav]');
-  if (nav) {
+  function initNavSections(nav) {
+    const navEl = nav as HTMLElement & { _sectionIO?: IntersectionObserver };
+    if (navEl._sectionIO) navEl._sectionIO.disconnect();
+    const servicesToggle = nav.querySelector('[data-services-toggle]');
+    const workLinks = nav.querySelectorAll('.nav-links > a[href="/work/"]');
+    const contactLink = nav.querySelector('.nav-contact');
+    const processLink = nav.querySelector('.nav-links > a[href="/#process"]');
+    const caseLink = nav.querySelector('.nav-links > a[href="/case-studies/"]');
+    const setActiveSection = (id) => {
+      servicesToggle?.classList.toggle('active', id === 'services');
+      workLinks.forEach((link) => link.classList.toggle('active', id === 'work'));
+      caseLink?.classList.toggle('active', id === 'case-studies');
+      processLink?.classList.toggle('active', id === 'process');
+      contactLink?.classList.toggle('active', id === 'contact');
+    };
+    const sectionIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px', threshold: 0 },
+    );
+    navEl._sectionIO = sectionIO;
+    ['top', 'services', 'work', 'case-studies', 'process', 'contact'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) sectionIO.observe(el);
+    });
+  }
+
+  function initNav() {
+    const nav = document.querySelector('[data-site-nav]');
+    if (!nav) return;
+    const navEl = nav as HTMLElement;
+    if (navEl.dataset.navBound === '1') {
+      initNavSections(nav);
+      return;
+    }
+    navEl.dataset.navBound = '1';
     const toggle = nav.querySelector('[data-nav-toggle]');
     const links = nav.querySelector('[data-nav-links]');
 
@@ -92,20 +139,45 @@ import { NAV_SERVICE_LINKS } from '../data/nav';
       });
     }
 
-    // "Our Services" dropdown: hover + focus-within are handled in CSS;
-    // this adds click/touch toggling (the .open class) and Esc-to-close.
+    // Services mega-menu: hover + focus-within are handled in CSS; this
+    // adds click/touch toggling (the .open class) and Esc-to-close. Esc
+    // sets data-suppress so focus-within (focus returns to the toggle)
+    // does not immediately re-open the panel; it clears on re-hover,
+    // on toggle click, or when focus leaves the menu.
     const servicesMenu = nav.querySelector('[data-services-menu]');
     const servicesToggle = nav.querySelector('[data-services-toggle]');
     const setServicesOpen = (open) => {
       if (!servicesMenu) return;
+      if (!open) servicesMenu.classList.remove('intent-open');
       servicesMenu.classList.toggle('open', open);
       if (servicesToggle) servicesToggle.setAttribute('aria-expanded', String(open));
     };
     const servicesIsOpen = () => Boolean(servicesMenu?.classList.contains('open'));
 
+    let intentTimer = 0;
+    if (servicesMenu) {
+      const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+      servicesMenu.addEventListener('pointerenter', () => {
+        servicesMenu.removeAttribute('data-suppress');
+        if (!fineHover.matches) return;
+        window.clearTimeout(intentTimer);
+        intentTimer = window.setTimeout(() => servicesMenu.classList.add('intent-open'), 60);
+      });
+      servicesMenu.addEventListener('pointerleave', () => {
+        window.clearTimeout(intentTimer);
+        servicesMenu.classList.remove('intent-open');
+      });
+      servicesMenu.addEventListener('focusout', (event) => {
+        if (!servicesMenu.contains(event.relatedTarget as Node)) {
+          servicesMenu.removeAttribute('data-suppress');
+          servicesMenu.classList.remove('intent-open');
+        }
+      });
+    }
     if (servicesToggle) {
       servicesToggle.addEventListener('click', (event) => {
         event.stopPropagation();
+        servicesMenu?.removeAttribute('data-suppress');
         setServicesOpen(!servicesIsOpen());
       });
     }
@@ -116,8 +188,10 @@ import { NAV_SERVICE_LINKS } from '../data/nav';
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if (servicesIsOpen()) {
+        const focusInServices = servicesMenu?.contains(document.activeElement);
+        if (servicesIsOpen() || focusInServices) {
           setServicesOpen(false);
+          servicesMenu?.setAttribute('data-suppress', 'true');
           if (servicesToggle instanceof HTMLElement) servicesToggle.focus();
         } else if (nav.classList.contains('open')) {
           setNavOpen(false);
@@ -161,29 +235,11 @@ import { NAV_SERVICE_LINKS } from '../data/nav';
       });
     }
 
-    // Active-section highlight (IntersectionObserver; never touches the URL).
-    const homeLink = nav.querySelector('.nav-links > a[href="/"]');
-    const workLinks = nav.querySelectorAll('.nav-links > a[href="/work/"]');
     const contactLink = nav.querySelector('.nav-contact');
     contactLink?.addEventListener('click', () => setNavOpen(false));
     nav.querySelector('.nav-wordmark')?.addEventListener('click', () => setNavOpen(false));
-    const setActiveSection = (id) => {
-      homeLink?.classList.toggle('active', id === 'top');
-      servicesToggle?.classList.toggle('active', id === 'services');
-      workLinks.forEach((link) => link.classList.toggle('active', id === 'work'));
-      contactLink?.classList.toggle('active', id === 'contact');
-    };
-    const sectionIO = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        });
-      },
-      { rootMargin: '-40% 0px -55% 0px', threshold: 0 },
-    );
-    ['top', 'services', 'work', 'contact'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) sectionIO.observe(el);
-    });
+    initNavSections(nav);
   }
+  initNav();
+  document.addEventListener('astro:page-load', initNav);
 </script>
