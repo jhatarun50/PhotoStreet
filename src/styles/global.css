@@ -327,9 +327,9 @@ html[data-tier="2"]::view-transition-new(root) { animation: irisIn .45s cubic-be
   html[data-tier="2"] .nav-logo-img { animation: logoOpen .7s var(--ease-out) backwards; }
   @keyframes logoOpen { from { opacity: 0; transform: rotate(-60deg) scale(.9); } }
   html[data-tier="2"] .hero12 .hero12-avail { animation: heroFadeUp .4s var(--ease-out) .15s backwards; }
-  html[data-tier="2"] .hero12 .hero12-sub { animation: heroFadeUp .6s var(--ease-out) .5s backwards; }
-  html[data-tier="2"] .hero12 .hero12-actions { animation: heroCtaIn .3s var(--ease-out) .65s backwards; }
-  html[data-tier="2"] .hero12 .hero12-proof { animation: heroFadeUp .5s var(--ease-out) .8s backwards; }
+  html[data-tier="2"] .hero12 .hero12-sub { animation: heroFadeUp .6s var(--ease-out) .2s backwards; }
+  html[data-tier="2"] .hero12 .hero12-actions { animation: heroCtaIn .3s var(--ease-out) .35s backwards; }
+  html[data-tier="2"] .hero12 .hero12-proof { animation: heroFadeUp .5s var(--ease-out) .5s backwards; }
   html[data-tier="2"] .hero12 .hero12-underline path { animation-duration: .7s; }
   @keyframes heroFadeUp { from { opacity: 0; transform: translateY(16px); } }
   @keyframes heroCtaIn { from { opacity: 0; transform: scale(.96); } }
