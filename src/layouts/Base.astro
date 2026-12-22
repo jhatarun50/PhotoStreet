@@ -247,6 +247,16 @@ const effectiveNoindex = Boolean(noindex) || import.meta.env.PUBLIC_ENV === 'sta
             const { default: Lenis } = await import('lenis');
             const lenis = new Lenis({ duration: 1.15, smoothWheel: true, autoRaf: true });
             (window as unknown as { __lenis?: LenisLike }).__lenis = lenis as unknown as LenisLike;
+            // Keep ScrollTrigger in lock-step with Lenis-driven
+            // scrolling. The lookup is dynamic (window.__psST is set
+            // whenever GSAP loads), so the wiring works regardless of
+            // whether Lenis or GSAP wins the idle-load race — when
+            // that sync is missing the pinned filmstrip lags one
+            // frame behind and visibly shakes while scrolling.
+            (lenis as unknown as { on: (e: string, fn: () => void) => void }).on('scroll', () => {
+              const st = (window as unknown as { __psST?: { update?: () => void } }).__psST;
+              st?.update?.();
+            });
           } catch {
             // Lenis unavailable: native scroll behavior already applies.
           }
@@ -346,8 +356,6 @@ const effectiveNoindex = Boolean(noindex) || import.meta.env.PUBLIC_ENV === 'sta
                 resizeTimer = window.setTimeout(refreshST, 200);
               });
             }
-            const lenis = (window as unknown as { __lenis?: { on: (e: string, fn: () => void) => void } }).__lenis;
-            lenis?.on?.('scroll', ScrollTrigger.update);
             heads.forEach((h) => {
               if ((h as HTMLElement).dataset.splitDone) return;
               (h as HTMLElement).dataset.splitDone = '1';

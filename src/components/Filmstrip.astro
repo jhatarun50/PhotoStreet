@@ -140,6 +140,12 @@ const SHORT_LABELS: Record<string, string> = {
     if ((section as HTMLElement).dataset.bound) return;
     (section as HTMLElement).dataset.bound = '1';
     const frames = Array.from(section.querySelectorAll('[data-film-frame]'));
+    let centreIdx = -1;
+    const applyCentre = (idx: number) => {
+      if (idx === centreIdx) return;
+      centreIdx = idx;
+      frames.forEach((frame, i) => frame.classList.toggle('is-centre', i === idx));
+    };
     const setCentre = () => {
       const vr = viewport.getBoundingClientRect();
       let best = 0;
@@ -149,7 +155,40 @@ const SHORT_LABELS: Record<string, string> = {
         const d = Math.abs(r.left + r.width / 2 - (vr.left + vr.width / 2));
         if (d < bestDist) { bestDist = d; best = i; }
       });
-      frames.forEach((frame, i) => frame.classList.toggle('is-centre', i === best));
+      applyCentre(best);
+    };
+    // Pinned-mode centre tracking without layout reads: measuring
+    // getBoundingClientRect() for every frame on every ScrollTrigger
+    // update forces a reflow while GSAP is writing the pin transform,
+    // which shows up as vertical shake/flicker during the scrub.
+    // Frame geometry is translation-invariant, so measure it once
+    // (and again after each ScrollTrigger refresh) and compute the
+    // centred frame arithmetically from the scrub progress.
+    let metrics: { padLeft: number; stride: number; frameW: number; maxX: number } | null = null;
+    const measureMetrics = () => {
+      const trackRect = track.getBoundingClientRect();
+      const r0 = frames[0].getBoundingClientRect();
+      const r1 = frames[1]?.getBoundingClientRect();
+      metrics = {
+        padLeft: r0.left - trackRect.left,
+        stride: r1 ? r1.left - r0.left : r0.width + 24,
+        frameW: r0.width,
+        maxX: Math.max(0, track.scrollWidth - viewport.clientWidth),
+      };
+    };
+    const setCentreFromProgress = (progress: number) => {
+      if (!metrics) measureMetrics();
+      if (!metrics || metrics.maxX <= 0) { setCentre(); return; }
+      const x = -progress * metrics.maxX;
+      const centre = viewport.clientWidth / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      frames.forEach((_, i) => {
+        const c = metrics!.padLeft + i * metrics!.stride + metrics!.frameW / 2 + x;
+        const d = Math.abs(c - centre);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      applyCentre(best);
     };
     let ticking = false;
     viewport.addEventListener('scroll', () => {
@@ -177,8 +216,8 @@ const SHORT_LABELS: Record<string, string> = {
         gsap.registerPlugin(ScrollTrigger);
         (window as unknown as { __psGsap?: unknown }).__psGsap = gsap;
         (window as unknown as { __psST?: unknown }).__psST = ScrollTrigger;
-        const lenis = (window as unknown as { __lenis?: { on: (e: string, fn: () => void) => void } }).__lenis;
-        lenis?.on('scroll', ScrollTrigger.update);
+        // Lenis <-> ScrollTrigger sync is wired once in Base (dynamic
+        // __psST lookup), so it works whichever loads first.
         // Part 28: gsap.matchMedia scopes the pin to desktop fine
         // pointers with motion allowed; tier is a dataset condition
         // checked inside (and torn down via tier:change below).
@@ -197,13 +236,17 @@ const SHORT_LABELS: Record<string, string> = {
               pinType: 'transform',
               pinSpacing: true,
               ignoreMobileResize: true,
-              scrub: 1,
+              // scrub:true (1:1) — Lenis already smooths the scroll
+              // itself; an additional 1s scrub lag rubber-bands and
+              // overshoots on flicks, shaking the pinned section.
+              scrub: true,
               anticipatePin: 1,
               end: () => `+=${section.offsetHeight + window.innerWidth * 2}`,
               invalidateOnRefresh: true,
+              onRefresh: () => { metrics = null; },
               onUpdate: (self) => {
                 if (bar instanceof HTMLElement) bar.style.transform = `scaleX(${self.progress})`;
-                setCentre();
+                setCentreFromProgress(self.progress);
               },
               onLeave: () => {
                 if (bar instanceof HTMLElement && bar.parentElement instanceof HTMLElement) {
