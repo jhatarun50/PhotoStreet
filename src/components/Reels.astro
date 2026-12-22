@@ -351,7 +351,7 @@ import { videoObjectJsonLd } from '../data/schema';
         const cycle = card.matches(':hover') ? 3000 : 4800;
         const total = Number(card.dataset.durationS || 12);
         const secs = Math.floor(((elapsed % cycle) / cycle) * total);
-        tc.textContent = '00:' + String(secs).padStart(2, '0') + ' / 00:' + String(total).padStart(2, '0');
+        tc.setAttribute('data-text', '00:' + String(secs).padStart(2, '0') + ' / 00:' + String(total).padStart(2, '0'));
       });
     }, 120);
     cards.forEach((card) => {

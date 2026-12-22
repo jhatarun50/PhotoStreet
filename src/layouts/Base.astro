@@ -40,9 +40,9 @@ const effectiveNoindex = Boolean(noindex) || import.meta.env.PUBLIC_ENV === 'sta
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
     <script is:inline set:html={capabilityCode}></script>
     <script is:inline>document.documentElement.classList.add('js');</script>
-    <meta charset="UTF-8" />
     <SEO title={title} description={description} path={path} image={image} type={type} noindex={effectiveNoindex} />
     <ClientRouter />
     <!-- Paint the correct background before CSS/JS arrive (no white flash) -->
@@ -429,9 +429,14 @@ const effectiveNoindex = Boolean(noindex) || import.meta.env.PUBLIC_ENV === 'sta
       window.addEventListener('load', () => window.setTimeout(initSpeculation, 700));
 
       // Part 29 RUM: 20% session sample (or ?rum=1), lazy-loaded on
-      // idle so the collector never competes with first paint.
+      // idle so the collector never competes with first paint. Not
+      // sampled on localhost previews: /api/vitals is a Cloudflare
+      // Pages Function, so beaconing from a static preview server
+      // only logs a 404 console error (?rum=1 still forces it for QA).
+      const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
       const rumSampled =
-        new URLSearchParams(window.location.search).has('rum') || Math.random() < 0.2;
+        new URLSearchParams(window.location.search).has('rum') ||
+        (!isLocalHost && Math.random() < 0.2);
       if (rumSampled) {
         const loadRum = () => { void import('../scripts/rum'); };
         if ('requestIdleCallback' in window) {

@@ -209,7 +209,7 @@ textarea {
   pointer-events: none;
   opacity: 0.03;
   /* Part 25: tiny static PNG tile (was an inline SVG turbulence URI). */
-  background-image: url("/assets/grain-v1.png");
+  background-image: url("/assets/grain-v1.webp");
   background-size: 160px 160px;
 }
 html {

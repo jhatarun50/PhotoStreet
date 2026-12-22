@@ -26,7 +26,6 @@ const tiles = BENTO_SERVICES.map((service) => {
         <a
           class={`bento-tile bento-tile--${service.illustration} spotlight`}
           href={bentoHref(service)}
-          aria-label={service.title}
           style={`--tint:${service.tint};--tag-color:${service.tint};--i:${tileIndex}`}
         >
           {service.illustration === 'aperture' && (
@@ -107,7 +106,7 @@ const tiles = BENTO_SERVICES.map((service) => {
       ))
     }
 
-    <a class="bento-tile bento-tile--cta spotlight" href="/#contact" aria-label="One retainer, everything — contact us">
+    <a class="bento-tile bento-tile--cta spotlight" href="/#contact">
       <span class="bento-cta-title">One retainer, everything.</span>
       <span class="bento-arrow" aria-hidden="true" set:html={arrowSvg} />
     </a>

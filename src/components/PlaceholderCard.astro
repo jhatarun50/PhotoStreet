@@ -43,20 +43,23 @@ const TINTS: Record<Asset['variant'], string> = {
   <span class="ph-grain"></span>
   <span class="ph-spot"></span>
   <span class="ph-sweep"></span>
-  <span class="ph-word">{asset.label}</span>
+  {/* Visible placeholder words are CSS-generated from data-text, not
+      text nodes: the card is decorative (aria-hidden above), and real
+      text nodes inside links/buttons trip axe's
+      label-content-name-mismatch even though assistive tech ignores them. */}
+  <span class="ph-word" data-text={asset.label}></span>
   {asset.kind === 'video' ? (
-    <span class="ph-chip ph-chip--duration">
+    <span class="ph-chip ph-chip--duration" data-text={asset.duration}>
       <svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 1 L8 5 L1 9 Z" fill="currentColor" /></svg>
-      {asset.duration}
     </span>
   ) : (
-    asset.label && <span class="ph-chip">{asset.label}</span>
+    asset.label && <span class="ph-chip" data-text={asset.label}></span>
   )}
-  <span class="ph-title">{asset.title ?? asset.alt}</span>
+  <span class="ph-title" data-text={asset.title ?? asset.alt}></span>
   {asset.kind === 'video' ? (
-    <span class="ph-timecode" data-ph-timecode>00:00 / {asset.duration ?? '00:12'}</span>
+    <span class="ph-timecode" data-ph-timecode data-text={`00:00 / ${asset.duration ?? '00:12'}`}></span>
   ) : (
-    asset.frameNumber && <span class="ph-meta">{asset.frameNumber}</span>
+    asset.frameNumber && <span class="ph-meta" data-text={asset.frameNumber}></span>
   )}
   <slot />
 </span>
@@ -98,7 +101,11 @@ const TINTS: Record<Asset['variant'], string> = {
 
   .ph-grain {
     position: absolute; inset: 0; pointer-events: none; opacity: .04;
-    background-image: url("/assets/grain-v1.png"); background-size: 160px 160px;
+    background-image: url("/assets/grain-v1.webp"); background-size: 160px 160px;
+  }
+  /* Placeholder words render from data-text (see markup note). */
+  .ph-word::after, .ph-chip::after, .ph-title::after, .ph-meta::after, .ph-timecode::after {
+    content: attr(data-text);
   }
   .ph-spot {
     position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease;

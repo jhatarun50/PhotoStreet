@@ -43,7 +43,6 @@ const cardAspect = (item: (typeof WORK_ITEMS)[number]) =>
         <a
           class="work2-featured frame"
           href={featuredHref}
-          aria-label={`${featured.title} — view case`}
           data-work-featured
           data-category={workCategoryTitle(featured)}
           data-industry={featured.industryId}
@@ -78,7 +77,6 @@ const cardAspect = (item: (typeof WORK_ITEMS)[number]) =>
           data-work-title={featured.title}
           data-work-summary={featured.summary}
           data-work-category={workCategoryTitle(featured)}
-          aria-label={`${featured.title} — view work`}
           data-work-featured
           data-category={workCategoryTitle(featured)}
           data-industry={featured.industryId}
@@ -151,7 +149,7 @@ const cardAspect = (item: (typeof WORK_ITEMS)[number]) =>
                     data-work-category={workCategoryTitle(item)}
         >
           {item.caseSlug ? (
-            <a class="work2-card-link" href={`/case-studies/${item.caseSlug}/`} aria-label={`${item.title} — view case`}>
+            <a class="work2-card-link" href={`/case-studies/${item.caseSlug}/`}>
             <span class="work2-media" {...(item.caseSlug ? { "transition:name": `case-${item.caseSlug}` } : {})} style={`aspect-ratio:${cardAspect(item)}`}>
               <Media
                 asset={workAsset(item.slug, item.title, workCategoryTitle(item))}
@@ -160,13 +158,13 @@ const cardAspect = (item: (typeof WORK_ITEMS)[number]) =>
                 widths={[320, 480, 720, 960]}
               >
               <span class="tag work2-tag work2-card-tag" style={`--tag-color:${workCategoryTint(item)}`}>{workCategoryTitle(item)}</span>
-              <span class="work2-cursor" aria-hidden="true">View</span>
+              <span class="work2-cursor" aria-hidden="true"></span>
               </Media>
             </span>
             <span class="work2-card-title">{item.title}</span>
             </a>
           ) : (
-            <button type="button" class="work2-card-link" data-work-open={item.slug} aria-label={`${item.title} — view work`}>
+            <button type="button" class="work2-card-link" data-work-open={item.slug}>
             <span class="work2-media" {...(item.caseSlug ? { "transition:name": `case-${item.caseSlug}` } : {})} style={`aspect-ratio:${cardAspect(item)}`}>
               <Media
                 asset={workAsset(item.slug, item.title, workCategoryTitle(item))}
@@ -175,7 +173,7 @@ const cardAspect = (item: (typeof WORK_ITEMS)[number]) =>
                 widths={[320, 480, 720, 960]}
               >
               <span class="tag work2-tag work2-card-tag" style={`--tag-color:${workCategoryTint(item)}`}>{workCategoryTitle(item)}</span>
-              <span class="work2-cursor" aria-hidden="true">View</span>
+              <span class="work2-cursor" aria-hidden="true"></span>
               </Media>
             </span>
             <span class="work2-card-title">{item.title}</span>
@@ -283,6 +281,9 @@ const cardAspect = (item: (typeof WORK_ITEMS)[number]) =>
     font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
     opacity: 0; pointer-events: none; transition: opacity .25s ease;
   }
+  /* Hover label is CSS-generated so it is not a visible text node in
+     the button's accessible name (axe label-content-name-mismatch). */
+  .work2-cursor::after { content: "View"; }
   .work2-card:hover .work2-cursor, .work2-card-link:focus-visible .work2-cursor { opacity: 1; }
   .work2-card-title {
     display: block; margin-top: 12px; color: var(--text-h); font-size: clamp(22px, 1.8vw, 30px); font-weight: 600; line-height: 1.3;

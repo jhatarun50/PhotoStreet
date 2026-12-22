@@ -28,10 +28,22 @@ for (const tier of TIERS) {
 
       const hero = page.locator('h1').first();
       await expect(hero).toBeVisible();
-      const lcp = page.locator('img[fetchpriority="high"]').first();
-      await expect(lcp).toHaveCount(1);
+      // Hero LCP media: with real owner files dropped into
+      // src/assets/real/ the first contact-sheet frame renders an
+      // <img fetchpriority="high">; until then it renders the CSS
+      // placeholder art (.ph). Either way the frame must be present.
+      const firstFrame = page.locator('[data-cs-frame]').first();
+      await expect(firstFrame).toBeVisible();
+      const lcpImg = await page.locator('[data-cs-frame] img[fetchpriority="high"]').count();
+      const placeholder = await page.locator('[data-cs-frame] .ph').count();
+      expect(lcpImg + placeholder).toBeGreaterThan(0);
+      if (lcpImg > 0) expect(lcpImg).toBe(1);
 
-      // Nav works (ClientRouter-less direct click through the router).
+      // Nav works (ClientRouter click through the router). On mobile
+      // widths the links live behind the hamburger toggle.
+      if (viewport.width < 760) {
+        await page.locator('[data-nav-toggle]').click();
+      }
       await page.locator('header nav a[href="/work/"]').first().click();
       await page.waitForURL('**/work/');
       await expect(page).toHaveTitle(/Work/);
@@ -46,6 +58,35 @@ for (const tier of TIERS) {
     });
   }
 }
+
+test('animations are enabled by default (no tier param)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'load' });
+
+  // The capability classifier must put a regular desktop visit in the
+  // full-motion tier: the tier system no longer downgrades devices,
+  // and only prefers-reduced-motion (or an explicit ?tier= for QA)
+  // disables the animation stack.
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.tier))
+    .toBe('2');
+
+  const heroAnim = await page.evaluate(() => {
+    const el = document.querySelector('.hero12-line-inner');
+    return el ? getComputedStyle(el).animationName : '';
+  });
+  expect(heroAnim).toContain('lineUp');
+
+  await expect(page.locator('[data-cs-frame].is-active-frame').first()).toHaveCount(1);
+
+  // Lenis smooth scroll loads on idle for fine pointers.
+  await expect
+    .poll(
+      () => page.evaluate(() => Boolean((window as unknown as { __lenis?: unknown }).__lenis)),
+      { timeout: 10000 },
+    )
+    .toBe(true);
+});
 
 test('INP under 6x CPU throttle stays < 200ms', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

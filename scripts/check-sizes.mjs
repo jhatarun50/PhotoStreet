@@ -16,9 +16,9 @@ const report = (name, bytes, budget, pass) => {
   if (!pass) failed = true;
 };
 
-// Inline JS: the capability script block (identified by the ps-tier key).
+// Inline JS: the capability script block (identified by __psTier).
 const scriptBlocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-const capability = scriptBlocks.find((s) => s.includes('ps-tier')) || '';
+const capability = scriptBlocks.find((s) => s.includes('__psTier')) || '';
 report('inline JS (capability)', Buffer.byteLength(capability), 4 * 1024, Buffer.byteLength(capability) <= 4 * 1024);
 
 // Tier-2 chunk: largest gz among the lazy animation chunks.

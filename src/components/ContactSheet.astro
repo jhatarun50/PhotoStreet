@@ -39,17 +39,11 @@ const nn = (index: number) => String(index + 1).padStart(2, '0');
                 }
                 {
                   frame.type === 'reel' && (
-                    <>
-                      <Media
-                        asset={reelAsset(i, frame.title, frame.duration ?? '0:12')}
-                        sizes="(max-width: 767px) 72vw, 240px"
-                        widths={[320, 480, 720]}
-                      />
-                      <span class="cs-duration" aria-hidden="true">
-                        <svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 1 L8 5 L1 9 Z" fill="currentColor" /></svg>
-                        {frame.duration ?? '0:12'}
-                      </span>
-                    </>
+                    <Media
+                      asset={reelAsset(i, frame.title, frame.duration ?? '0:12')}
+                      sizes="(max-width: 767px) 72vw, 240px"
+                      widths={[320, 480, 720]}
+                    />
                   )
                 }
                 {frame.type === 'site' && (
@@ -68,11 +62,19 @@ const nn = (index: number) => String(index + 1).padStart(2, '0');
                   </span>
                 )}
               </span>
-              <span class="cs-count" aria-hidden="true">{nn(i)}/36</span>
-              <span class="cs-chip" aria-hidden="true">{nn(i)} {frame.label}</span>
-              <span class="af-box" aria-hidden="true"><span class="af-tag">AF</span></span>
-              <span class="af-meta" aria-hidden="true">f/2.8 · 1/250 ·<br />ISO 200</span>
             </a>
+            {/* Overlay chips/AF live outside the link so their text can
+                never pollute (or mismatch) the link's accessible name. */}
+            {frame.type === 'reel' && (
+              <span class="cs-duration" aria-hidden="true">
+                <svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 1 L8 5 L1 9 Z" fill="currentColor" /></svg>
+                {frame.duration ?? '0:12'}
+              </span>
+            )}
+            <span class="cs-count" aria-hidden="true">{nn(i)}/36</span>
+            <span class="cs-chip" aria-hidden="true">{nn(i)} {frame.label}</span>
+            <span class="af-box" aria-hidden="true"><span class="af-tag">AF</span></span>
+            <span class="af-meta" aria-hidden="true">f/2.8 · 1/250 ·<br />ISO 200</span>
           </li>
         );
       })
@@ -144,18 +146,18 @@ const nn = (index: number) => String(index + 1).padStart(2, '0');
   .cs-frame:hover .cs-media::after { transform: translateX(120%); }
   .cs-media picture, .cs-media img, .cs-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
   .cs-count {
-    position: absolute; top: 10px; right: 12px; color: #fff;
+    position: absolute; top: 10px; right: 12px; color: #fff; pointer-events: none; z-index: 3;
     padding: 4px 8px; border-radius: 999px; background: rgba(7,7,7,.55);
     font-family: var(--mono); font-size: 12px; letter-spacing: .08em;
      
   }
   .cs-chip {
-    position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 24px); padding: 4px 8px; border-radius: 999px;
+    position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 24px); padding: 4px 8px; border-radius: 999px; pointer-events: none; z-index: 3;
     background: rgba(7,7,7,.55); color: #fff;  
     font-family: var(--mono); font-size: 12px; letter-spacing: .08em;
   }
   .cs-duration {
-    position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 999px;
+    position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 999px; pointer-events: none; z-index: 3;
     display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 24px);
     background: rgba(7,7,7,.55); color: #fff; font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
      

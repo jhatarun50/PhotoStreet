@@ -18,7 +18,7 @@ jobs:
       - name: Size budgets
         run: node scripts/check-sizes.mjs
       - name: Lighthouse CI (3-run median per URL, hard assertions)
-        run: npx -y @lhci/cli autorun
+        run: npx -y @lhci/cli autorun --config=./lighthouserc.cjs
 
   playwright:
     runs-on: ubuntu-latest
