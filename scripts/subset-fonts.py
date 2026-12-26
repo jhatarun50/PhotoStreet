@@ -9,6 +9,7 @@ import re
 import string
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,3 +73,17 @@ subset('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.wof
        'instrument-serif-italic-subset.woff2', serif_chars, 'woff2')
 subset('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
        'jetbrains-mono-subset.woff2', mono_chars, 'woff2-variations')
+
+# Homepage headline: Newsreader pinned to weight 500 at display size (static).
+with tempfile.TemporaryDirectory() as tmp:
+    for style, out_name in (('normal', 'newsreader-display-subset.woff2'),
+                            ('italic', 'newsreader-display-italic-subset.woff2')):
+        static = Path(tmp) / f'{style}.ttf'
+        subprocess.run([
+            sys.executable, '-m', 'fontTools.varLib.instancer',
+            str(ROOT / 'node_modules/@fontsource-variable/newsreader/files'
+                / f'newsreader-latin-opsz-{style}.woff2'),
+            'wght=500', 'opsz=72', '-o', str(static),
+        ], check=True)
+        # An absolute source path overrides the node_modules prefix in subset().
+        subset(static, out_name, serif_chars, 'woff2')

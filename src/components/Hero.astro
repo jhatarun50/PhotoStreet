@@ -1,47 +1,66 @@
 ---
 import { HERO_PLATFORMS } from '../data/platforms';
+import UsFlag from '../assets/flags/us.svg';
+import UkFlag from '../assets/flags/gb.svg';
 ---
 
 <section class="hero" id="top" aria-labelledby="hero-heading">
   <div class="hero-backdrop" aria-hidden="true">
-    <span class="hero-glow hero-glow-a" />
-    <span class="hero-glow hero-glow-b" />
     <span class="hero-grid" />
     <span class="hero-grain" />
-    <span class="hero-word">PhotoStreets</span>
   </div>
 
   <div class="hero-copy">
+    <p class="hero-badge">
+      <span>Complete e-commerce solutions</span><span>USA</span><span>UK</span>
+    </p>
     <h1 id="hero-heading">
       <span class="hero-line"><span class="hero-line-inner">Your Global</span></span>
       <span class="hero-line"><span class="hero-line-inner">E-commerce</span></span>
-      <span class="hero-line"><span class="hero-line-inner"><em>Growth Partner.</em></span></span>
+      <span class="hero-line"><span class="hero-line-inner"><em>Growth Partner</em></span></span>
     </h1>
-    <p class="hero-lede">End-to-end e-commerce solutions to grow your brand worldwide.</p>
+    <p class="hero-lede">From strategy to sales — we provide end-to-end <span class="nowrap">e-commerce</span> solutions to grow your brand worldwide.</p>
     <div class="hero-actions">
       <button class="primary hero-btn-primary magnetic" type="button" data-open-consultation>
-        Book a 15-min Call <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
+        Book a 15-min call <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
       </button>
       <button class="secondary hero-btn-secondary" type="button" data-scroll-to="work">
-        See Our Work <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg></span>
+        See our work <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
       </button>
     </div>
-    <p class="hero-trust">
-      <span>Complete E-commerce Solutions</span><span>USA</span><span>UK</span>
+    <p class="hero-serving">
+      <UsFlag class="hero-flag" aria-hidden="true" focusable="false" />
+      <UkFlag class="hero-flag" aria-hidden="true" focusable="false" />
+      Serving US &amp; UK
     </p>
   </div>
 
   <div class="hero-platforms">
-    <p class="hero-platforms-title" id="hero-platforms-title">Complete e-commerce solutions</p>
-    <ul class="hero-platforms-grid" aria-labelledby="hero-platforms-title">
-      {
-        HERO_PLATFORMS.map(({ name, logo: Logo }) => (
-          <li class="hero-platform">
-            <Logo class="hero-platform-logo" aria-hidden="true" focusable="false" />
-            <span class="hero-platform-name">{name}</span>
-          </li>
-        ))
-      }
+    <div class="hero-platforms-stage">
+      <svg class="hero-orbit" viewBox="720 150 880 560" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
+        <g class="hero-orbit-glow">
+          <path d="M906 366C800 405 735 455 735 510C735 560 800 592 906 594" />
+          <path d="M1526 226C1565 235 1582 255 1582 275C1582 305 1555 335 1526 354" />
+        </g>
+        <path class="hero-orbit-line" d="M906 262C790 300 740 390 757 480C775 610 930 700 1140 698C1240 696 1320 680 1370 656" />
+        <path class="hero-orbit-comet" d="M906 366C800 405 735 455 735 510C735 560 800 592 906 594L906 589C815 583 748 550 748 508C748 465 805 415 906 371Z" />
+        <path class="hero-orbit-comet" d="M1526 226C1565 235 1582 255 1582 275C1582 305 1555 335 1526 354L1526 347C1550 330 1570 302 1570 276C1570 258 1555 240 1526 231Z" />
+      </svg>
+      <ul class="hero-platforms-grid" aria-label="Platforms we work with">
+        {
+          HERO_PLATFORMS.map(({ name, logo: Logo, wordmark }) => (
+            <li class:list={['hero-platform', { 'hero-platform-wordmark': wordmark }]}>
+              <Logo class="hero-platform-logo" aria-hidden="true" focusable="false" />
+              <span class:list={['hero-platform-name', { 'sr-only': wordmark }]}>{name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <ul class="hero-benefits" aria-label="What you can expect">
+      <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-4M9 20v-7M14 20v-9M19 20V9M3 11l6-5 3 2 7-6M15 2h4v4" /></svg>Higher ROI</li>
+      <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 9.5A9 9 0 1 1 14.5 3.5M16 11.5A4.5 4.5 0 1 1 12.5 8M12 12l6-6M18 6V3l3-1-1 0M18 6h3" /></svg>Targeted Reach</li>
+      <li><svg class="hero-bolt" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 1.5 4 13.5h6.5L8.5 22.5 20 9.5h-7z" /></svg>Real Results</li>
     </ul>
   </div>
 
