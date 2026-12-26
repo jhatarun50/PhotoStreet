@@ -6,6 +6,7 @@ src/styles/fonts.css. Re-run after adding new copy or glyphs:
     npm run build && python3 scripts/subset-fonts.py
 """
 import re
+import string
 import subprocess
 import sys
 from pathlib import Path
@@ -43,7 +44,9 @@ inter_chars = set(all_text) | set(css_string_chars())
 inter_chars |= {chr(c) for c in range(0x20, 0x100)}
 inter_chars |= set('→↗↓✕☰★×·—–‘’“”©®°•✓✉☎◷')
 
-serif_chars = set(em_text()) | set(".,'’-& ")
+# Accent words change with the copy, so always keep every Latin letter and
+# digit: a missing glyph silently falls back to another font mid-word.
+serif_chars = set(em_text()) | set(string.ascii_letters + string.digits + ".,'’-&!? ")
 
 mono_chars = {chr(c) for c in range(0x20, 0x7F)} | set('—·×↗→')
 
