@@ -6,7 +6,7 @@ import chatgpt from '../assets/platforms/chatgpt.svg';
 import shopify from '../assets/platforms/shopify.svg';
 import amazon from '../assets/platforms/amazon.svg';
 import flipkart from '../assets/platforms/flipkart.svg';
-import blinkit from '../assets/platforms/blinkit.svg';
+import instagram from '../assets/platforms/instagram.svg';
 import walmart from '../assets/platforms/walmart.svg';
 import tiktok from '../assets/platforms/tiktok.svg';
 
@@ -15,8 +15,7 @@ export const HERO_PLATFORMS = [
   { name: 'Google Ads', logo: googleAds },
   { name: 'ChatGPT Ads', logo: chatgpt },
   { name: 'Shopify', logo: shopify },
-  // The Blinkit logo is a wordmark, so its name is not repeated on the card.
-  { name: 'Blinkit', logo: blinkit, wordmark: true },
+  { name: 'Instagram', logo: instagram },
   { name: 'Amazon', logo: amazon },
   { name: 'Flipkart', logo: flipkart },
   { name: 'Walmart', logo: walmart },

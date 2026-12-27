@@ -48,10 +48,10 @@ import UkFlag from '../assets/flags/gb.svg';
       </svg>
       <ul class="hero-platforms-grid" aria-label="Platforms we work with">
         {
-          HERO_PLATFORMS.map(({ name, logo: Logo, wordmark }) => (
-            <li class:list={['hero-platform', { 'hero-platform-wordmark': wordmark }]}>
+          HERO_PLATFORMS.map(({ name, logo: Logo }) => (
+            <li class="hero-platform">
               <Logo class="hero-platform-logo" aria-hidden="true" focusable="false" />
-              <span class:list={['hero-platform-name', { 'sr-only': wordmark }]}>{name}</span>
+              <span class="hero-platform-name">{name}</span>
             </li>
           ))
         }
