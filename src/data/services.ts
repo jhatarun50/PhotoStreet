@@ -161,18 +161,3 @@ export const SERVICES: Service[] = [
     theme: UNIFIED_THEME,
   },
 ];
-
-// Hero photos: three brand photography frames shown as a static layered
-// stack (front photo straight, the ones behind tilted about the shared
-// bottom-left corner — see .hero-photo-* rules in application.css).
-export interface HeroPhoto {
-  imgKey: CloudAssetKey;
-  src: string;
-  alt: string;
-}
-
-export const HERO_PHOTOS: HeroPhoto[] = [
-  { imgKey: 'watch', src: SERVICES[3].image, alt: 'Minimal watch photographed for a brand photography campaign' },
-  { imgKey: 'sneaker', src: cldImg('sneaker', { width: 1200 }), alt: 'Red sneaker photographed for an editorial brand campaign' },
-  { imgKey: 'lifestyle', src: cldImg('lifestyle', { width: 1200 }), alt: 'Lifestyle shopping photography for a fashion brand campaign' },
-];

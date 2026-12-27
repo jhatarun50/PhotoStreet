@@ -45,5 +45,6 @@
   --sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --heading: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --serif-italic: "Instrument Serif", Georgia, serif;
+  --serif-display: "Newsreader Display", Georgia, serif; /* homepage headline */
   --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
 }
