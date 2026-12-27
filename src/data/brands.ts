@@ -1,5 +1,5 @@
-// Brand wordmark marquee rows. Fictional sample wordmarks; each entry can
-// be replaced by a logo asset later (set `logo` to an imported image URL).
+// Brand marquee rows, shown as text wordmarks for now. Each entry can be
+// replaced by the brand's official logo later (set `logo` to an imported image).
 
 export interface BrandWordmark {
   name: string;
@@ -9,23 +9,37 @@ export interface BrandWordmark {
 
 export const BRAND_MARQUEE_ROWS: BrandWordmark[][] = [
   [
-    { name: 'AUREL STUDIO', style: 'brand-type-wide', logo: null },
-    { name: 'Morrow & Muse', style: 'brand-type-serif', logo: null },
-    { name: 'NOVA BOTANICS', style: 'brand-type-condensed', logo: null },
-    { name: 'FORME', style: 'brand-type-heavy', logo: null },
-    { name: 'OAT & OLIVE', style: 'brand-type-serif', logo: null },
-    { name: 'NORTHLINE', style: 'brand-type-spaced', logo: null },
-    { name: 'SORA SKIN', style: 'brand-type-clean', logo: null },
-    { name: 'TERRA / TIDE', style: 'brand-type-wide', logo: null },
+    { name: 'WiseLife', style: 'brand-type-clean', logo: null },
+    { name: 'InWeave', style: 'brand-type-condensed', logo: null },
+    { name: 'V-Mart', style: 'brand-type-heavy', logo: null },
+    { name: 'Vittore', style: 'brand-type-serif', logo: null },
+    { name: 'Silverstreets', style: 'brand-type-wide', logo: null },
+    { name: 'Art of Puja', style: 'brand-type-serif', logo: null },
+    { name: 'Art of Vedas', style: 'brand-type-clean', logo: null },
+    { name: 'Gesto', style: 'brand-type-heavy', logo: null },
+    { name: 'Aumé Organics', style: 'brand-type-wide', logo: null },
+    { name: 'Ayni Ayurveda', style: 'brand-type-serif', logo: null },
+    { name: 'Bezomè', style: 'brand-type-spaced', logo: null },
+    { name: 'Earthraga', style: 'brand-type-condensed', logo: null },
+    { name: 'Froza', style: 'brand-type-heavy', logo: null },
+    { name: 'Nibora (Zakaraya)', style: 'brand-type-clean', logo: null },
+    { name: 'Hero MotoCorp', style: 'brand-type-heavy', logo: null },
   ],
   [
-    { name: 'VAYU ACTIVE', style: 'brand-type-heavy', logo: null },
-    { name: 'Luma Home', style: 'brand-type-serif', logo: null },
-    { name: 'SOLACE', style: 'brand-type-spaced', logo: null },
-    { name: 'KINFIELD', style: 'brand-type-condensed', logo: null },
-    { name: 'SOMA LIVING', style: 'brand-type-clean', logo: null },
-    { name: 'ARDA', style: 'brand-type-serif', logo: null },
-    { name: 'MIRRA', style: 'brand-type-heavy', logo: null },
-    { name: 'AER & ALBA', style: 'brand-type-wide', logo: null },
+    { name: 'HSG', style: 'brand-type-heavy', logo: null },
+    { name: 'Homegrown', style: 'brand-type-serif', logo: null },
+    { name: 'Janamdatri', style: 'brand-type-clean', logo: null },
+    { name: 'Lubrion', style: 'brand-type-wide', logo: null },
+    { name: 'Havells', style: 'brand-type-heavy', logo: null },
+    { name: 'Skin Ritual', style: 'brand-type-serif', logo: null },
+    { name: 'Sillima', style: 'brand-type-spaced', logo: null },
+    { name: 'Smylo', style: 'brand-type-heavy', logo: null },
+    { name: 'Stablius', style: 'brand-type-condensed', logo: null },
+    { name: 'Stikage', style: 'brand-type-wide', logo: null },
+    { name: 'Vansaar', style: 'brand-type-serif', logo: null },
+    { name: 'Amen Shoes', style: 'brand-type-clean', logo: null },
+    { name: 'Northwest Territory', style: 'brand-type-condensed', logo: null },
+    { name: 'Catesby England', style: 'brand-type-serif', logo: null },
+    { name: 'HunyHuny', style: 'brand-type-heavy', logo: null },
   ],
 ];

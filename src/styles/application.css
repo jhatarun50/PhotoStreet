@@ -127,14 +127,22 @@
    PART 6b — brands strip, services, gallery, work, headings.
    ========================================================= */
 /* Brands: page-background strip, hairline dividers, seamless loop
-   (uniform per-item stride), 60s, fade masks at both edges. */
+   (uniform per-item stride), 100s, fade masks at both edges. */
 .application-page .brand-marquee{background:transparent;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);padding-block:28px}
 .application-page .brand-marquee-track{gap:0;padding:0}
 .application-page .brand-wordmark{margin-right:clamp(56px,7vw,118px)}
 .application-page .brand-marquee-left,
-.application-page .brand-marquee-right{animation-duration:60s}
+.application-page .brand-marquee-right{animation-duration:100s}
 @media(max-width:760px){
   .application-page .brand-wordmark{margin-right:40px}
+}
+/* Reduced motion: no loop, so wrap each row and drop the loop copies to
+   keep every brand visible. */
+@media(prefers-reduced-motion:reduce){
+  .application-page .brand-marquee-track{flex-wrap:wrap;justify-content:center;width:100%;gap:20px 48px;padding-inline:clamp(20px,4vw,40px)}
+  .application-page .brand-wordmark{margin-right:0}
+  .application-page .brand-wordmark[data-loop-copy]{display:none}
+  .application-page .brand-marquee-window{-webkit-mask-image:none;mask-image:none}
 }
 /* Services: card fits content (no min-height dead space), tab rows
    stretch to the panel height, active bar is a filled lime progress bar. */

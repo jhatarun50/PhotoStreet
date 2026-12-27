@@ -13,7 +13,7 @@ import { BRAND_MARQUEE_ROWS } from '../data/brands';
         return (
           <div class={'brand-marquee-track ' + trackDirection}>
             {repeatedBrands.map((brand, index) => (
-              <div class={'brand-wordmark ' + brand.style}>
+              <div class={'brand-wordmark ' + brand.style} data-loop-copy={index >= brands.length ? '' : undefined}>
                 {brand.logo ? (
                   <Image src={brand.logo} width={300} height={80} alt="" loading="lazy" decoding="async" />
                 ) : (
