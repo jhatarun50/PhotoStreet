@@ -8,6 +8,8 @@ import '../styles/application.css';
 import '../styles/subpages.css';
 import interTightFont from '../assets/fonts/inter-tight-subset.woff2?url';
 import instrumentSerifItalicFont from '../assets/fonts/instrument-serif-italic-subset.woff2?url';
+import headlineFont from '../assets/fonts/newsreader-display-subset.woff2?url';
+import headlineItalicFont from '../assets/fonts/newsreader-display-italic-subset.woff2?url';
 import jetbrainsMonoFont from '../assets/fonts/jetbrains-mono-subset.woff2?url';
 import SEO from '../components/SEO.astro';
 
@@ -43,6 +45,10 @@ const {
     <link rel="preload" as="font" type="font/woff2" crossorigin href={interTightFont} />
     <link rel="preload" as="font" type="font/woff2" crossorigin href={instrumentSerifItalicFont} />
     <link rel="preload" as="font" type="font/woff2" crossorigin href={jetbrainsMonoFont} />
+    {/* The serif headline fonts are only used on the homepage. */}
+    {Astro.url.pathname === '/' && [headlineFont, headlineItalicFont].map((href) => (
+      <link rel="preload" as="font" type="font/woff2" crossorigin href={href} />
+    ))}
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
