@@ -37,8 +37,8 @@ const text = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.o
     .tag { font-family: Arial, Helvetica, sans-serif; font-size: 37px; font-weight: 600; fill: #F4F1EA; letter-spacing: 0.5px; }
     .sub { font-family: Arial, Helvetica, sans-serif; font-size: 23px; font-weight: 400; fill: #9A9A94; letter-spacing: 2.5px; }
   </style>
-  <text class="tag" x="50%" y="452" text-anchor="middle">Brand Photography, Websites &amp; SEO Agency</text>
-  <text class="sub" x="50%" y="505" text-anchor="middle">WEBSITES · SEO · BRANDING · PHOTOGRAPHY · SOCIAL · ADS</text>
+  <text class="tag" x="50%" y="452" text-anchor="middle">Your Global E-commerce Growth Partner</text>
+  <text class="sub" x="50%" y="505" text-anchor="middle">PAID ADS · E-COMMERCE WEBSITES · MARKETPLACES · SOCIAL MEDIA</text>
 </svg>`);
 
 const logo = await sharp(join(root, 'src/assets/logo.webp'))
