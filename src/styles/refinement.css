@@ -1,0 +1,95 @@
+/* Search services: the active row gets a soft wash and directional cue. */
+.reach .growth-grid a{position:relative;isolation:isolate;grid-template-columns:24% 1fr 32px;min-height:82px;gap:16px}
+.reach .growth-grid a::before{content:"";position:absolute;inset:4px -12px;background:#e2f2c015;border-radius:10px;opacity:0;z-index:-1;pointer-events:none}
+.reach .growth-grid b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:19px;border:1px solid #fff4}
+.reach .growth-grid a:is(:hover,:focus-visible)::before{opacity:1}
+.reach .growth-grid a:is(:hover,:focus-visible) b{background:#e4efad;color:#203c38}
+.reach .growth-grid a:is(:hover,:focus-visible) span{color:white}
+@media(prefers-reduced-motion:no-preference){
+ .reach .growth-grid :is(strong,b),.reach .growth-grid a::before{transition:transform .28s ease,opacity .28s ease}
+ .reach .growth-grid a::before{transform:scaleX(.94);transform-origin:left}
+ .reach .growth-grid a:is(:hover,:focus-visible)::before{transform:scaleX(1)}
+ .reach .growth-grid a:is(:hover,:focus-visible) strong{transform:translateX(7px)}
+ .reach .growth-grid a:is(:hover,:focus-visible) b{transform:rotate(45deg)}
+}
+@media(max-width:850px){
+ .reach .growth-grid a{grid-template-columns:1fr 32px;gap:4px 12px}
+ .reach .growth-grid a span{grid-column:1;grid-row:2}
+ .reach .growth-grid b{grid-row:1/3;grid-column:2}
+}
+/* Project enquiry */
+html .application-page #contact{background:#e0eae4!important;padding-block:clamp(42px,5vw,82px)}
+#contact .enquiry-wrap{align-items:center;max-width:1160px}
+#contact #contact-heading{font-size:clamp(40px,4.5vw,68px);font-weight:520;line-height:1.06;letter-spacing:-.045em;margin:0}
+#contact #contact-heading em{line-height:1.14;font-weight:400}
+#contact .brief-intro{margin:22px 0 28px;max-width:39ch;line-height:1.58;font-size:clamp(16px,1.2vw,18px)}
+.contact-options{max-width:360px;border-bottom:1px solid #193e3538}
+.contact-options a{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid #193e3538;font-size:17px;font-weight:550}
+.contact-options a:hover{text-decoration:underline;text-underline-offset:4px}
+html .application-page #contact .brief-card,html .application-page #contact .brief-card:hover{
+ position:relative;isolation:isolate;overflow:visible;background:#153a32!important;background-image:none!important;border:1px solid #12342e!important;border-radius:22px;box-shadow:none!important;filter:none!important;animation:none!important;transition:none!important;transform:none!important;padding:clamp(22px,2.6vw,38px)
+}
+#contact .brief-card::before,#contact .brief-card::after,#contact .enquiry-form::after,#contact .enquiry-form::before,#contact .btn::after,#contact .btn::before{content:none!important;display:none!important}
+#contact .enquiry-form{position:relative}
+#contact .enq-progress{margin:0 60px 0 0;height:3px;background:#ffffff29;border-radius:2px}
+#contact .enq-progress span{background:#ffdbb3}
+#contact .enq-step-label{position:absolute;right:0;top:-7px;margin:0;color:#ffdfbd;font:12px/1.4 var(--mono)}
+#contact .enq-step{margin-top:26px}
+#contact .enq-step-title{color:#fffaf0;font-weight:500;letter-spacing:-.025em;font-size:clamp(22px,1.85vw,29px);margin-bottom:18px}
+#contact .enq-chip span{background:transparent;color:#faf9f0;border:1px solid #ffffff50;border-radius:999px;font-size:14px;font-weight:500;padding:10px 15px;min-height:42px}
+#contact .enq-chip:hover span{border-color:#ffdfbd}
+#contact .enq-chip:has(:checked) span{background:#ffdfbd;color:#153a32;border-color:#ffdfbd}
+#contact .brief-field{margin-top:18px;font-size:14px;gap:7px}
+#contact .brief-field :is(select,textarea),#contact .enquiry-field :is(input,select){background:#20483f!important;color:#fff!important;border-color:#ffffff46!important;border-radius:10px}
+#contact .brief-field :is(select,textarea){padding:12px}
+#contact .brief-field :is(select,textarea):focus-visible,#contact .enquiry-field :is(input,select):focus-visible{outline:2px solid #ffdfbd;outline-offset:2px;box-shadow:none}
+#contact .enq-nav{margin-top:21px}
+#contact .enq-nav .btn{min-height:48px;font-size:16px;font-weight:600;box-shadow:none!important;filter:none!important}
+#contact .enq-nav .btn-primary:hover{background:#ffe9d1!important}
+#contact .form-error{color:#ffd4c7}
+.journal .service-index-card h2{padding:20px 24px}
+.journal .subpage-card-grid .subpage-card h3,.journal .other-service-link strong{margin-top:0}
+.journal .subpage-card-grid .subpage-card:hover h3{text-decoration:underline;text-underline-offset:4px}
+.journal .service-cover .subpage-title{margin-top:0}
+@media(max-width:900px){
+ #contact .enquiry-wrap{gap:26px}
+ #contact .brief-intro{margin:12px 0 15px;max-width:55ch}
+ #contact .contact-options{max-width:none;display:flex;flex-wrap:wrap;gap:6px 20px;border:0}
+ #contact .contact-options a{font-size:15px;gap:6px;border:0;padding:5px 0}
+ #contact .enq-chip span{padding:9px 12px}
+ #contact .enq-step{margin-top:20px}
+ #contact .enq-nav{margin-top:16px}
+}
+@media(max-width:480px){
+ html .application-page #contact .brief-card,html .application-page #contact .brief-card:hover{padding:22px 16px 18px}
+ #contact .enq-chip span{padding:9px 10px;font-size:13px}
+ #contact .enq-step-title{margin-bottom:14px}
+ #contact .enq-nav .btn{font-size:14px;padding-inline:12px}
+}
+
+#contact .selected-brief{font-size:15px;line-height:1.45;margin:-8px 0 20px;color:#ffdfbd;overflow-wrap:anywhere}
+#contact .enquiry-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;margin:0}
+#contact .enquiry-field{display:flex;flex-direction:column;min-width:0;gap:7px}
+#contact .enquiry-field label{position:static;transform:none;font:500 14px/1.4 var(--body);letter-spacing:0;text-transform:none;color:#f7f8f4}
+#contact .enquiry-field :is(input,select){display:block;min-width:0;width:100%;height:48px;margin:0;padding:0 12px;font-size:16px;line-height:normal}
+#contact .enq-consent{margin-top:20px}
+#contact .enq-consent-label{align-items:center;line-height:1.4}
+#contact .enq-consent-label input{margin:0}
+#contact .enq-nav{display:flex;gap:12px;align-items:stretch;margin:22px 0 0}
+#contact .enq-nav .return-step,#contact .enq-nav .enquiry-submit{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:10px;padding:12px 16px;margin:0;line-height:1.25;width:auto;white-space:normal}
+#contact .enq-nav [hidden]{display:none!important}
+#contact .enq-nav .return-step{color:#fffaf0;border:1px solid #b6d2c8;background:transparent;font-weight:550;font-size:15px;flex:none}
+#contact .return-step:is(:hover,:focus-visible){background:#2a554b}
+#contact .enq-nav .enquiry-submit{flex:1}
+#contact .enquiry-alt{text-align:center;margin:16px 0 0}
+#contact .enq-back:focus-visible,#contact .return-step:focus-visible{outline:2px solid #ffdfbd;outline-offset:3px}
+@media(max-width:600px){
+ #contact .enquiry-fields{grid-template-columns:1fr;gap:12px}
+ #contact .enquiry-field{gap:4px}
+ #contact .enquiry-field :is(input,select){height:44px}
+ #contact .enq-nav{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+ #contact .enq-nav .return-step,#contact .enq-nav .enquiry-submit{width:100%;font-size:15px;min-height:46px}
+ #contact .enq-consent{margin-top:14px}
+}
+
+.application-page #contact,#contact .enquiry-form{scroll-margin-top:0}

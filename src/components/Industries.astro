@@ -1,0 +1,12 @@
+---
+import { INDUSTRIES } from '../data/industries';
+---
+<section class="sector" id="industries">
+ <div class="bound">
+  <div class="section-intro"><h2>Industries we <em>serve.</em></h2><a href="#contact">Tell us about yours ↗</a></div>
+  <div class="sector-layout">
+   <div class="sector-list">{INDUSTRIES.map((item)=><a href={'/work/?industry='+item.id}>{item.title}<span>↗</span></a>)}</div>
+   <div class="pair"><img src="/studio/watch.webp" alt="Minimalist watches" loading="lazy"/><img src="/studio/socialPhone.webp" alt="Social media apps" loading="lazy"/></div>
+  </div>
+ </div>
+</section>

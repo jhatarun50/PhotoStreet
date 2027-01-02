@@ -2,7 +2,7 @@
    homepage styles so both pages share one implementation. */
 
 .enquiry-form-head small {
-  color: #C8FF2E;
+  color: #dfbc94;
   font-size:12px;
   font-weight: 600;
   letter-spacing: .2em;
@@ -51,7 +51,7 @@
 .enquiry-field input:focus,
 .enquiry-field select:focus,
 .enquiry-field textarea:focus {
-  border-color: #C8FF2E;
+  border-color: #dfbc94;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, .16);
   background: rgba(5, 6, 10, .78);
 }
@@ -66,9 +66,9 @@
   width: 100%;
   min-height: 56px;
   margin-top: 22px;
-  border: 1px solid #C8FF2E;
+  border: 1px solid #dfbc94;
   border-radius: var(--radius-pill);
-  background: linear-gradient(120deg, #C8FF2E, #C8FF2E);
+  background: linear-gradient(120deg, #dfbc94, #dfbc94);
   color: #fff;
   font-size: 15px;
   font-weight: 600;
@@ -76,7 +76,7 @@
   transition: filter .25s ease, box-shadow .25s ease;
 }
 .enquiry-submit:hover { filter: brightness(1.12); box-shadow: 0 20px 48px rgba(124, 58, 237, .42); }
-.enquiry-submit:focus-visible { outline: 2px solid #C8FF2E; outline-offset: 3px; }
+.enquiry-submit:focus-visible { outline: 2px solid #dfbc94; outline-offset: 3px; }
 .enquiry-form-note { margin-top: 14px; color: rgba(255, 255, 255, .42); font-size: 12px; text-align: center; }
 
 .enquiry-success { text-align: center; padding: 38px 16px 26px; }
@@ -87,14 +87,14 @@
   height: 66px;
   margin: 0 auto;
   border-radius: 50%;
-  background: linear-gradient(135deg, #C8FF2E, #C8FF2E);
+  background: linear-gradient(135deg, #dfbc94, #dfbc94);
   color: #fff;
   font-size: 28px;
   box-shadow: 0 16px 40px rgba(79, 70, 229, .4);
 }
 .enquiry-success h3 { margin-top: 22px; color: #fff; font-size: 28px; }
 .enquiry-success p { max-width: 440px; margin: 12px auto 0; color: rgba(255, 255, 255, .65); font-size: 14.5px; line-height: 1.7; }
-.enquiry-success p b { color: #C8FF2E; font-weight: 600; }
+.enquiry-success p b { color: #dfbc94; font-weight: 600; }
 .enquiry-success-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
 .enquiry-ghost-btn {
   display: inline-flex;
@@ -117,3 +117,62 @@
   .enquiry-success-actions { flex-direction: column; align-items: stretch; }
   .enquiry-ghost-btn { justify-content: center; width: 100%; }
 }
+
+/* Part 18: wizard steps, chips, progress, consent, left timeline. */
+.enq-progress {
+  height: 4px; margin-top: 18px; overflow: hidden;
+  border-radius: 999px; background: rgba(255,255,255,.1);
+}
+.enq-progress span {
+  display: block; height: 100%; width: 33.3%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--lime), var(--mint));
+  transition: width .45s cubic-bezier(.22, 1, .36, 1);
+}
+.enq-step-label {
+  margin-top: 10px; color: var(--muted); font-family: var(--mono);
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+}
+.enq-step { margin-top: 24px; }
+.enq-step-title { margin-bottom: 18px; color: #fff; font-size: 20px; font-weight: 600; }
+.enq-step-title:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.enq-chips-fs { margin: 0; padding: 0; border: 0; }
+.enq-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.enq-chip { position: relative; display: inline-flex; }
+.enq-chip input {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; opacity: 0; cursor: pointer;
+}
+.enq-chip span {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 999px;
+  background: rgba(255,255,255,.04); color: #fff; font-size: 14px; font-weight: 600;
+  transition: background .25s ease, border-color .25s ease, color .25s ease;
+}
+.enq-chip:has(input:checked) span { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+.enq-chip:has(input:focus-visible) span { outline: 2px solid var(--lime); outline-offset: 3px; }
+.enq-consent { margin-top: 22px; }
+.enq-consent-label {
+  display: flex; align-items: flex-start; gap: 12px; cursor: pointer;
+  color: rgba(255,255,255,.75); font-size: 14.5px; line-height: 1.55;
+}
+.enq-consent-label input {
+  flex: none; width: 22px; height: 22px; min-height: 22px; margin-top: 2px; accent-color: #dfbc94; cursor: pointer;
+}
+.enq-consent-label a { color: var(--lime); font-weight: 600; }
+.enq-nav { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
+.enq-nav [hidden] { display: none !important; }
+.enq-nav .enq-next, .enq-nav .enq-submit { margin-left: auto; }
+.enq-nav .enq-submit { width: auto; margin-top: 0; }
+.enquiry-next { margin-top: 36px; max-width: 480px; }
+.enquiry-next-steps {
+  display: grid; gap: 22px; list-style: none;
+  margin: 18px 0 0; padding: 0 0 0 26px; border-left: 1px solid var(--line);
+}
+.enquiry-next-steps li { position: relative; }
+.enquiry-next-steps li::before {
+  content: ""; position: absolute; left: -32px; top: 5px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--lime); box-shadow: 0 0 0 4px rgba(223,188,148,.15);
+}
+.enquiry-next-steps strong { display: block; color: var(--text-h); font-size: 16px; }
+.enquiry-next-steps span { display: block; margin-top: 3px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }

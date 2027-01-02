@@ -1,0 +1,136 @@
+---
+import {studio} from '../../../data/studio';
+import {collections} from '../../../data/edition';
+import Base from '../../../layouts/Base.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import RelatedWork from '../../../components/RelatedWork.astro';
+import RelatedCases from '../../../components/RelatedCases.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import LandingLinks from '../../../components/LandingLinks.astro';
+import {
+  SERVICE_CATEGORIES,
+  categoryHref,
+  getRelatedSubs,
+  subHref,
+  type ServiceCategory,
+  type SubService,
+} from '../../../data/services';
+import { workBySub } from '../../../data/work';
+import { breadcrumbJsonLd, faqPageJsonLd, subServiceJsonLd } from '../../../data/schema';
+
+export async function getStaticPaths() {
+  return SERVICE_CATEGORIES.flatMap((category) =>
+    category.subs
+      .filter((sub) => sub.published)
+      .map((sub) => ({ params: { category: category.slug, service: sub.slug }, props: { category, sub } })),
+  );
+}
+
+interface Props {
+  category: ServiceCategory;
+  sub: SubService;
+}
+
+const { category, sub } = Astro.props as Props;
+const topics:Record<string,string>={
+ 'photography-videography':'Share the number of products, reference shots and where the images will appear.',
+ 'ecommerce-solutions':'Include a store link, your target market and the number of listings or variants.',
+ 'creative-branding':'Share your current brand assets, the formats you need and the launch date.',
+ 'digital-solutions':'Tell us about your website, primary audience and the action you want visitors to take.'
+};
+const channel = studio.links.indexOf(sub.id);
+const related = getRelatedSubs(sub).slice(0, 2);
+const href = subHref(category.slug, sub.slug);
+
+---
+
+<Base
+  title={`${sub.title} — PhotoStreets`}
+  description={sub.summary}
+  path={href}
+>
+  <div class="application-page journal">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: category.title, href: categoryHref(category.slug) }, { label: sub.title }]} />
+      <div class="service-cover" style={{backgroundColor:collections[category.slug][0]}}><div>
+
+      <h1 class="subpage-title">{sub.title}</h1>
+      <p class="subpage-lede">{sub.summary}</p>
+      <a class="cover-action" href={'/?service='+sub.id+'#contact'}>Get a quote ↗</a>
+      </div>{channel>=0 ? <div class="platform-art"><img src={'/channels/'+studio.channels[channel]+'.webp'} alt={studio.names[channel]} /></div> : <img src={'/studio/'+(({seo:'seoDash',geo:'seoDash','paid-ads':'adsDesk','product-photography':'sneaker','social-media-management':'socialPhone','marketplace-photography':'watch'} as Record<string,string>)[sub.id] ?? collections[category.slug][1])+'.webp'} alt=""/>}</div>
+      {sub.regionNote && <p class="region-note" data-reveal>Region: {sub.regionNote}</p>}
+
+      <div class="details-layout"><section aria-labelledby="what-you-get-heading">
+        <h2 class="subpage-section-heading" id="what-you-get-heading" data-reveal>What you get</h2>
+        <ul class="service-included" data-reveal>
+          {sub.deliverables.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="ideal-for-heading">
+        <h2 class="subpage-section-heading" id="ideal-for-heading" data-reveal>Ideal for</h2>
+        <p class="ideal-for-card">{sub.idealFor}</p><aside class="brief-box" style={{backgroundColor:collections[category.slug][0]}}><h3>For your quote</h3><p>{topics[category.slug]}</p><a href={'/?service='+sub.id+'#contact'}>Start an enquiry ↗</a></aside>
+      </section>
+
+      </div><section aria-labelledby="faq-heading">
+        <h2 class="subpage-section-heading" id="faq-heading" data-reveal>Frequently asked questions</h2>
+        <dl class="faq-list" data-reveal>
+          {
+            sub.faq.map((entry) => (
+              <div class="faq-item">
+                <dt>{entry.q}</dt>
+                <dd>{entry.a}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <RelatedWork
+        items={workBySub(category.slug, sub.id)}
+        headingId="sub-work-heading"
+        heading="Related work"
+      />
+
+      <RelatedCases categorySlug={category.slug} headingId="sub-cases-heading" />
+
+      {
+        related.length > 0 && (
+          <section aria-labelledby="related-services-heading">
+            <h2 class="subpage-section-heading" id="related-services-heading" data-reveal>Related services</h2>
+            <div class="other-services" data-reveal>
+              {related.map((item) => (
+                <a class="other-service-link" href={item.href}>
+
+                  <strong>{item.sub.title}</strong>
+                  <span>{item.sub.summary}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {category.slug==='photography-videography' && <LandingLinks />}
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href={'/?service='+sub.id+'#contact'}>Start a project <span aria-hidden="true">→</span></a>
+
+      </div>
+    </main>
+    <Footer />
+    <JsonLd data={subServiceJsonLd(category, sub)} />
+    <JsonLd data={faqPageJsonLd(sub)} />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Services', path: '/services/' },
+        { name: category.title, path: categoryHref(category.slug) },
+        { name: sub.title, path: href },
+      ])}
+    />
+  </div>
+</Base>

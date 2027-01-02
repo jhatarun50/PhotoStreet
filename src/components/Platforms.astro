@@ -1,0 +1,34 @@
+---
+import {studio} from '../data/studio';
+import {getPublishedSubById} from '../data/services';
+const {compact=false}=Astro.props;
+---
+{compact ? (
+ <div class="hero-logos">
+ {studio.channels.map((file,i)=><img src={'/channels/'+file+'.webp'} width="120" height="44" alt={studio.names[i]}/>)}
+ </div>
+) : (
+ <nav class="platform-directory" aria-label="Services by platform">
+ {studio.channels.map((file,i)=><a href={getPublishedSubById(studio.links[i])!.href}>
+ <img src={'/channels/'+file+'.webp'} width="120" height="48" loading="lazy" alt=""/>
+ <span>{studio.names[i]}</span></a>)}
+ </nav>
+)}
+<style>
+.hero-logos,.platform-directory{display:grid;align-items:center;background:white;border:1px solid #19221f20;border-radius:16px;width:100%}
+.hero-logos{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 10px;padding:18px 12px}
+.hero-logos img,.platform-directory img{margin:auto;object-fit:contain;width:90%;max-width:120px;height:clamp(36px,2.95vw,50px)}
+.platform-directory{grid-template-columns:repeat(8,minmax(0,1fr));margin:24px 0 30px;overflow:hidden}
+.platform-directory a{display:grid;gap:13px;text-align:center;color:#19382f;font-size:clamp(14px,1.07vw,17px);font-weight:550;padding:22px 4px}
+.platform-directory a:hover,.platform-directory a:focus-visible{background:#e7f0ea;outline-offset:-3px}
+.platform-directory img{height:46px;mix-blend-mode:multiply}
+.platform-directory a{transition:background-color .2s ease}
+@media(max-width:1050px){.platform-directory{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){
+ .hero-logos{padding:14px 6px;gap:14px 5px}
+ .hero-logos img{height:34px;width:96%}
+ .platform-directory a{padding:16px 2px;font-size:12px;gap:8px}
+ .platform-directory img{height:34px}
+}
+@media(max-width:365px){.platform-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

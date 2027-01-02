@@ -2,34 +2,35 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { breadcrumbJsonLd } from '../data/schema';
 ---
 
 <Base title="About — PhotoStreets" description="PhotoStreets is a digital growth agency for websites, SEO, branding, photography, social and ads — one team to grow your brand." path="/about/">
-  <div class="application-page">
+  <div class="application-page journal">
     <Header />
     <main class="subpage-main" id="main-content">
-      <span class="subpage-eyebrow" data-reveal>About PhotoStreets</span>
-      <h1 class="subpage-title" data-reveal>One team for your<br />entire <em>online presence.</em></h1>
-      <p class="subpage-lede" data-reveal>
-        PhotoStreets is a digital growth agency covering web development, SEO, brand management,
-        brand photography, social media management and advertising — strategy, creation and
-        measured growth under one roof, instead of scattered across freelancers and tools.
-      </p>
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
+      <div class="intro-panel apricot"><div>
+      <h1 class="subpage-title" data-reveal>A studio for <em>online brands.</em></h1>
+      <p class="subpage-lede">Based in Gurugram, India, we work with businesses in the US, UK, Germany and beyond. Our photographers, designers and marketing team take a product from the studio to the storefront and into paid campaigns.</p>
+      <a class="ink-link" href="/#contact">Meet the team on a call ↗</a></div><img src="/studio/adsDesk.webp" alt="Creative workspace with a designer at a desk"/></div>
 
       <section aria-labelledby="about-values-heading">
       <h2 class="subpage-section-heading" id="about-values-heading" data-reveal>How we work</h2>
       <div class="about-values" data-reveal>
         <div class="about-value">
-          <strong>01 — Build</strong>
-          <p>Websites, stores and landing pages that are fast, easy to update and ready to convert.</p>
+          <strong>Build</strong>
+          <p>We build stores and landing pages your team can update.</p>
         </div>
         <div class="about-value">
-          <strong>02 — Create</strong>
-          <p>Brand photography, reels and social content made in-house, to one consistent standard.</p>
+          <strong>Create</strong>
+          <p>We shoot product photos, reels and campaign content in-house.</p>
         </div>
         <div class="about-value">
-          <strong>03 — Grow</strong>
-          <p>SEO and paid campaigns measured weekly, so you always know what is working and why.</p>
+          <strong>Grow</strong>
+          <p>We review search rankings and ad performance weekly.</p>
         </div>
       </div>
       </section>
@@ -45,5 +46,6 @@ import Footer from '../components/Footer.astro';
       </div>
     </main>
     <Footer />
+    <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }])} />
   </div>
 </Base>

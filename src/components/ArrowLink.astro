@@ -1,0 +1,38 @@
+---
+// One text-link-with-arrow pattern (Fix 1): inline-flex, 8px gap,
+// arrow nudges 3px on hover. Renders an <a> by default, or a <span>
+// when nested inside another link (e.g. case cards).
+interface Props {
+  href?: string;
+  as?: 'a' | 'span';
+  class?: string;
+  target?: string;
+  rel?: string;
+}
+
+const { href = '#', as = 'a', class: cls = '', target, rel } = Astro.props as Props;
+const arrow =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>';
+---
+
+{
+  as === 'a' ? (
+    <a class:list={['arrow-link', cls]} href={href} target={target} rel={rel}>
+      <slot />
+      <span class="arrow-link-arrow" aria-hidden="true" set:html={arrow} />
+    </a>
+  ) : (
+    <span class:list={['arrow-link', cls]}>
+      <slot />
+      <span class="arrow-link-arrow" aria-hidden="true" set:html={arrow} />
+    </span>
+  )
+}
+
+<style>
+  .arrow-link { display: inline-flex; align-items: center; gap: 8px; }
+  .arrow-link svg { transition: transform .25s ease; }
+  .arrow-link:hover svg { transform: translateX(3px); }
+  :global(.case-card:hover) .arrow-link svg,
+  :global(.case-card:focus-visible) .arrow-link svg { transform: translateX(3px); }
+</style>

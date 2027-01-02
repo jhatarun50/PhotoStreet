@@ -3,17 +3,21 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Work from '../components/Work.astro';
 import Footer from '../components/Footer.astro';
-import Modals from '../components/Modals.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { breadcrumbJsonLd } from '../data/schema';
 ---
 
-<Base title="Our Work — PhotoStreets" description="Selected work from PhotoStreets: websites, brands, photography, social content and ads. Filter by service to explore what we make." path="/work/">
-  <div class="application-page">
+<Base title="Our Work — PhotoStreets" description="Selected work from PhotoStreets across photography, e-commerce, branding and digital. Filter by category to explore what we make." path="/work/">
+  <div class="application-page journal">
     <Header />
-    <main id="main-content">
+    <main id="main-content" class="portfolio-main">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Our Work' }]} />
       <h1 class="sr-only">Our Work</h1>
-      <Work />
+      <Work withIndustry />
     </main>
     <Footer />
-    <Modals />
+    <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Our Work', path: '/work/' }])} />
+
   </div>
 </Base>

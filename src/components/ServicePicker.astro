@@ -1,0 +1,57 @@
+---
+import {NAV_CATEGORIES} from '../data/nav';
+import {collections} from '../data/edition';
+const {menu=false}=Astro.props;
+const key=menu?'mast':'studio';
+---
+<service-picker class:list={['picker',menu?'drop':'shelf']}>
+ {menu && <button class="pick-trigger" aria-controls="pick-menu" aria-expanded="false">What we do <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>}
+ <div class="pick-body" id={menu?'pick-menu':'pick-shelf'} hidden={menu} data-lenis-prevent={menu}>
+  <div class="pick-types">
+   {NAV_CATEGORIES.map((c,i)=><button type="button" style={{'--swatch':collections[c.slug][0]}} aria-controls={key+i} aria-pressed={i===0?'true':'false'}>{c.name}<span>↗</span></button>)}
+   <a href="/services/">All services ↗</a>
+  </div>
+  {NAV_CATEGORIES.map((c,i)=><div class="pick-links" id={key+i} hidden={i!==0}>
+   <a class="pick-all" href={c.href}>Category overview ↗</a>
+   {c.subs.map(sub=><a href={sub.href}>{sub.name}</a>)}
+  </div>)}
+ </div>
+</service-picker>
+<script>
+if(!customElements.get('service-picker'))customElements.define('service-picker',class extends HTMLElement{
+ connectedCallback(){
+  const trigger=this.querySelector<HTMLButtonElement>('.pick-trigger');
+  const body=this.querySelector<HTMLElement>('.pick-body')!;
+  const buttons=this.querySelectorAll<HTMLButtonElement>('.pick-types button');
+  const lists=this.querySelectorAll<HTMLElement>('.pick-links');
+  const show=(i:number)=>{
+   this.setAttribute('data-chosen','yes');
+   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+   lists.forEach((l,n)=>l.hidden=n!==i);
+  };
+  buttons.forEach((b,i)=>{
+   b.onclick=()=>show(i);
+   b.onfocus=()=>show(i);
+   if(trigger)b.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)};
+   b.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();lists[i].querySelector('a')?.focus()}};
+  });
+  if(!trigger)return;
+  const open=(v:boolean)=>{body.hidden=!v;trigger.setAttribute('aria-expanded',String(v));};
+  let hover=false;
+  trigger.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();open(true);buttons[0].focus()}};
+  trigger.onpointerenter=e=>{if(e.pointerType==='mouse'&&body.hidden){hover=true;open(true)}};
+  trigger.onclick=()=>{open(hover||body.hidden);hover=false};
+  this.onpointerleave=e=>{if(e.pointerType==='mouse'){hover=false;open(false)}};
+  this.onfocusout=e=>{if(e.relatedTarget instanceof Node&&!this.contains(e.relatedTarget))open(false)};
+  this.onkeydown=e=>{if(e.key==='Escape'){open(false);trigger.focus()}};
+  this.onclick=e=>{if(e.target instanceof Element&&e.target.closest('a'))open(false)};
+ }
+});
+document.addEventListener('pointerdown',e=>{
+ const picker=document.querySelector('.picker.drop');
+ if(picker&&e.target instanceof Node&&!picker.contains(e.target)){
+  picker.querySelector<HTMLElement>('.pick-body')!.hidden=true;
+  picker.querySelector('.pick-trigger')!.setAttribute('aria-expanded','false');
+ }
+});
+</script>

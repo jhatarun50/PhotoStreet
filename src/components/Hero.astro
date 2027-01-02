@@ -1,71 +1,154 @@
 ---
-import { HERO_PLATFORMS } from '../data/platforms';
-import UsFlag from '../assets/flags/us.svg';
-import UkFlag from '../assets/flags/gb.svg';
+
+import Platforms from './Platforms.astro';
+import {frames} from '../data/edition';
+import {studio as s} from '../data/studio';
+import {getPublishedSubById as service} from '../data/services';
 ---
+<section id="top" class="studio" aria-labelledby="hero-heading">
+ <div class="spread">
+  <div class="pitch">
 
-<section class="hero" id="top" aria-labelledby="hero-heading">
-  <div class="hero-backdrop" aria-hidden="true">
-    <span class="hero-grid" />
-    <span class="hero-grain" />
+   <h1 id="hero-heading">{s.title} <em>{s.accent}</em></h1>
+   <p>{s.copy}</p>
+   <div class="actions"><a href="#contact">Get a quote <span>↗</span></a><a href="#services">Explore services ↓</a></div>
+   <Platforms compact />
+   <div class="markets">{s.markets}</div>
   </div>
+  <studio-gallery aria-label="Studio gallery">
+   <div class="mosaic">
+    {frames.slice(0,3).map(([file,label,alt,id],i)=>
+      <a class="still" href={service(id)?.href ?? '/work/'} aria-label={label}>
+       <img src={'/studio/'+file+'.webp'} alt={alt} fetchpriority={i===0?'high':'auto'}/>
+      </a>)}
+   </div>
+   <div class="controls">
+    <a aria-live="polite" href={service(frames[0][3])?.href}>{frames[0][1]} ↗</a>
+    <button aria-label="Previous photograph">←</button><button aria-label="Next photograph">→</button>
+   </div>
+   <script type="application/json" set:html={JSON.stringify(frames.map(([file,label,alt,id])=>[file,label,alt,service(id)?.href ?? '/work/']))}></script>
+  </studio-gallery>
+ </div>
 
-  <div class="hero-copy">
-    <p class="hero-badge">
-      <span>Complete e-commerce solutions</span><span>USA</span><span>UK</span>
-    </p>
-    <h1 id="hero-heading">
-      <span class="hero-line"><span class="hero-line-inner">Your Global</span></span>
-      <span class="hero-line"><span class="hero-line-inner">E-commerce</span></span>
-      <span class="hero-line"><span class="hero-line-inner"><em>Growth Partner</em></span></span>
-    </h1>
-    <p class="hero-lede">From strategy to sales — we provide end-to-end <span class="nowrap">e-commerce</span> solutions to grow your brand worldwide.</p>
-    <div class="hero-actions">
-      <button class="primary hero-btn-primary magnetic" type="button" data-open-consultation>
-        Book a 15-min call <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
-      </button>
-      <button class="secondary hero-btn-secondary" type="button" data-scroll-to="work">
-        See our work <span class="hero-btn-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span>
-      </button>
-    </div>
-    <p class="hero-serving">
-      <UsFlag class="hero-flag" aria-hidden="true" focusable="false" />
-      <UkFlag class="hero-flag" aria-hidden="true" focusable="false" />
-      Serving US &amp; UK
-    </p>
-  </div>
-
-  <div class="hero-platforms">
-    <div class="hero-platforms-stage">
-      <svg class="hero-orbit" viewBox="720 150 880 560" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
-        <g class="hero-orbit-glow">
-          <path d="M906 366C800 405 735 455 735 510C735 560 800 592 906 594" />
-          <path d="M1526 226C1565 235 1582 255 1582 275C1582 305 1555 335 1526 354" />
-        </g>
-        <path class="hero-orbit-line" d="M906 262C790 300 740 390 757 480C775 610 930 700 1140 698C1240 696 1320 680 1370 656" />
-        <path class="hero-orbit-comet" d="M906 366C800 405 735 455 735 510C735 560 800 592 906 594L906 589C815 583 748 550 748 508C748 465 805 415 906 371Z" />
-        <path class="hero-orbit-comet" d="M1526 226C1565 235 1582 255 1582 275C1582 305 1555 335 1526 354L1526 347C1550 330 1570 302 1570 276C1570 258 1555 240 1526 231Z" />
-      </svg>
-      <ul class="hero-platforms-grid" aria-label="Platforms we work with">
-        {
-          HERO_PLATFORMS.map(({ name, logo: Logo }) => (
-            <li class="hero-platform">
-              <Logo class="hero-platform-logo" aria-hidden="true" focusable="false" />
-              <span class="hero-platform-name">{name}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-    <ul class="hero-benefits" aria-label="What you can expect">
-      <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-4M9 20v-7M14 20v-9M19 20V9M3 11l6-5 3 2 7-6M15 2h4v4" /></svg>Higher ROI</li>
-      <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 9.5A9 9 0 1 1 14.5 3.5M16 11.5A4.5 4.5 0 1 1 12.5 8M12 12l6-6M18 6V3l3-1-1 0M18 6h3" /></svg>Targeted Reach</li>
-      <li><svg class="hero-bolt" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 1.5 4 13.5h6.5L8.5 22.5 20 9.5h-7z" /></svg>Real Results</li>
-    </ul>
-  </div>
-
-  <button class="hero-scroll-cue" type="button" data-scroll-to="services" aria-label="Scroll to services">
-    <span>Scroll</span>
-    <span class="hero-scroll-line" aria-hidden="true" />
-  </button>
 </section>
+
+<script>
+ if(!customElements.get('studio-gallery')) customElements.define('studio-gallery',class extends HTMLElement {
+  connectedCallback(){
+   const slides:string[][]=JSON.parse(this.querySelector('script')!.textContent!);
+   let index=0;
+   const caption=this.querySelector<HTMLAnchorElement>('.controls a')!;
+   this.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
+    index=(index+(i?1:-1)+slides.length)%slides.length;
+    this.querySelectorAll<HTMLAnchorElement>('.still').forEach((el,n)=>{
+     const [file,label,alt,url]=slides[(index+n)%slides.length];
+     const img=el.querySelector('img')!;
+     img.alt=alt; img.src='/studio/'+file+'.webp';el.href=url;el.setAttribute('aria-label',label);
+     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.45,transform:'scale(1.05)'},{opacity:1,transform:'scale(1)'}],{duration:480,easing:'ease-out'});
+     if(!n){caption.href=url;caption.textContent=label+' ↗'}
+    })
+   })
+  }
+ })
+</script>
+<style>
+.studio{background:#f5f3ee;color:#202422;padding:clamp(110px,9vw,145px) 5vw clamp(40px,5vw,86px)}
+.spread{max-width:1440px;margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw}
+.studio small,.channels small{font:500 11px/1.6 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#665644}
+.pitch h1{font:500 clamp(52px,6.3vw,102px)/.99 var(--display);letter-spacing:-.065em;margin:26px 0;color:#202422}
+.pitch h1 em{display:block;color:#925030;letter-spacing:-.035em;font-size:1.1em}
+.pitch p{max-width:460px;font-size:clamp(17px,1.35vw,21px);line-height:1.52;color:#50534f}
+.actions,.discover{display:flex;align-items:center;gap:clamp(17px,2vw,36px);flex-wrap:wrap;font-size:16px;font-weight:550}
+.actions{margin:30px 0 22px}
+.actions a:first-child{padding:17px 23px;background:#202422;color:white;border-radius:6px;transition:transform .3s}
+.actions span{margin-left:14px}
+.actions a:first-child:hover{transform:translateY(-3px);background:#864627}
+.actions a+a,.discover a{border-bottom:1px solid;padding-block:5px}
+.markets{font-size:14px;color:#615e57;line-height:1.6}
+.plate{position:relative;overflow:hidden;display:block;aspect-ratio:1.06;background:#dedbda}
+.plate img{width:100%;height:100%;object-fit:cover;transition:transform 1s}
+.plate:hover img{transform:scale(1.035)}
+.plate span{position:absolute;bottom:18px;left:18px;background:#fffefa;padding:11px 16px;font:12px var(--mono)}
+.channels{text-align:center;background:white;padding:26px 5vw 32px}
+.channels div{display:grid;grid-template-columns:repeat(8,1fr);max-width:1320px;margin:21px auto 0;gap:3vw}
+.channels img{width:100%;height:36px;object-fit:contain;filter:grayscale(1);transition:transform .3s}
+.channels a:hover img{filter:none;transform:translateY(-3px)}
+.discover{justify-content:center;padding:26px 5vw;border-bottom:1px solid #ffffff26;color:var(--accent)}
+.discover span{color:var(--text)}
+@media(max-width:850px){.spread{grid-template-columns:1fr;gap:32px}.pitch h1{font-size:clamp(46px,11.7vw,78px);margin:17px 0}.plate{aspect-ratio:1.55}.channels div{grid-template-columns:repeat(4,1fr);gap:22px}.channels img{height:26px}.actions{font-size:14px;margin:22px 0 14px}.actions a:first-child{padding:15px}.actions span{margin-left:4px}.discover span{width:100%;text-align:center}.markets{font-size:13px}}
+
+.studio{background:#fff6e6;padding-block:clamp(112px,9vw,144px) clamp(32px,4vw,72px)}
+.spread{grid-template-columns:.93fr 1.07fr}
+.pitch h1{font-size:clamp(54px,6vw,96px);line-height:1.02}
+.pitch h1 em{color:#ae3022}
+.pitch small{display:flex;align-items:center;gap:12px}
+.pitch small:before{content:'';width:30px;height:2px;background:#b83726}
+studio-gallery{display:block;min-width:0}
+.mosaic{display:grid;grid-template-columns:1.75fr 1fr;grid-template-rows:1.1fr .9fr;gap:clamp(8px,1vw,16px);aspect-ratio:1.29}
+.still{display:block;overflow:hidden;min-height:0;border-radius:18px;background:#e8dcc9}
+.still:first-child{grid-row:span 2}
+.still img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.still:hover img{transform:scale(1.06)}
+.controls{display:flex;align-items:center;gap:8px;margin-top:14px}
+.controls a{margin-right:auto;font:12px/1.4 var(--mono)}
+.controls button{border:1px solid #26262255;background:none;color:#242420;border-radius:50%;width:44px;height:44px;font-size:20px;flex:none}
+.controls button:hover{background:#242420;color:white}
+.channels img{filter:none}
+@media(max-width:850px){.spread{grid-template-columns:1fr}.pitch h1{font-size:clamp(43px,11vw,78px)}.controls a{font-size:11px}.still{border-radius:12px}}
+
+.studio{padding-block:clamp(102px,7.9vw,128px) clamp(28px,3.5vw,60px)}
+.pitch h1{font-size:clamp(48px,5.3vw,83px);margin:18px 0}
+.pitch p{font-size:clamp(16px,1.24vw,19px);max-width:50ch}
+.actions{margin:22px 0}
+.markets{margin-top:14px}
+@media(max-width:850px){.pitch h1{font-size:clamp(42px,11vw,74px)}.studio{padding-top:96px}}
+
+@media(min-width:851px){.pitch h1{font-size:clamp(44px,4.55vw,74px);margin:14px 0}.mosaic{aspect-ratio:1.51}.spread{grid-template-columns:1fr 1.04fr}.studio{padding-top:clamp(99px,7.2vw,122px)}.actions{margin:18px 0}.pitch p{max-width:53ch}}
+
+@media(max-width:850px){
+.studio{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:84px 5vw 28px}
+.spread{display:contents}
+studio-gallery{order:2}
+.pitch h1{font-size:clamp(40px,11vw,66px);margin:12px 0}
+.pitch p{font-size:16px;line-height:1.42}
+.pitch .actions{margin:14px 0;gap:13px}
+.pitch .markets{margin-top:8px}
+.pitch small{font-size:10px}
+.mosaic{aspect-ratio:1.6}
+}
+@media(min-width:851px){.spread{max-width:1260px}.studio{padding-block:clamp(92px,7vw,114px) 30px}.pitch h1{font-size:clamp(43px,4.4vw,68px)}.pitch p{font-size:clamp(16px,1.1vw,18px)}.actions{margin:16px 0}.actions a:first-child{padding:14px 20px}}
+
+.studio .pitch h1{margin-top:0;line-height:1.06}
+@media(min-width:851px){
+ .studio{display:grid;align-items:center;min-height:100vh;min-height:100dvh;padding-block:108px 36px}
+ .studio .spread{width:100%;max-width:1480px;grid-template-columns:1fr 1.08fr}
+ .studio .mosaic{aspect-ratio:auto;height:clamp(370px,min(38vw,calc(100dvh - 220px)),718px)}
+ .studio .pitch h1{font-size:clamp(46px,5vw,87px);margin-bottom:24px}
+ .studio .pitch p{max-width:45ch;font-size:clamp(18px,1.36vw,21px)}
+ .studio .actions{margin:26px 0}
+}
+@media(max-width:850px){.studio{min-height:100vh;min-height:100dvh;align-content:center;padding-top:90px;padding-bottom:26px;gap:22px}.studio .mosaic{aspect-ratio:1.36}.studio .pitch p{max-width:44ch;font-size:17px}}
+
+@media(min-width:851px) and (max-height:720px){
+ .studio{padding-block:90px 18px}
+ .studio .pitch h1{font-size:clamp(42px,4.5vw,66px);margin-bottom:16px}
+ .studio .actions{margin:16px 0}
+ .studio .mosaic{height:clamp(330px,calc(100dvh - 178px),540px)}
+}
+
+#top .pitch h1{font-size:clamp(51px,13.8vw,88px);line-height:.98;letter-spacing:-.06em;text-wrap:balance}
+#top .pitch h1 em{line-height:1.08;font-size:1.02em}
+#top .pitch p{font-size:clamp(18px,1.55vw,25px);line-height:1.4;max-width:44ch}
+@media(min-width:851px){
+ #top .pitch h1{font-size:clamp(57px,min(6.45vw,11.6vh),111px);margin-bottom:18px}
+ #top .actions{margin:21px 0}
+ #top .mosaic{height:clamp(420px,min(43vw,calc(100dvh - 194px)),800px)}
+ #top.studio{padding-block:96px 24px}
+}
+@media(min-width:851px) and (max-height:830px){
+ #top .pitch h1{font-size:clamp(55px,min(6.4vw,12vh),98px);margin-bottom:13px}
+ #top .pitch p{font-size:clamp(18px,1.45vw,22px)}
+ #top .actions{margin:15px 0}
+ #top .markets{margin-top:10px}
+}
+@media(max-width:600px){#top.studio{padding-block:80px 16px;gap:14px}#top .mosaic{aspect-ratio:auto;height:clamp(180px,calc(100dvh - 626px),310px)}#top .pitch h1{margin-bottom:12px}#top .controls{margin-top:8px}}@media(min-width:851px) and (max-height:830px){#top .pitch h1{line-height:.93}#top .pitch h1 em{line-height:1.04}#top .pitch p{font-size:clamp(18px,1.4vw,21px)}} </style>
