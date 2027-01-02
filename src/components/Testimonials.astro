@@ -1,0 +1,27 @@
+---
+import { samples } from '../data/studio-samples';
+---
+<section class="voices" id="testimonials" aria-labelledby="voices-title" data-nosnippet>
+ <div class="bound">
+  <div class="section-intro"><div><h2 id="voices-title">Studio <em>stories.</em></h2><p>Fictional testimonials for preview.</p></div>
+  <div class="voice-nav"><button aria-label="Previous testimonial">←</button><button aria-label="Next testimonial">→</button></div></div>
+  <div class="voice-row" tabindex="0" aria-label="Sample testimonials">
+   {samples.map(([name,city,service,quote])=><figure><small>{service}</small>
+    <blockquote>“{quote}”</blockquote>
+    <figcaption><b>{name.split(' ').map(w=>w[0]).join('')}</b><div>{name}<span>{city}</span></div></figcaption>
+   </figure>)}
+  </div>
+ </div>
+</section>
+<script>
+function bindVoices(){
+ const row=document.querySelector<HTMLElement>('.voice-row');
+ if(!row)return;
+ const buttons=document.querySelectorAll<HTMLButtonElement>('.voice-nav button');
+ const sync=()=>{buttons[0].disabled=row.scrollLeft<2;buttons[1].disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-2};
+ buttons.forEach((button,i)=>button.onclick=()=>row.scrollBy({left:(i?1:-1)*(row.children[1].getBoundingClientRect().left-row.children[0].getBoundingClientRect().left),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+ row.onscroll=sync;sync();
+}
+document.addEventListener('astro:page-load',bindVoices);
+bindVoices();
+</script>

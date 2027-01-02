@@ -1,45 +1,46 @@
-// Brand marquee rows, shown as text wordmarks for now. Each entry can be
-// replaced by the brand's official logo later (set `logo` to an imported image).
+// Brands strip (Part 11A): the client list rendered as text wordmarks
+// in Brands.astro. `logo` (imported image URL) is optional — when set,
+// the strip renders it monochrome. Rows of 15 for the two marquee rows.
 
-export interface BrandWordmark {
+export interface Brand {
+  id: string;
   name: string;
-  style: string;
-  logo: string | null;
+  logo?: string;
+  note?: string;
 }
 
-export const BRAND_MARQUEE_ROWS: BrandWordmark[][] = [
-  [
-    { name: 'WiseLife', style: 'brand-type-clean', logo: null },
-    { name: 'InWeave', style: 'brand-type-condensed', logo: null },
-    { name: 'V-Mart', style: 'brand-type-heavy', logo: null },
-    { name: 'Vittore', style: 'brand-type-serif', logo: null },
-    { name: 'Silverstreets', style: 'brand-type-wide', logo: null },
-    { name: 'Art of Puja', style: 'brand-type-serif', logo: null },
-    { name: 'Art of Vedas', style: 'brand-type-clean', logo: null },
-    { name: 'Gesto', style: 'brand-type-heavy', logo: null },
-    { name: 'Aumé Organics', style: 'brand-type-wide', logo: null },
-    { name: 'Ayni Ayurveda', style: 'brand-type-serif', logo: null },
-    { name: 'Bezomè', style: 'brand-type-spaced', logo: null },
-    { name: 'Earthraga', style: 'brand-type-condensed', logo: null },
-    { name: 'Froza', style: 'brand-type-heavy', logo: null },
-    { name: 'Nibora (Zakaraya)', style: 'brand-type-clean', logo: null },
-    { name: 'Hero MotoCorp', style: 'brand-type-heavy', logo: null },
-  ],
-  [
-    { name: 'HSG', style: 'brand-type-heavy', logo: null },
-    { name: 'Homegrown', style: 'brand-type-serif', logo: null },
-    { name: 'Janamdatri', style: 'brand-type-clean', logo: null },
-    { name: 'Lubrion', style: 'brand-type-wide', logo: null },
-    { name: 'Havells', style: 'brand-type-heavy', logo: null },
-    { name: 'Skin Ritual', style: 'brand-type-serif', logo: null },
-    { name: 'Sillima', style: 'brand-type-spaced', logo: null },
-    { name: 'Smylo', style: 'brand-type-heavy', logo: null },
-    { name: 'Stablius', style: 'brand-type-condensed', logo: null },
-    { name: 'Stikage', style: 'brand-type-wide', logo: null },
-    { name: 'Vansaar', style: 'brand-type-serif', logo: null },
-    { name: 'Amen Shoes', style: 'brand-type-clean', logo: null },
-    { name: 'Northwest Territory', style: 'brand-type-condensed', logo: null },
-    { name: 'Catesby England', style: 'brand-type-serif', logo: null },
-    { name: 'HunyHuny', style: 'brand-type-heavy', logo: null },
-  ],
+export const BRANDS: Brand[] = [
+  { id: 'wiselife', name: 'Wiselife' },
+  { id: 'inweave', name: 'Inweave' },
+  { id: 'vmart', name: 'Vmart' },
+  { id: 'vittore', name: 'Vittore' },
+  { id: 'silverstreets', name: 'Silverstreets' },
+  { id: 'amen-shoes', name: 'Amen Shoes' },
+  { id: 'northwest-territory', name: 'Northwest Territory' },
+  { id: 'catesby-england', name: 'Catesby England' },
+  { id: 'hunyhuny', name: 'Hunyhuny' },
+  { id: 'art-of-pooja', name: 'Art of Pooja' },
+  { id: 'art-of-vedas', name: 'Art of Vedas' },
+  { id: 'gesto', name: 'Gesto' },
+  { id: 'aume-organics', name: 'Aume Organics' },
+  { id: 'ayni-ayurvedha', name: 'Ayni Ayurvedha' },
+  { id: 'bezome', name: 'Bezome' },
+  { id: 'earthraga', name: 'Earthraga' },
+  { id: 'froza', name: 'Froza' },
+  { id: 'nibora', name: 'Nibora', note: 'Zakaraya' },
+  { id: 'hero-motocorp', name: 'Hero MotoCorp' },
+  { id: 'hsg', name: 'HSG' },
+  { id: 'homegrown', name: 'Homegrown' },
+  { id: 'janam-datari', name: 'Janam Datari' },
+  { id: 'lubrion', name: 'Lubrion' },
+  { id: 'havewells', name: 'Havewells' },
+  { id: 'skin-ritual', name: 'Skin Ritual' },
+  { id: 'sillima', name: 'Sillima' },
+  { id: 'smylo', name: 'Smylo' },
+  { id: 'stablius', name: 'Stablius' },
+  { id: 'stikage', name: 'Stikage' },
+  { id: 'vansaar', name: 'Vansaar' },
 ];
+
+/** Two marquee rows of 15, in list order. */
+export const BRAND_ROWS: Brand[][] = [BRANDS.slice(0, 15), BRANDS.slice(15)];

@@ -1,0 +1,114 @@
+---
+import Media from '../../../components/Media.astro';
+import { serviceAsset } from '../../../data/assets';
+import {collections} from '../../../data/edition';
+import Base from '../../../layouts/Base.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import ProcessStrip from '../../../components/ProcessStrip.astro';
+import RelatedWork from '../../../components/RelatedWork.astro';
+import RelatedCases from '../../../components/RelatedCases.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import LandingLinks from '../../../components/LandingLinks.astro';
+import BeforeAfter from '../../../components/BeforeAfter.astro';
+import {
+  SERVICE_CATEGORIES,
+  categoryHref,
+  subHref,
+  type ServiceCategory,
+} from '../../../data/services';
+import { workByCategory } from '../../../data/work';
+import { breadcrumbJsonLd, categoryServiceJsonLd } from '../../../data/schema';
+
+export async function getStaticPaths() {
+  return SERVICE_CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: ServiceCategory;
+}
+
+const { category } = Astro.props as Props;
+const publishedSubs = category.subs.filter((sub) => sub.published);
+
+const CATEGORY_LABELS: Record<string, string> = {
+  'photography-videography': 'Product',
+  'ecommerce-solutions': 'Marketplace',
+  'creative-branding': 'Product',
+  'digital-solutions': 'Social',
+};
+---
+
+<Base
+  title={`${category.title} | PhotoStreets`}
+  description={`${category.outcome} Explore ${category.title} sub-services from PhotoStreets.`}
+  path={categoryHref(category.slug)}
+>
+  <div class="application-page journal">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: category.title }]} />
+      <div class="service-cover" style={{backgroundColor:collections[category.slug][0]}}><div>
+
+      <h1 class="subpage-title">{category.title}</h1>
+
+      <a class="cover-action" href="/#contact">Get a quote ↗</a>
+      </div><img src={'/studio/'+collections[category.slug][1]+'.webp'} alt=""/></div>
+
+
+
+      <section aria-labelledby="subs-heading">
+        <h2 class="subpage-section-heading" id="subs-heading" data-reveal>Explore services</h2>
+        <div class="subpage-card-grid" data-reveal>
+          {
+            publishedSubs.map((sub) => (
+              <a class="subpage-card" href={subHref(category.slug, sub.slug)}>
+
+                <h3>{sub.title}</h3>
+                <p>{sub.summary}</p>
+
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        category.slug === 'photography-videography' && (
+          <section aria-labelledby="category-beforeafter-heading">
+            <h2 class="subpage-section-heading" id="category-beforeafter-heading" data-reveal>Colour treatment demo</h2>
+            <div data-reveal>
+              <BeforeAfter alt={`${category.title} — colour treatment demo`} />
+            </div>
+          </section>
+        )
+      }
+
+      <div class="journey"><ProcessStrip heading={false} /></div>
+
+      <RelatedWork items={workByCategory(category.slug)} headingId="category-work-heading" heading="Related work" />
+
+      <RelatedCases categorySlug={category.slug} headingId="category-cases-heading" />
+
+      {category.slug==='photography-videography' && <LandingLinks />}
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+
+      </div>
+    </main>
+    <Footer />
+    <JsonLd data={categoryServiceJsonLd(category)} />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Services', path: '/services/' },
+        { name: category.title, path: categoryHref(category.slug) },
+      ])}
+    />
+  </div>
+</Base>

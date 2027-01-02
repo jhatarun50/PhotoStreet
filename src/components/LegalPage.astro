@@ -2,6 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import JsonLd from './JsonLd.astro';
+import { breadcrumbJsonLd } from '../data/schema';
 import { LEGAL_PAGES } from '../data/legal';
 
 interface Props {
@@ -16,9 +19,23 @@ const page = LEGAL_PAGES[slug];
   <div class="application-page">
     <Header />
     <main class="subpage-main legal-page" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: page.title }]} />
       <span class="subpage-eyebrow" data-reveal>PhotoStreets</span>
       <h1 class="subpage-title" data-reveal>{page.title}</h1>
       <p class="subpage-lede" data-reveal>{page.intro}</p>
+
+      {
+        page.meta && page.meta.length > 0 && (
+          <dl class="case-summary-row" data-reveal>
+            {page.meta.map((row) => (
+              <div>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
 
       {
         page.sections.map((section, index) => (
@@ -35,5 +52,6 @@ const page = LEGAL_PAGES[slug];
       </div>
     </main>
     <Footer />
+    <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: page.title, path: `/${page.slug}/` }])} />
   </div>
 </Base>

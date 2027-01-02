@@ -1,0 +1,53 @@
+---
+import Media from './Media.astro';
+import { caseAsset } from '../data/assets';
+import type { CaseStudy } from '../data/case-studies';
+import { BRANDS } from '../data/brands';
+import { SERVICE_CATEGORIES } from '../data/services';
+import ArrowLink from './ArrowLink.astro';
+
+interface Props {
+  study: CaseStudy;
+  variant?: 'featured' | 'stack' | 'grid';
+}
+
+const { study, variant = 'grid' } = Astro.props as Props;
+const brandName = BRANDS.find((brand) => brand.id === study.brandId)?.name;
+const tint =
+  SERVICE_CATEGORIES.find((category) => category.slug === study.categoryIds[0])?.tint ?? '#C8FF2E';
+const realMetrics = study.metrics.filter((metric) => metric.isReal);
+const allChips = realMetrics.length > 0 ? realMetrics.map((m) => `${m.label}: ${m.value}`) : study.deliverables;
+const chips = allChips.slice(0, 3);
+const extraChips = allChips.length - chips.length;
+---
+
+<a class={`case-card case-card--${variant} frame`} href={`/case-studies/${study.slug}/`}>
+  <span class="case-cover" transition:name={`case-${study.slug}`}>
+    <Media
+      asset={caseAsset(study.slug, 'Case study', study.title)}
+      sizes={variant === 'featured' ? '(max-width: 900px) 92vw, 58vw' : '(max-width: 900px) 92vw, 33vw'}
+      widths={[480, 800, 1200, 1600]}
+    />
+    {study.sample && <span class="sample-badge">SAMPLE</span>}
+  </span>
+  <span class="case-body">
+    {
+      brandName && (
+        <span class="case-brand">
+          <span class="case-dot" style={`background:${tint}`} aria-hidden="true" />
+          {brandName}
+        </span>
+      )
+    }
+    <span class="case-title">{study.title}</span>
+    {
+      chips.length > 0 && (
+        <span class="case-chips">
+          {chips.map((chip) => <span class="tag">{chip}</span>)}
+          {extraChips > 0 && <span class="tag">+{extraChips}</span>}
+        </span>
+      )
+    }
+    <ArrowLink as="span" class="case-cta">Read case</ArrowLink>
+  </span>
+</a>

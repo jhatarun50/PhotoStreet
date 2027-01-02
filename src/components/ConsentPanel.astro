@@ -1,0 +1,147 @@
+---
+// Consent panel (Part 19): shown on first visit until a choice is
+// stored locally (with timestamp). No non-essential cookies by
+// default; cookieless analytics (PUBLIC_ANALYTICS_DOMAIN) loads only
+// after an explicit "all" choice. Plain JS below: define:vars scripts
+// ship untransformed.
+const analyticsDomain = (import.meta.env.PUBLIC_ANALYTICS_DOMAIN as string | undefined) ?? '';
+---
+
+<div class="consent-panel" data-consent-panel hidden>
+  <div class="consent-card glass" role="dialog" aria-modal="false" aria-labelledby="consent-title" tabindex="-1" data-consent-card>
+    <h2 id="consent-title">Cookies</h2>
+    <p>
+      Essential cookies keep this site working. With your permission we also use
+      privacy-friendly, cookieless analytics — never advertising trackers.
+    </p>
+    <div class="consent-actions">
+      <button type="button" class="btn btn-secondary consent-btn" data-consent-choice="essential">Reject</button>
+      <button type="button" class="btn btn-secondary consent-btn" data-consent-choice="all">Accept</button>
+    </div>
+    <p class="consent-note">You can change your mind any time via “Manage cookies” in the footer.</p>
+  </div>
+</div>
+
+<style>
+  .consent-panel {
+    position: fixed; left: 20px; right: 20px; z-index: 2600;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    display: flex; justify-content: flex-start; pointer-events: none;
+  }
+  .consent-panel[hidden] { display: none; }
+  .consent-card {
+    pointer-events: auto; width: min(360px, calc(100vw - 40px)); padding: 20px;
+    border-radius: 20px; outline: none;
+    background: rgba(14,14,14,.94);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .consent-card h2 { font-size: 20px; margin-bottom: 10px; }
+  .consent-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .consent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .consent-btn { min-height: 44px; width: 100%; }
+  .consent-note { margin-top: 14px; font-size: 12.5px; }
+  @media (max-width: 560px) {
+    .consent-panel { left: 16px; right: 16px; }
+  }
+  /* Short viewports: full-width 72px bottom bar instead of the card. */
+  @media (max-height: 1099px) {
+    .consent-panel { left: 0; right: 0; bottom: 0; }
+    .consent-card {
+      width: 100%; max-width: none; min-height: 72px;
+      border-radius: 20px 20px 0 0;
+      display: flex; align-items: center; gap: 20px;
+      padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+    .consent-card h2 {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .consent-card p { flex: 1; }
+    .consent-actions { flex: none; display: flex; margin-top: 0; }
+    .consent-btn { width: auto; padding-inline: 20px; }
+    .consent-note { display: none; }
+  }
+  @media (max-width: 560px) and (max-height: 1099px) {
+    .consent-card { flex-wrap: wrap; }
+    .consent-actions { width: 100%; }
+    .consent-btn { flex: 1; }
+  }
+</style>
+
+<script define:vars={{ analyticsDomain }}>
+  const panel = document.querySelector('[data-consent-panel]');
+  const card = document.querySelector('[data-consent-card]');
+  const STORAGE_KEY = 'ps-consent-v1';
+
+  function readChoice() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && (parsed.choice === 'all' || parsed.choice === 'essential') && parsed.ts) return parsed;
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  function loadAnalytics() {
+    if (!analyticsDomain) return;
+    if (document.querySelector('script[data-ps-analytics]')) return;
+    const script = document.createElement('script');
+    script.defer = true;
+    script.dataset.domain = analyticsDomain;
+    script.dataset.psAnalytics = '1';
+    script.src = 'https://plausible.io/js/script.js';
+    document.head.appendChild(script);
+  }
+
+  function showPanel(moveFocus) {
+    if (!panel) return;
+    panel.hidden = false;
+    if (moveFocus && card instanceof HTMLElement) card.focus({ preventScroll: true });
+  }
+
+  function hidePanel() {
+    if (panel) panel.hidden = true;
+  }
+
+  function choose(choice) {
+    const hadAnalytics = Boolean(document.querySelector('script[data-ps-analytics]'));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ choice: choice, ts: new Date().toISOString() }));
+    } catch {}
+    hidePanel();
+    if (choice === 'all') {
+      loadAnalytics();
+    } else if (hadAnalytics) {
+      // Withdrawal: reload so any loaded tracker is dropped.
+      window.location.reload();
+    }
+  }
+
+  if (panel) {
+    panel.querySelectorAll('[data-consent-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => choose(btn.getAttribute('data-consent-choice') || 'essential'));
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) hidePanel();
+    });
+    document.querySelectorAll('[data-cookies-open]').forEach((btn) => {
+      btn.addEventListener('click', () => showPanel(true));
+    });
+    window.addEventListener('ps:open-consent', () => showPanel(true));
+
+    const saved = readChoice();
+    if (!saved) {
+      // No tracker configured -> no banner (footer "Manage cookies"
+      // can still reopen the panel manually). With a tracker
+      // configured, appear after a short delay.
+      if (analyticsDomain) {
+        window.setTimeout(() => showPanel(false), 1500);
+      }
+    } else if (saved.choice === 'all') {
+      loadAnalytics();
+    }
+  }
+</script>

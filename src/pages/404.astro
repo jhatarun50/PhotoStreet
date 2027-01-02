@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { NAV_SERVICE_LINKS } from '../data/nav';
+import { NAV_CATEGORY_LINKS } from '../data/nav';
 ---
 
 <Base title="Page not found — PhotoStreets" description="This page could not be found. Head home, browse our work, or explore our services." noindex={true}>
@@ -10,10 +10,8 @@ import { NAV_SERVICE_LINKS } from '../data/nav';
     <Header />
     <main class="subpage-main" id="main-content">
       <div class="notfound-code" aria-hidden="true">404</div>
-      <h1 class="subpage-title">This page took a wrong turn.</h1>
-      <p class="subpage-lede">
-        The page you are looking for does not exist or has moved. Try one of these instead:
-      </p>
+      <h1 class="subpage-title">Page not found</h1>
+
       <div class="subpage-cta-row">
         <a class="primary" href="/">Back to home <span aria-hidden="true">→</span></a>
         <a class="other-service-link" href="/work/">See our work</a>
@@ -23,7 +21,7 @@ import { NAV_SERVICE_LINKS } from '../data/nav';
       <h2 class="subpage-section-heading" id="notfound-services-heading">Our services</h2>
       <div class="other-services">
         {
-          NAV_SERVICE_LINKS.map((link) => (
+          NAV_CATEGORY_LINKS.map((link) => (
             <a class="other-service-link" href={link.href}>
               <strong>{link.name}</strong>
               <span>{link.desc}</span>

@@ -1,0 +1,5 @@
+export const examples=[
+ ['sneaker','Marketplace photography','Show the fit of a running shoe','A footwear seller needs to show more than colour and shape. Buyers want to understand the heel, tread and width.','Photograph each style from consistent angles, add an on-foot view and pair detail shots with a sizing guide.','Size questions and fit-related returns by style.','/services/photography-videography/marketplace-photography/'],
+ ['watch','Shopify','Make watch sizes easier to compare','Shoppers have to open separate pages to compare case sizes and strap options.','Bring variants onto one page. Match each selection to its photograph and place a wrist-size guide beside the selector.','Mobile add-to-cart rate and questions about sizing.','/services/ecommerce-solutions/shopify-development/'],
+ ['socialPhone','Paid social','Find the opening shot that sells','A brand has one product video and three different reasons to buy.','Cut three openings from the same footage. Keep the offer, audience and landing page consistent to compare the message.','Cost per purchase alongside early viewing behaviour.','/services/digital-solutions/meta-ads/']
+]

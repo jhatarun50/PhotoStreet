@@ -1,0 +1,56 @@
+---
+import {collections} from '../../data/edition';
+import {subHref} from '../../data/services';
+import Platforms from '../../components/Platforms.astro';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { SERVICE_CATEGORIES, categoryHref } from '../../data/services';
+import { breadcrumbJsonLd } from '../../data/schema';
+---
+
+<Base
+  title="Services — PhotoStreets"
+  description="Photography, e-commerce, branding and digital services from PhotoStreets — explore four categories and every sub-service we offer."
+  path="/services/"
+>
+  <div class="application-page journal">
+    <Header />
+    <main class="subpage-main" id="main-content">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services' }]} />
+
+      <h1 class="subpage-title" data-reveal>What we <em>do.</em></h1>
+
+
+      <Platforms />
+      <div class="service-index-grid" data-reveal>
+        {
+          SERVICE_CATEGORIES.map((category) => (
+            <article class="service-index-card" style={{'--wash':collections[category.slug][0]}}>
+              <img class="service-ribbon" src={'/studio/'+collections[category.slug][1]+'.webp'} alt="" loading="lazy"/>
+              <h2>{category.title}</h2>
+
+              <span class="service-index-subs">
+                {category.subs.map(sub=><a href={subHref(category.slug,sub.slug)}>{sub.title} ↗</a>)}
+              </span>
+              <a class="service-index-link" href={categoryHref(category.slug)}>Category overview ↗</a></article>
+          ))
+        }
+      </div>
+
+      <div class="subpage-cta-row" data-reveal>
+        <a class="btn btn-primary primary" href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+
+      </div>
+    </main>
+    <Footer />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Services', path: '/services/' },
+      ])}
+    />
+  </div>
+</Base>

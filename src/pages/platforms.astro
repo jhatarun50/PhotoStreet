@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {studio} from '../data/studio';
+import {getPublishedSubById} from '../data/services';
+---
+<Base title="Marketplace, Storefront & Advertising Services | PhotoStreets" description="Explore Amazon, Walmart, Shopify and Flipkart support, Google Ads, Meta Ads, TikTok Ads and ChatGPT Ads." path="/platforms/">
+ <div class="application-page journal"><Header/>
+  <main class="subpage-main" id="main-content">
+
+   <h1 class="subpage-title">Where your customers <em>shop.</em></h1>
+
+   <div class="channel-grid">
+    {studio.channels.map((file,i)=>{
+     const item=getPublishedSubById(studio.links[i])!;
+     return <a href={item.href}><img src={'/channels/'+file+'.webp'} alt={studio.names[i]} width="112" height="45"/><h2>{item.sub.title}</h2><p>{item.sub.summary}</p><strong>Explore {studio.names[i]} ↗</strong></a>
+    })}
+   </div>
+   <a class="ink-link" href="/#contact">Plan a multi-channel project ↗</a>
+  </main><Footer/>
+ </div>
+</Base>
